@@ -213,6 +213,19 @@ function parseGapAbs(onblock) {
   const vals = [...onblock.replace(/−/g, '-').matchAll(/([+-])(\d+)/g)].map(m => parseInt(m[1] + m[2])).filter(v => v < 0);
   return vals.length ? -Math.max(...vals) : null;
 }
+// 最も深い＝最も緩い版の |ガード時|（深当て側）
+function parseGapDeep(onblock) {
+  const vals = [...onblock.replace(/−/g, '-').matchAll(/([+-])(\d+)/g)].map(m => parseInt(m[1] + m[2])).filter(v => v < 0);
+  return vals.length ? -Math.min(...vals) : null;
+}
+// 選択肢自体が「間合いが詰まっていれば」等の近距離条件を始動の前に掲げている場合、
+// その選択肢は自分の条件の範囲（深当て側）で判定する（蓮見さん裁定 2026-11-29、疾空閃の件）
+const CLOSE_QUALIFIERS = ['間合いが詰まっていれば', '密着', '近距離', '近ければ', '深当て', '先端以外'];
+function closeScoped(text, st) {
+  if (!st) return false;
+  const t = normText(text);
+  return CLOSE_QUALIFIERS.some(q => { const i = t.indexOf(q); return i >= 0 && i < st.idx; });
+}
 // 括弧書きを除いた本文でも類似判定する（「（空振り時）」と「（近距離時）」だけが違うペアを弾く）
 function stripParen(s) { return normText(s).replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, ''); }
 function textSimFull(a, b) { return Math.max(textSim(a, b), textSim(stripParen(a), stripParen(b))); }
@@ -331,7 +344,7 @@ function answer(btn, text, row) {
   if (ok) { score++; }
   else {
     const st = starterOf(text);
-    const gapAbs = parseGapAbs(row.onblock);
+    const gapAbs = closeScoped(text, st) ? parseGapDeep(row.onblock) : parseGapAbs(row.onblock);
     part = !!(st && gapAbs !== null && st.startup <= gapAbs);
     if (part) partial++;
     missed.push({ row: row, partial: part });
