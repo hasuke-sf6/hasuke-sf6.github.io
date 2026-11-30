@@ -57,6 +57,8 @@
   .total-box { text-align: center; padding: 10px 0 2px; }
   .total-num { font-size: 2.6rem; font-weight: bold; color: #d97c06; line-height: 1.2; }
   .flow { font-size: 0.88rem; color: #6b675c; text-align: center; word-break: break-all; }
+  .recipe-label { font-size: 0.85rem; color: #8a8578; margin-top: 12px; }
+  .recipe { font-size: 1rem; color: #26282e; text-align: center; word-break: break-all; margin: 2px 0 6px; }
   .end-gauges { font-size: 0.92rem; color: #6b675c; text-align: right; margin: 4px 2px 0; }
   .preset-btn { margin: 2px 4px 2px 0; font-size: 0.88rem; }
   .notes { font-size: 0.88rem; color: #3c3f47; }
@@ -114,6 +116,10 @@
     <div style="font-size:0.9rem;color:#8a8578;">合計ダメージ</div>
     <div class="total-num" id="total">0</div>
     <div class="flow" id="flow"></div>
+    <div class="recipe-label" id="recipe-label" style="display:none;">共有用レシピ（コピーしてそのまま貼れます）</div>
+    <div class="recipe" id="recipe"></div>
+    <button class="preset-btn" id="btn-copy" style="display:none;">レシピをコピー</button>
+    <span id="copy-done" style="font-size:0.85rem;color:#43a047;"></span>
   </div>
 
   <h2>ゲージ残量（コンボ終了時点）</h2>
@@ -136,6 +142,7 @@
     <li>ジャンプ攻撃は、始動として選ぶ場合と強サンライズ・ODサンフレアの直後でのみ候補に表示される。</li>
     <li>前バニッシュ（前方）の後に続く技はない（攻撃が当たった場合、その後の追撃はできない）。</li>
     <li>ソーラーフレアはジャンプ攻撃と同じ扱いで、空中ではODサンフレア・強サンライズの直後でのみ候補に表示される。</li>
+    <li>合計ダメージの下に、共有用のレシピ文字列（技名を「&gt;」でつなぎ、末尾に合計ダメージを付けたもの）が表示される。「レシピをコピー」ボタンで、そのままXなどに貼れる。</li>
   </ul>
 
   <p><a href="../index.html">← トップへ戻る</a></p>
@@ -556,6 +563,54 @@ function computeCombo(db, init, picks) {
   }
   return { rows, total, flow, end: { drive, sa, stock }, juggleInvalid, endJc: jc, endLinkAdv: rows.length ? rows[rows.length - 1].linkAdv : null };
 }
+// === 共有用レシピ文字列（Xなどにそのまま貼れる形） ===
+// 表記はハンドブックのレシピ表記に合わせた短縮名。ストック自動Lv技はその行の開始時点のストックで決まるLvを付ける。
+const RECIPE_NAME = {
+  "5lp":"立ち弱P", "5lk":"立ち弱K", "5mp":"立ち中P", "5mk":"立ち中K", "5hp":"立ち大P", "5hk":"立ち大K",
+  "2lp":"しゃがみ弱P", "2lk":"しゃがみ弱K", "2mp":"しゃがみ中P", "2mk":"しゃがみ中K", "2hp":"しゃがみ大P", "2hk":"しゃがみ大K",
+  "jlp":"ジャンプ弱P", "jlk":"ジャンプ弱K", "jmp":"ジャンプ中P", "jmk":"ジャンプ中K", "jhp":"ジャンプ大P", "jhk":"ジャンプ大K",
+  "6mp":"前中P", "6hp":"前大P",
+  "tc_airy":"エアリートス", "tc_glow":"グロータッチ", "tc_lumi":"ルミナスアッパー", "tc_leap":"サテライトリープ",
+  "throw_f":"前投げ", "throw_b":"後ろ投げ",
+  "shoot_l":"弱サンシュート", "shoot_m":"中サンシュート", "shoot_h":"強サンシュート", "shoot_od":"ODサンシュート",
+  "flare_l":"弱サンフレア", "flare_m":"中サンフレアLv1", "flare_h":"強サンフレア", "flare_od":"ODサンフレア",
+  "sflare_l":"弱ソーラーフレア", "sflare_m":"中ソーラーフレアLv1", "sflare_h":"強ソーラーフレア", "sflare_od":"ODソーラーフレア",
+  "rise_l":"弱サンライズ", "rise_m":"中サンライズ", "rise_h":"強サンライズ", "rise_od":"ODサンライズ",
+  "veil":"サンヴェール", "veil_od":"ODサンヴェール",
+  "vanish_u":"サンバニッシュ上方", "vanish_f":"サンバニッシュ前方",
+  "sa1_1":"SA1サンシャインLv1", "sa1_2":"SA1サンシャインLv2", "sa1_3":"SA1サンシャインLv3",
+  "sa2_1":"SA2サンオーダーLv1", "sa2_2":"SA2サンオーダーLv2", "sa2_3":"SA2サンオーダーLv3",
+  "sa3":"SA3コズミックレイ", "ca":"CAコズミックレイ",
+  "di":"ドライブインパクト"
+};
+// counterMode: 'none'|'ch'|'pc'|'stun'|'di'|'splat'|'wall'（UI側の単一の情報源をそのまま渡す）
+// 生ラッシュは技名の前に「ラッシュ」、キャンセルラッシュは前の技の後ろに「ラッシュ」を付ける（例: しゃがみ中Kラッシュ>立ち強K）。
+function buildRecipe(result, picks, counterMode) {
+  const startLabel = { stun: "スタン", di: "DIクリーンヒット", splat: "DI壁ドン", wall: "DIガード壁ドン" }[counterMode] || null;
+  const tokens = [];
+  if (startLabel) tokens.push(startLabel);
+  let lastMoveToken = -1;
+  let firstMove = true;
+  for (let i = 0; i < result.rows.length; i++) {
+    const row = result.rows[i];
+    const move = MOVE_BY_ID[row.moveId];
+    if (!move) continue;
+    let name = RECIPE_NAME[move.id] || move.name;
+    if (move.stockAuto) name += "Lv" + resolveLv(move, row.before.stock).lv;
+    const rush = (picks[i] && picks[i].rush) || "none";
+    if (rush === "cdr" && lastMoveToken >= 0) tokens[lastMoveToken] += "ラッシュ";
+    if (rush === "raw") name = "ラッシュ" + name;
+    if (firstMove) {
+      if (counterMode === "ch") name += "カウンター";
+      else if (counterMode === "pc") name += "パニッシュカウンター";
+      firstMove = false;
+    }
+    tokens.push(name);
+    lastMoveToken = tokens.length - 1;
+  }
+  if (lastMoveToken < 0) return "";
+  return tokens.join(">") + "　" + result.total;
+}
 // === ENGINE END ===
 </script>
 
@@ -667,6 +722,7 @@ function renderGauges(end) {
   $("n-sa").textContent = end.sa + " 本";
   $("n-stock").textContent = end.stock + " 個";
 }
+let currentRecipe = "";
 function render() {
   const init = getInit();
   const result = computeCombo(MOVES, init, picks);
@@ -783,8 +839,28 @@ function render() {
   $("total").textContent = result.total.toLocaleString();
   $("end-gauges").textContent = "残り ドライブ " + result.end.drive.toFixed(1) + " 本／SA " + result.end.sa + " 本／ストック " + result.end.stock + " 個";
   $("flow").textContent = result.flow.length ? "補正率の流れ: " + result.flow.join(" → ") : "";
+  currentRecipe = buildRecipe(result, picks, counterMode);
+  $("recipe").textContent = currentRecipe;
+  $("recipe-label").style.display = currentRecipe ? "" : "none";
+  $("btn-copy").style.display = currentRecipe ? "" : "none";
+  if (!currentRecipe) $("copy-done").textContent = "";
   renderGauges(result.end);
 }
+$("btn-copy").addEventListener("click", async () => {
+  if (!currentRecipe) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(currentRecipe); ok = true; }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = currentRecipe;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    ta.remove();
+  }
+  $("copy-done").textContent = ok ? "コピーしました" : "コピーできませんでした（レシピの文字列を選んでコピーしてください）";
+  if (ok) setTimeout(() => { $("copy-done").textContent = ""; }, 2000);
+});
 document.querySelectorAll(".preset-btn[data-preset]").forEach(b => {
   b.addEventListener("click", () => {
     // プリセットは初期条件も標準に戻す（カウンターやモダンを変えたままだと、合計がボタンの表記とズレるため）
