@@ -52,6 +52,7 @@
   .row .res b { font-size: 1.05rem; }
   .row .state { font-size: 0.8rem; color: #6b675c; width: 100%; }
   .row .warn { color: #c0392b; font-size: 0.85rem; width: 100%; }
+  .row .note-bo { color: #9a6a00; font-size: 0.85rem; width: 100%; }
   .row .del { margin-left: auto; }
   .chk { font-size: 0.88rem; white-space: nowrap; }
   .total-box { text-align: center; padding: 10px 0 2px; }
@@ -432,7 +433,7 @@ function computeCombo(db, init, picks) {
     const pick = picks[pi];
     const move = byId[pick.id];
     const row = { pickIndex: pi, moveId: pick.id, name: move ? move.name : "(未選択)",
-                  attacks: [], dmg: 0, warn: [], jwarn: [], jcBefore: jc, linkAdv: null,
+                  attacks: [], dmg: 0, warn: [], jwarn: [], burnout: false, jcBefore: jc, linkAdv: null,
                   before: { drive, sa, stock }, after: null, lvLabel: "" };
     if (!move) { row.after = { drive, sa, stock }; rows.push(row); continue; }
 
@@ -453,7 +454,11 @@ function computeCombo(db, init, picks) {
       stock -= move.stock;
       if (stock < 0) row.warn.push("ストック不足");
     }
-    if (move.drive) { drive -= move.drive; if (drive < 0) row.warn.push("ドライブゲージ不足"); }
+    if (move.drive) {
+      if (drive > 0 && drive < move.drive) row.burnout = true; // ゲージが残っていれば、不足してもバーンアウトして発動できる（実機仕様）
+      drive -= move.drive;
+      if (drive < 0) { if (!row.burnout) row.warn.push("ドライブゲージ不足"); drive = 0; }
+    }
     if (move.sa) { sa -= move.sa; if (sa < 0) row.warn.push("SAゲージ不足"); }
     if (move.stockGain) stock = Math.min(4, stock + move.stockGain);
 
@@ -683,9 +688,9 @@ function moveOptions(select, avail, jug, lnk) {
       const o = document.createElement("option");
       o.value = m.id;
       o.textContent = m.name + "（" + m.cmd + "）";
-      // リソース不足なら選択不可（ストック自動Lv技はLvが下がるだけなので常に可）
+      // リソース不足なら選択不可（ストック自動Lv技はLvが下がるだけなので常に可。ドライブ技はゲージが少しでも残っていれば選べる＝不足分はバーンアウトして発動）
       if (avail) {
-        if (m.drive && m.drive > avail.drive) o.disabled = true;
+        if (m.drive && avail.drive <= 0) o.disabled = true;
         if (m.sa && m.sa > avail.sa) o.disabled = true;
         if (m.stock && m.stock > avail.stock) o.disabled = true;
       }
@@ -838,6 +843,9 @@ function render() {
       st.innerHTML = "この技の後: ドライブ " + rowRes.after.drive.toFixed(1) + " 本 / SA " + rowRes.after.sa + " 本 / ストック " + rowRes.after.stock + " 個"
         + (rowRes.linkAdv != null ? " ／ ヒット時有利 " + advHtml(rowRes.linkAdv) : "");
       div.appendChild(st);
+      if (rowRes.burnout) {
+        const bd = document.createElement("div"); bd.className = "note-bo"; bd.textContent = "ドライブゲージを使い切ってバーンアウトします"; div.appendChild(bd);
+      }
       for (const w of rowRes.warn) {
         const wd = document.createElement("div"); wd.className = "warn"; wd.textContent = "⚠ " + w + "（この技は選べないはずの状態）"; div.appendChild(wd);
       }
@@ -848,7 +856,7 @@ function render() {
     container.appendChild(div);
   }
   $("total").textContent = result.total.toLocaleString();
-  $("end-gauges").textContent = "残り ドライブ " + result.end.drive.toFixed(1) + " 本／SA " + result.end.sa + " 本／ストック " + result.end.stock + " 個";
+  $("end-gauges").textContent = "残り ドライブ " + result.end.drive.toFixed(1) + " 本／SA " + result.end.sa + " 本／ストック " + result.end.stock + " 個" + (result.rows.some(r => r.burnout) ? "（バーンアウト）" : "");
   $("flow").textContent = result.flow.length ? "補正率の流れ: " + result.flow.join(" → ") : "";
   currentRecipe = buildRecipe(result, picks, counterMode);
   $("recipe").textContent = currentRecipe;
