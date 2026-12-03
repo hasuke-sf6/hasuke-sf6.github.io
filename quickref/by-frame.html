@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ガード時フレーム別まとめ（イングリッド確定反撃） | hasuke-sf6</title>
+<meta name="description" content="ストリートファイター6の全31キャラの技を、ガード時のフレーム（−4F／−5F／−6F／−7F／−8〜−11F／−12F以上）ごとにまとめた、イングリッドの確定反撃逆引きページです。">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="hasuke-sf6">
+<meta property="og:title" content="ガード時フレーム別まとめ（イングリッド確定反撃）">
+<meta property="og:description" content="全31キャラの技をガード時のフレームごとにまとめ、イングリッドのベスト反撃をGIF付きで表示します。">
+<meta property="og:url" content="https://hasuke-sf6.github.io/quickref/by-frame.html">
+<style>
+  body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; margin: 0; background: #f7f5ef; color: #26282e; line-height: 1.8; }
+  main { max-width: 820px; margin: 0 auto; padding: 40px 20px 64px; background: #fff; }
+  @media (min-width: 860px) { main { border-left: 1px solid #e3ded2; border-right: 1px solid #e3ded2; } }
+  h1 { font-size: 1.6rem; line-height: 1.5; margin-bottom: 0.8em; }
+  a { color: #1a5fb4; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 0.88rem; line-height: 1.6; }
+  th, td { border: 1px solid #d9d2c0; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #e9edf4; }
+  .crumb { color: #8a8578; font-size: 0.9rem; }
+  .legend { font-size: 0.88rem; }
+  .tag { display: inline-block; font-size: 0.72rem; line-height: 1.3; padding: 1px 6px; border-radius: 3px; font-weight: bold; white-space: nowrap; }
+  .tag-ok { background: #e3f1e4; color: #2e7d32; border: 1px solid #43a047; }
+  .tag-cond { background: #fdf3e0; color: #9a6a00; border: 1px solid #e0a83c; }
+  .tag-cancel { background: #eceff1; color: #455a64; border: 1px solid #90a4ae; margin-left: 4px; }
+  .char-selector { display: flex; flex-wrap: wrap; gap: 6px; margin: 0.8em 0 0.6em; }
+  .char-btn { font: inherit; font-size: 0.85rem; line-height: 1.4; padding: 6px 11px; border: 1px solid #d9d2c0; border-radius: 999px; background: #fbf8f1; color: #26282e; cursor: pointer; }
+  .char-btn.active { background: #2b4a8b; color: #fff; border-color: #2b4a8b; font-weight: bold; }
+  .char-section { display: none; }
+  .char-section.active { display: block; }
+  .qr-table { table-layout: fixed; font-size: 0.84rem; }
+  .qr-table td, .qr-table th { word-break: break-word; }
+  .qr-table img { width: 76px; height: auto; display: block; border-radius: 4px; border: 1px solid #e3ded2; background: #10182b; }
+  .qr-table .char-cell { width: 13%; font-weight: bold; }
+  .qr-table .move-cell { width: 33%; }
+  .move-name { display: block; font-weight: bold; margin-bottom: 4px; }
+  .qr-table .frame-cell { width: 20%; font-weight: bold; font-size: 0.8rem; }
+  .tbl-title { border-left: 4px solid #2b4a8b; padding-left: 10px; margin: 1.4em 0 0.2em; font-weight: bold; }
+  .credit { color: #8a8578; font-size: 0.8rem; margin-top: 2em; }
+  footer { color: #8a8578; font-size: 0.85rem; margin-top: 3em; }
+</style>
+</head>
+<body>
+<main>
+<p class="crumb"><a href="../index.html">hasuke-sf6 トップ</a> ／ <a href="index.html">確定反撃＆キャラ対策早見表（イングリッド）</a></p>
+<h1>ガード時フレーム別まとめ（イングリッド確定反撃）</h1>
+<p><a href="index.html">確定反撃＆キャラ対策早見表</a>と同じデータを、ガード時のフレームごとに並べ替えた逆引きページです。「−5Fの技って何があったっけ？」というときに、全キャラ分をまとめて確認できます。</p>
+<p>フレームのタブを選ぶと、そのフレームの技が全キャラ分表示されます。反撃はイングリッドのベスト反撃です。</p>
+<p class="legend">区分：<span class="tag tag-ok">確定</span> フレーム・距離の両方で反撃が成立 ／ <span class="tag tag-cond">条件付き</span> 密着ガード時など、条件を満たしたときだけ届く</p>
+<p class="legend">技名の横の <span class="tag tag-cancel">キャンセル可</span> は、その通常技を必殺技でキャンセルできるという印です。キャンセルされると書いてある反撃は入らないので、注意してください。</p>
+<p class="legend">分類は、早見表の表記の先頭にある数値で行っています。範囲表記や強度で分かれる技は、先頭の数値のタブに入ります。投げ・設置技など、ガード時の数値がない技は入っていません。</p>
+<p class="tbl-title">ガード時フレームを選択</p>
+<div class="char-selector" id="frame-selector">
+  <button type="button" class="char-btn active" data-target="bucket-f4">−4F（25）</button>
+  <button type="button" class="char-btn" data-target="bucket-f5">−5F（46）</button>
+  <button type="button" class="char-btn" data-target="bucket-f6">−6F（49）</button>
+  <button type="button" class="char-btn" data-target="bucket-f7">−7F（16）</button>
+  <button type="button" class="char-btn" data-target="bucket-f811">−8〜−11F（121）</button>
+  <button type="button" class="char-btn" data-target="bucket-f12">−12F以上（164）</button>
+</div>
+<section class="char-section active" id="bucket-f4">
+<table class="qr-table">
+<thead>
+<tr><th class="char-cell">キャラ</th><th class="move-cell">技</th><th class="frame-cell">ガード時</th><th>ベスト反撃</th></tr>
+</thead>
+<tbody>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">流転一文字 弱／流転一文字（236弱P）</span><img src="https://static.frame-search.com/tn_img_18_53.gif" alt="流転一文字 弱／流転一文字（236弱P）" loading="lazy"></td>
+<td class="frame-cell">−4（先端 −2）</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">立ち中K（5MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_18_4.gif" alt="立ち中K（5MK）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">立ち強P（5HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_18_5.gif" alt="立ち強P（5HP）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">リバースエッジ（236P〜2K）</span><img src="https://static.frame-search.com/tn_img_6_49.gif" alt="リバースエッジ（236P〜2K）" loading="lazy"></td>
+<td class="frame-cell">通常版 −4〜−1／ホールド・OD版 −2（当てる高さ依存）</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（深当て時）</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">かかと落とし（4HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_0_22.gif" alt="かかと落とし（4HK）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">旋風脚（6HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_0_23.gif" alt="旋風脚（6HK）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">中・強百裂張り手（肩屋入り中 214P）</span><img src="https://static.frame-search.com/tn_img_13_28.gif" alt="中・強百裂張り手（肩屋入り中 214P）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">弱百裂張り手（214弱P）</span><img src="https://static.frame-search.com/tn_img_13_25.gif" alt="弱百裂張り手（214弱P）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">バーンストレート（4強P）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_19_20.gif" alt="バーンストレート（4強P）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">弱ソニックブレイド（214弱P）</span><img src="https://static.frame-search.com/tn_img_19_45.gif" alt="弱ソニックブレイド（214弱P）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">OD閃火脚（OD迅雷脚中 6強K）</span><img src="https://static.frame-search.com/tn_img_16_59.gif" alt="OD閃火脚（OD迅雷脚中 6強K）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着・めり込み時）</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">弱龍尾脚（623弱K）</span><img src="https://static.frame-search.com/tn_img_16_43.gif" alt="弱龍尾脚（623弱K）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着・めり込み時）</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">踏み込み前蹴り（奮迅脚中 強K）</span><img src="https://static.frame-search.com/tn_img_16_23.gif" alt="踏み込み前蹴り（奮迅脚中 強K）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（めり込み時）</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">前突（行雲流水中に弱K）</span><img src="https://static.frame-search.com/tn_img_20_33.gif" alt="前突（行雲流水中に弱K）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（キャンセルされなかった場合）（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">弱覇山蹴（214弱K）</span><img src="https://static.frame-search.com/tn_img_20_53.gif" alt="弱覇山蹴（214弱K）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（着地が密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">弱・中・強ヨガフレイム（63214P）</span><img src="https://static.frame-search.com/tn_img_14_47.gif" alt="弱・中・強ヨガフレイム（63214P）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）</span><img src="https://static.frame-search.com/tn_img_5_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">テンペスト・ムーン（ラン中にK・通常版）</span><img src="https://static.frame-search.com/tn_img_5_21.gif" alt="テンペスト・ムーン（ラン中にK・通常版）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">中アラビアン・サイクロン（214中P）</span><img src="https://static.frame-search.com/tn_img_5_59.gif" alt="中アラビアン・サイクロン（214中P）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ベガ</td>
+<td class="move-cell"><span class="move-name">強ダブルニープレス（236強K）</span><img src="https://static.frame-search.com/tn_img_1_35.gif" alt="強ダブルニープレス（236強K）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">ODハーベストサークル（ODリンクシング中に中K）</span><img src="https://static.frame-search.com/tn_img_25_47.gif" alt="ODハーベストサークル（ODリンクシング中に中K）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">C.ヴァイパー</td>
+<td class="move-cell"><span class="move-name">ODバーニングキック（236KK）</span><img src="https://static.frame-search.com/tn_img_27_35.gif" alt="ODバーニングキック（236KK）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">C.ヴァイパー</td>
+<td class="move-cell"><span class="move-name">サンダースラップ（弱／214弱P）</span><img src="https://static.frame-search.com/tn_img_27_24.gif" alt="サンダースラップ（弱／214弱P）" loading="lazy"></td>
+<td class="frame-cell">−4（持続当て −1）</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">アレックス</td>
+<td class="move-cell"><span class="move-name">ODフラッシュチョップ（236PP）</span><img src="https://static.frame-search.com/tn_img_28_45.gif" alt="ODフラッシュチョップ（236PP）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">アルジュン</td>
+<td class="move-cell"><span class="move-name">厳酷な岩肩（623弱P・中P）</span><img src="https://static.frame-search.com/tn_img_31_33.gif" alt="厳酷な岩肩（623弱P・中P）" loading="lazy"></td>
+<td class="frame-cell">−4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="char-section" id="bucket-f5">
+<table class="qr-table">
+<thead>
+<tr><th class="char-cell">キャラ</th><th class="move-cell">技</th><th class="frame-cell">ガード時</th><th>ベスト反撃</th></tr>
+</thead>
+<tbody>
+<tr>
+<td class="char-cell">ルーク</td>
+<td class="move-cell"><span class="move-name">中サンドブラスト（236中P）</span><img src="https://static.frame-search.com/tn_img_22_31.gif" alt="中サンドブラスト（236中P）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">立ち強K（5HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_21_6.gif" alt="立ち強K（5HK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K／弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">ア・テール（立ち中P~中K）</span><img src="https://static.frame-search.com/tn_img_11_21.gif" alt="ア・テール（立ち中P~中K）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">立ち中K（5MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_11_4.gif" alt="立ち中K（5MK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">水切り蹴り／スライディング（3MK）</span><img src="https://static.frame-search.com/tn_img_18_19.gif" alt="水切り蹴り／スライディング（3MK）" loading="lazy"></td>
+<td class="frame-cell">−5（持続当て 0）</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着・浅当て時）</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">弱・中・強グラディウス（236P）</span><img src="https://static.frame-search.com/tn_img_10_42.gif" alt="弱・中・強グラディウス（236P）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">ODコンドルウィンド攻撃版（214PP）</span><img src="https://static.frame-search.com/tn_img_7_29.gif" alt="ODコンドルウィンド攻撃版（214PP）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_7_10.gif" alt="しゃがみ中K（2MK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">立ち強K（5HK）</span><img src="https://static.frame-search.com/tn_img_7_6.gif" alt="立ち強K（5HK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">立ち強P（5HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_7_5.gif" alt="立ち強P（5HP）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">JP</td>
+<td class="move-cell"><span class="move-name">ヴィリーナ（6HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_9_21.gif" alt="ヴィリーナ（6HK）" loading="lazy"></td>
+<td class="frame-cell">−5（しゃがみガード時 −8）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ちガード時：弱P／弱K。しゃがみガード時：立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">フェイスブレイカー（4HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_12_21.gif" alt="フェイスブレイカー（4HK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">中エアスラッシャー（[4]6中P）</span><img src="https://static.frame-search.com/tn_img_12_32.gif" alt="中エアスラッシャー（[4]6中P）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">立ち強K（5HK）</span><img src="https://static.frame-search.com/tn_img_12_6.gif" alt="立ち強K（5HK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK／中足）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_6_10.gif" alt="しゃがみ中K（2MK／中足）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">弱波動拳（236弱P）</span><img src="https://static.frame-search.com/tn_img_0_27.gif" alt="弱波動拳（236弱P）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">払い蹴り（6HK）</span><img src="https://static.frame-search.com/tn_img_13_20.gif" alt="払い蹴り（6HK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">立ち強K（5HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_13_6.gif" alt="立ち強K（5HK）" loading="lazy"></td>
+<td class="frame-cell">−5（対しゃがみ −9）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみガード時（2段目が空振り）：立ち中K始動／立ちガード時：弱K</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_15_10.gif" alt="しゃがみ中K（2MK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">しゃがみ中P（2MP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_15_9.gif" alt="しゃがみ中P（2MP）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）</span><img src="https://static.frame-search.com/tn_img_15_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K／スライドスイープ（2MK）</span><img src="https://static.frame-search.com/tn_img_19_10.gif" alt="しゃがみ中K／スライドスイープ（2MK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">ドレイクファング（2中K~6中P）</span><img src="https://static.frame-search.com/tn_img_19_29.gif" alt="ドレイクファング（2中K~6中P）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">立ち中K（5MK）</span><img src="https://static.frame-search.com/tn_img_16_4.gif" alt="立ち中K（5MK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">立ち強K（5HK）</span><img src="https://static.frame-search.com/tn_img_16_6.gif" alt="立ち強K（5HK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">風鎌蹴り（迅雷脚中 6弱K）／OD風鎌蹴り（OD迅雷脚中 6弱K）</span><img src="https://static.frame-search.com/tn_img_16_52.gif" alt="風鎌蹴り（迅雷脚中 6弱K）／OD風鎌蹴り（OD迅雷脚中 6弱K）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">OD覇山蹴（214KK）</span><img src="https://static.frame-search.com/tn_img_20_56.gif" alt="OD覇山蹴（214KK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（着地が密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_5_10.gif" alt="しゃがみ中K（2MK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K／弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">テンペスト・ムーン 気流版（ラン中にK）</span><img src="https://static.frame-search.com/tn_img_5_21.gif" alt="テンペスト・ムーン 気流版（ラン中にK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">立ち強K（5HK）</span><img src="https://static.frame-search.com/tn_img_5_6.gif" alt="立ち強K（5HK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">サイコスパーク（236P）</span><img src="https://static.frame-search.com/tn_img_3_28.gif" alt="サイコスパーク（236P）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">弱サイコブリッツ（214弱P）</span><img src="https://static.frame-search.com/tn_img_3_40.gif" alt="弱サイコブリッツ（214弱P）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">立ち中K（5MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_3_4.gif" alt="立ち中K（5MK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ベガ</td>
+<td class="move-cell"><span class="move-name">弱・中ダブルニープレス（236K）</span><img src="https://static.frame-search.com/tn_img_1_33.gif" alt="弱・中ダブルニープレス（236K）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">クイックバーン（214弱P／OD版は214弱P+中P・強P同時押し）</span><img src="https://static.frame-search.com/tn_img_23_31.gif" alt="クイックバーン（214弱P／OD版は214弱P+中P・強P同時押し）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">パワードライブ（立ち中P~強P）</span><img src="https://static.frame-search.com/tn_img_23_20.gif" alt="パワードライブ（立ち中P~強P）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">レオパードスナップ（リンクシング中に弱K）</span><img src="https://static.frame-search.com/tn_img_25_44.gif" alt="レオパードスナップ（リンクシング中に弱K）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">サガット</td>
+<td class="move-cell"><span class="move-name">タイガーニークラッシュ（236強K）</span><img src="https://static.frame-search.com/tn_img_26_39.gif" alt="タイガーニークラッシュ（236強K）" loading="lazy"></td>
+<td class="frame-cell">−5（先端 +5）</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（密着で両段時）</td>
+</tr>
+<tr>
+<td class="char-cell">サガット</td>
+<td class="move-cell"><span class="move-name">タイガーネクサス（214弱K／中K）</span><img src="https://static.frame-search.com/tn_img_26_41.gif" alt="タイガーネクサス（214弱K／中K）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K（派生なし時）</td>
+</tr>
+<tr>
+<td class="char-cell">サガット</td>
+<td class="move-cell"><span class="move-name">タイガーマイト（214K～6弱K／中段）</span><img src="https://static.frame-search.com/tn_img_26_45.gif" alt="タイガーマイト（214K～6弱K／中段）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／しゃがみ弱K</td>
+</tr>
+<tr>
+<td class="char-cell">サガット</td>
+<td class="move-cell"><span class="move-name">立ち強K（5HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_26_6.gif" alt="立ち強K（5HK）" loading="lazy"></td>
+<td class="frame-cell">−5（しゃがみガード時 −7）</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P／弱K。しゃがみガードで両段当たればしゃがみ中P始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">C.ヴァイパー</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_27_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">C.ヴァイパー</td>
+<td class="move-cell"><span class="move-name">空中バーニングキック（空中236K）</span><img src="https://static.frame-search.com/tn_img_27_38.gif" alt="空中バーニングキック（空中236K）" loading="lazy"></td>
+<td class="frame-cell">−5（高度で最大 +8）</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（低空でガード時）</td>
+</tr>
+<tr>
+<td class="char-cell">アレックス</td>
+<td class="move-cell"><span class="move-name">立ち弱K（5LK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_28_2.gif" alt="立ち弱K（5LK）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ヤスミン</td>
+<td class="move-cell"><span class="move-name">ムカ・ン・ランギット派生（空中236K～派生）</span><img src="https://static.frame-search.com/tn_img_30_53.gif" alt="ムカ・ン・ランギット派生（空中236K～派生）" loading="lazy"></td>
+<td class="frame-cell">−5〜+4</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（高い位置でガード時）</td>
+</tr>
+<tr>
+<td class="char-cell">アルジュン</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_31_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−5</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱P（密着時）</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="char-section" id="bucket-f6">
+<table class="qr-table">
+<thead>
+<tr><th class="char-cell">キャラ</th><th class="move-cell">技</th><th class="frame-cell">ガード時</th><th>ベスト反撃</th></tr>
+</thead>
+<tbody>
+<tr>
+<td class="char-cell">ルーク</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_22_10.gif" alt="しゃがみ中K（2MK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（先端不可）</td>
+</tr>
+<tr>
+<td class="char-cell">ルーク</td>
+<td class="move-cell"><span class="move-name">アベンジャー＞ノーチェイサー（236K~P）</span><img src="https://static.frame-search.com/tn_img_22_52.gif" alt="アベンジャー＞ノーチェイサー（236K~P）" loading="lazy"></td>
+<td class="frame-cell">−6（密着）〜+3（先端）</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_21_10.gif" alt="しゃがみ中K（2MK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">流酔拳 1段目（236P）</span><img src="https://static.frame-search.com/tn_img_21_40.gif" alt="流酔拳 1段目（236P）" loading="lazy"></td>
+<td class="frame-cell">弱・中・強 −6（Lv0〜3）／−3（Lv4・2段化）／OD −3（Lv4 −1）</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（Lv0〜3・密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">酔疾歩（214P）</span><img src="https://static.frame-search.com/tn_img_21_68.gif" alt="酔疾歩（214P）" loading="lazy"></td>
+<td class="frame-cell">弱 −6／中 −6（深当て）〜+2（先端）／強 −3〜+5／OD −1〜+7</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（弱・中の深当て時）</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">立ち強K（5HK）</span><img src="https://static.frame-search.com/tn_img_11_6.gif" alt="立ち強K（5HK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">ターゲットコンボ2段目止め（5LP~MP）</span><img src="https://static.frame-search.com/tn_img_18_25.gif" alt="ターゲットコンボ2段目止め（5LP~MP）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">ODクアドリガ（236KK）</span><img src="https://static.frame-search.com/tn_img_10_65.gif" alt="ODクアドリガ（236KK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）</span><img src="https://static.frame-search.com/tn_img_10_13.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">ライトワンツー 2段目（5LP~LP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_10_25.gif" alt="ライトワンツー 2段目（5LP~LP）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">弱クアドリガ（236弱K）</span><img src="https://static.frame-search.com/tn_img_10_62.gif" alt="弱クアドリガ（236弱K）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着〜中距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">JP</td>
+<td class="move-cell"><span class="move-name">しゃがみ強K（2HK）</span><img src="https://static.frame-search.com/tn_img_9_12.gif" alt="しゃがみ強K（2HK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">JP</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_9_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC</td>
+</tr>
+<tr>
+<td class="char-cell">JP</td>
+<td class="move-cell"><span class="move-name">グロームストレルカ 2段目（4MP~MP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_9_23.gif" alt="グロームストレルカ 2段目（4MP~MP）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-ok">確定</span><br>中PTC</td>
+</tr>
+<tr>
+<td class="char-cell">JP</td>
+<td class="move-cell"><span class="move-name">弱トルバラン（236弱K）</span><img src="https://static.frame-search.com/tn_img_9_47.gif" alt="弱トルバラン（236弱K）" loading="lazy"></td>
+<td class="frame-cell">−6〜</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（TC、余裕0F）（近距離発動時）</td>
+</tr>
+<tr>
+<td class="char-cell">JP</td>
+<td class="move-cell"><span class="move-name">立ち中P（5MP）</span><img src="https://static.frame-search.com/tn_img_9_3.gif" alt="立ち中P（5MP）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_17_19.gif" alt="しゃがみ中K（2MK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">中風破刃（214中K）</span><img src="https://static.frame-search.com/tn_img_17_50.gif" alt="中風破刃（214中K）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>間合いが詰まっていれば：中PTC</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">鉤鎌斬（4強K）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_17_45.gif" alt="鉤鎌斬（4強K）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）</span><img src="https://static.frame-search.com/tn_img_12_10.gif" alt="しゃがみ中K（2MK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">クイックローリングソバット（236中K）</span><img src="https://static.frame-search.com/tn_img_12_41.gif" alt="クイックローリングソバット（236中K）" loading="lazy"></td>
+<td class="frame-cell">−6（先端 −4）</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着〜近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_0_10.gif" alt="しゃがみ中K（2MK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">中波掌撃（214中P）</span><img src="https://static.frame-search.com/tn_img_0_48.gif" alt="中波掌撃（214中P）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">空中竜巻旋風脚（前ジャンプ中に214K）／OD版（214KK）</span><img src="https://static.frame-search.com/tn_img_0_41.gif" alt="空中竜巻旋風脚（前ジャンプ中に214K）／OD版（214KK）" loading="lazy"></td>
+<td class="frame-cell">通常 −6（しゃがみガード +3）／OD −29</td>
+<td><span class="tag tag-cond">条件付き</span><br>OD版：着地が近ければ しゃがみ強P始動／通常版：密着着地時のみ 中PTC</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">立ち強P（5HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_13_5.gif" alt="立ち強P（5HP）" loading="lazy"></td>
+<td class="frame-cell">−6（持続後半 −3）</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">ダブルバレット（2中P~2中P）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_19_28.gif" alt="ダブルバレット（2中P~2中P）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（TC、余裕0F）（出し切り・密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">ローリングソバット（4 or 6中K）</span><img src="https://static.frame-search.com/tn_img_19_23.gif" alt="ローリングソバット（4 or 6中K）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（TC、余裕0F）（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">立ち強P（5HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_19_5.gif" alt="立ち強P（5HP）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（TC、余裕0F）（密着・単発時）</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）＝中足<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_16_10.gif" alt="しゃがみ中K（2MK）＝中足" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_20_10.gif" alt="しゃがみ中K（2MK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">ザンギエフ</td>
+<td class="move-cell"><span class="move-name">マシンガンチョップ2段目（5MP~MP）</span><img src="https://static.frame-search.com/tn_img_8_31.gif" alt="マシンガンチョップ2段目（5MP~MP）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">弱ヨガブラスト（63214弱K）</span><img src="https://static.frame-search.com/tn_img_14_51.gif" alt="弱ヨガブラスト（63214弱K）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（地上で密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">弱・中・強ヨガファイア（236P）</span><img src="https://static.frame-search.com/tn_img_14_32.gif" alt="弱・中・強ヨガファイア（236P）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">立ち弱K（5LK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_14_2.gif" alt="立ち弱K（5LK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（届く距離でガード時）</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">弱アラビアン・サイクロン（214弱P）</span><img src="https://static.frame-search.com/tn_img_5_58.gif" alt="弱アラビアン・サイクロン（214弱P）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-ok">確定</span><br>中PTC</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">しゃがみ中P（2MP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_3_9.gif" alt="しゃがみ中P（2MP）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">サイコフリッカー（236弱K／236中K）</span><img src="https://static.frame-search.com/tn_img_3_44.gif" alt="サイコフリッカー（236弱K／236中K）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_3_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_23_10.gif" alt="しゃがみ中K（2MK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">中パワーウェイブ（236中P）</span><img src="https://static.frame-search.com/tn_img_23_28.gif" alt="中パワーウェイブ（236中P）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">舞</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_24_10.gif" alt="しゃがみ中K（2MK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">舞</td>
+<td class="move-cell"><span class="move-name">中・強龍炎舞（214中P／214強P）</span><img src="https://static.frame-search.com/tn_img_24_52.gif" alt="中・強龍炎舞（214中P／214強P）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着〜近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">C.ヴァイパー</td>
+<td class="move-cell"><span class="move-name">ODセイスモ（623PP）</span><img src="https://static.frame-search.com/tn_img_27_45.gif" alt="ODセイスモ（623PP）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離ガード時）</td>
+</tr>
+<tr>
+<td class="char-cell">アレックス</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_28_13.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">アレックス</td>
+<td class="move-cell"><span class="move-name">ショルダーランチャー（スタンス中中P／2PP～中P）</span><img src="https://static.frame-search.com/tn_img_28_28.gif" alt="ショルダーランチャー（スタンス中中P／2PP～中P）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">アレックス</td>
+<td class="move-cell"><span class="move-name">フラッシュアックス（中／236中P）</span><img src="https://static.frame-search.com/tn_img_28_43.gif" alt="フラッシュアックス（中／236中P）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ヤスミン</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K（2MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_30_10.gif" alt="しゃがみ中K（2MK）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ヤスミン</td>
+<td class="move-cell"><span class="move-name">ダロイ・ン・トゥビグ（236P）</span><img src="https://static.frame-search.com/tn_img_30_26.gif" alt="ダロイ・ン・トゥビグ（236P）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（アロンなし時）</td>
+</tr>
+<tr>
+<td class="char-cell">アルジュン</td>
+<td class="move-cell"><span class="move-name">息吹の円筒（236K）</span><img src="https://static.frame-search.com/tn_img_31_39.gif" alt="息吹の円筒（236K）" loading="lazy"></td>
+<td class="frame-cell">−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC（近距離ガード時）</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="char-section" id="bucket-f7">
+<table class="qr-table">
+<thead>
+<tr><th class="char-cell">キャラ</th><th class="move-cell">技</th><th class="frame-cell">ガード時</th><th>ベスト反撃</th></tr>
+</thead>
+<tbody>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">アサルトブレード（4HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_6_21.gif" alt="アサルトブレード（4HK）" loading="lazy"></td>
+<td class="frame-cell">−7</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中P始動（立ち時）</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">フーリガン＞キャノンストライク（236P〜K）</span><img src="https://static.frame-search.com/tn_img_6_46.gif" alt="フーリガン＞キャノンストライク（236P〜K）" loading="lazy"></td>
+<td class="frame-cell">通常版 −7〜+3／ホールド・OD版 0〜+5（当てる高さ依存）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中P始動（高めにガード時）</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_0_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−7</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC／しゃがみ中P始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">中波動拳（236中P）</span><img src="https://static.frame-search.com/tn_img_0_28.gif" alt="中波動拳（236中P）" loading="lazy"></td>
+<td class="frame-cell">−7</td>
+<td><span class="tag tag-cond">条件付き</span><br>中PTC／しゃがみ中P始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">中ソニックブレイド（214中P）</span><img src="https://static.frame-search.com/tn_img_19_46.gif" alt="中ソニックブレイド（214中P）" loading="lazy"></td>
+<td class="frame-cell">−7</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中P始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">OD轟雷落とし（OD迅雷脚中 6中K）</span><img src="https://static.frame-search.com/tn_img_16_56.gif" alt="OD轟雷落とし（OD迅雷脚中 6中K）" loading="lazy"></td>
+<td class="frame-cell">−7</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中P始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">OD迅雷脚（236KK）</span><img src="https://static.frame-search.com/tn_img_16_51.gif" alt="OD迅雷脚（236KK）" loading="lazy"></td>
+<td class="frame-cell">−7</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱K／しゃがみ中P始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_16_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−7</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中P始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">弱波動拳（236弱P）</span><img src="https://static.frame-search.com/tn_img_16_27.gif" alt="弱波動拳（236弱P）" loading="lazy"></td>
+<td class="frame-cell">−7</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中P（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">弱・中・強気功拳（[4]6P）</span><img src="https://static.frame-search.com/tn_img_20_36.gif" alt="弱・中・強気功拳（[4]6P）" loading="lazy"></td>
+<td class="frame-cell">−7〜−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱・中版はしゃがみ中P始動／強版は中PTC（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">スラストキック（1MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_14_24.gif" alt="スラストキック（1MK）" loading="lazy"></td>
+<td class="frame-cell">−7</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中P始動（届く距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">因果キック（1HK）</span><img src="https://static.frame-search.com/tn_img_14_26.gif" alt="因果キック（1HK）" loading="lazy"></td>
+<td class="frame-cell">−7</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中P始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">舞</td>
+<td class="move-cell"><span class="move-name">弱花蝶扇（236弱P）</span><img src="https://static.frame-search.com/tn_img_24_24.gif" alt="弱花蝶扇（236弱P）" loading="lazy"></td>
+<td class="frame-cell">−7（焔時 −3）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中P始動。焔時は確反なし（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">サガット</td>
+<td class="move-cell"><span class="move-name">グランドタイガーショット（236弱P）</span><img src="https://static.frame-search.com/tn_img_26_30.gif" alt="グランドタイガーショット（236弱P）" loading="lazy"></td>
+<td class="frame-cell">−7</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中P始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">サガット</td>
+<td class="move-cell"><span class="move-name">タイガーニークラッシュ（236中K）</span><img src="https://static.frame-search.com/tn_img_26_38.gif" alt="タイガーニークラッシュ（236中K）" loading="lazy"></td>
+<td class="frame-cell">−7（先端・しゃがみ時 +3）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中P始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">アルジュン</td>
+<td class="move-cell"><span class="move-name">息吹の震撼（236K～6P）</span><img src="https://static.frame-search.com/tn_img_31_40.gif" alt="息吹の震撼（236K～6P）" loading="lazy"></td>
+<td class="frame-cell">−7</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中P始動（近距離ガード時）</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="char-section" id="bucket-f811">
+<table class="qr-table">
+<thead>
+<tr><th class="char-cell">キャラ</th><th class="move-cell">技</th><th class="frame-cell">ガード時</th><th>ベスト反撃</th></tr>
+</thead>
+<tbody>
+<tr>
+<td class="char-cell">ルーク</td>
+<td class="move-cell"><span class="move-name">中フラッシュナックル（214中P）</span><img src="https://static.frame-search.com/tn_img_22_38.gif" alt="中フラッシュナックル（214中P）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動（溜め版不可）</td>
+</tr>
+<tr>
+<td class="char-cell">ルーク</td>
+<td class="move-cell"><span class="move-name">弱サンドブラスト（236弱P）</span><img src="https://static.frame-search.com/tn_img_22_30.gif" alt="弱サンドブラスト（236弱P）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ルーク</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_22_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-cond">条件付き</span><br>近距離なら：立ち中K始動／距離があれば：しゃがみ中K</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_21_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">天晴脚（2KK）</span><img src="https://static.frame-search.com/tn_img_21_19.gif" alt="天晴脚（2KK）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">無影蹴（空中214K／Lv1〜）</span><img src="https://static.frame-search.com/tn_img_21_76.gif" alt="無影蹴（空中214K／Lv1〜）" loading="lazy"></td>
+<td class="frame-cell">通常 −8（低当て +2）／OD −4（低当て +3）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（高い位置でガード時）</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_21_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K（密着時：中足）</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">立ち弱Pタゲコン最終段（5LP~LK~MP／Lv1〜）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_21_27.gif" alt="立ち弱Pタゲコン最終段（5LP~LK~MP／Lv1〜）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（密着時：立ち強K）</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）</span><img src="https://static.frame-search.com/tn_img_11_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">タン・リエ（立ち強P~強P）</span><img src="https://static.frame-search.com/tn_img_11_24.gif" alt="タン・リエ（立ち強P~強P）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">強デガジェ（214強K）</span><img src="https://static.frame-search.com/tn_img_11_36.gif" alt="強デガジェ（214強K）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動／しゃがみ中K</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">アン・オー 2段目（4中K~中K）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_11_23.gif" alt="アン・オー 2段目（4中K~中K）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">強ロン・ポワン（236強K）</span><img src="https://static.frame-search.com/tn_img_11_32.gif" alt="強ロン・ポワン（236強K）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">弧空＞武神鉾刃脚（弧空中K）／OD弧空＞武神鉾刃脚（OD弧空中K）</span><img src="https://static.frame-search.com/tn_img_18_51.gif" alt="弧空＞武神鉾刃脚（弧空中K）／OD弧空＞武神鉾刃脚（OD弧空中K）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">OD疾駆け＞影すくい（236KK~中K）</span><img src="https://static.frame-search.com/tn_img_18_44.gif" alt="OD疾駆け＞影すくい（236KK~中K）" loading="lazy"></td>
+<td class="frame-cell">−10（持続当て −7）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（浅当て時）</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">ターゲットコンボ最終段（5LP~MP~HP／~HP~HK／~2HP~HK／~2HP~2HK）</span><img src="https://static.frame-search.com/tn_img_18_27.gif" alt="ターゲットコンボ最終段（5LP~MP~HP／~HP~HK／~2HP~HK／~2HP~2HK）" loading="lazy"></td>
+<td class="frame-cell">−10／−12</td>
+<td><span class="tag tag-ok">確定</span><br>−10 の分岐：立ち中K始動／−12 の分岐：しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_18_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（近距離時）／先端寄りは しゃがみ中K</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">ミドルワンツー 2段目（5MP~MP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_10_26.gif" alt="ミドルワンツー 2段目（5MP~MP）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">ノバキュラシュート 2段目（6MP~HK）</span><img src="https://static.frame-search.com/tn_img_10_35.gif" alt="ノバキュラシュート 2段目（6MP~HK）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動／先端寄りなら条件付きで立ち強K</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">しゃがみ強K／大足（2HK）</span><img src="https://static.frame-search.com/tn_img_10_15.gif" alt="しゃがみ強K／大足（2HK）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち強K</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">弱・中・強コンドルウィンド攻撃版（214P）</span><img src="https://static.frame-search.com/tn_img_7_26.gif" alt="弱・中・強コンドルウィンド攻撃版（214P）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">弱・中・強・ODコンドルスパイア（236K）【風なし】</span><img src="https://static.frame-search.com/tn_img_7_30.gif" alt="弱・中・強・ODコンドルスパイア（236K）【風なし】" loading="lazy"></td>
+<td class="frame-cell">−8（先端当ては最大+4まで変動）</td>
+<td><span class="tag tag-cond">条件付き</span><br>密着〜通常当て：立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">デザートストーム2段目（6HP~HP）</span><img src="https://static.frame-search.com/tn_img_7_24.gif" alt="デザートストーム2段目（6HP~HP）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">JP</td>
+<td class="move-cell"><span class="move-name">中ストリボーグ（236中P）</span><img src="https://static.frame-search.com/tn_img_9_34.gif" alt="中ストリボーグ（236中P）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">JP</td>
+<td class="move-cell"><span class="move-name">中・強トルバラン（236K）</span><img src="https://static.frame-search.com/tn_img_9_48.gif" alt="中・強トルバラン（236K）" loading="lazy"></td>
+<td class="frame-cell">−8〜</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（近距離発動時）</td>
+</tr>
+<tr>
+<td class="char-cell">JP</td>
+<td class="move-cell"><span class="move-name">弱ストリボーグ（236弱P）</span><img src="https://static.frame-search.com/tn_img_9_33.gif" alt="弱ストリボーグ（236弱P）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動／しゃがみ中P始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">OD暗剣殺（236弱K＋強K）</span><img src="https://static.frame-search.com/tn_img_17_58.gif" alt="OD暗剣殺（236弱K＋強K）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-cond">条件付き</span><br>派生なしの場合：立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">弱天穿輪（623弱P）</span><img src="https://static.frame-search.com/tn_img_17_62.gif" alt="弱天穿輪（623弱P）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">強化暗剣殺（236中K）※ストック消費</span><img src="https://static.frame-search.com/tn_img_17_57.gif" alt="強化暗剣殺（236中K）※ストック消費" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-cond">条件付き</span><br>派生なしの場合：立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">強風破刃（214強K）</span><img src="https://static.frame-search.com/tn_img_17_51.gif" alt="強風破刃（214強K）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">暗剣殺（236中K）</span><img src="https://static.frame-search.com/tn_img_17_56.gif" alt="暗剣殺（236中K）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">歳破衝（236弱K）※ストックなし</span><img src="https://static.frame-search.com/tn_img_17_53.gif" alt="歳破衝（236弱K）※ストックなし" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">強化五黄殺（236強K）※ストック消費</span><img src="https://static.frame-search.com/tn_img_17_60.gif" alt="強化五黄殺（236強K）※ストック消費" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>派生なしの場合：立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">疾空閃（前ジャンプ中214K）</span><img src="https://static.frame-search.com/tn_img_17_66.gif" alt="疾空閃（前ジャンプ中214K）" loading="lazy"></td>
+<td class="frame-cell">−10（深当て）〜−3（先端）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動／先端は確反なし（深当て時）</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_17_21.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">五黄殺（236強K）</span><img src="https://static.frame-search.com/tn_img_17_59.gif" alt="五黄殺（236強K）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_17_23.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">ODジョスクール＞ODマキシマムストライク（214KK~強K）</span><img src="https://static.frame-search.com/tn_img_12_55.gif" alt="ODジョスクール＞ODマキシマムストライク（214KK~強K）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">ファンキーダンス 3段目（5MP~MP~HP）</span><img src="https://static.frame-search.com/tn_img_12_27.gif" alt="ファンキーダンス 3段目（5MP~MP~HP）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">ジョスクール＞マキシマムストライク（214K~強K）</span><img src="https://static.frame-search.com/tn_img_12_54.gif" alt="ジョスクール＞マキシマムストライク（214K~強K）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">ダブルローリングソバット（236強K）</span><img src="https://static.frame-search.com/tn_img_12_42.gif" alt="ダブルローリングソバット（236強K）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">しゃがみ強K（2HK）</span><img src="https://static.frame-search.com/tn_img_12_12.gif" alt="しゃがみ強K（2HK）" loading="lazy"></td>
+<td class="frame-cell">−11（先端 −2）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（密着〜中距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">ディージェイスペシャル 2段目まで（5MP~HP）</span><img src="https://static.frame-search.com/tn_img_12_24.gif" alt="ディージェイスペシャル 2段目まで（5MP~HP）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">キャノンストライク（前ジャンプ中 214K）</span><img src="https://static.frame-search.com/tn_img_6_38.gif" alt="キャノンストライク（前ジャンプ中 214K）" loading="lazy"></td>
+<td class="frame-cell">−8〜+5（当てる高さ依存）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（高めにした時）</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_6_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>近距離なら：立ち中K始動（密着なら立ち強K）／距離があれば：しゃがみ中K</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">上段二連撃（5HP~HK）</span><img src="https://static.frame-search.com/tn_img_0_24.gif" alt="上段二連撃（5HP~HK）" loading="lazy"></td>
+<td class="frame-cell">−8（しゃがみガード時は2段目が空振りし −18）</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">不破三連撃・最終段（5MP~LK~HK）</span><img src="https://static.frame-search.com/tn_img_0_26.gif" alt="不破三連撃・最終段（5MP~LK~HK）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">中上段足刀蹴り（236中K）</span><img src="https://static.frame-search.com/tn_img_0_44.gif" alt="中上段足刀蹴り（236中K）" loading="lazy"></td>
+<td class="frame-cell">−8（持続当て −2）</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動※持続当ては確反なし</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">強波動拳（236強P）</span><img src="https://static.frame-search.com/tn_img_0_29.gif" alt="強波動拳（236強P）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動／しゃがみ中K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">弱上段足刀蹴り（236弱K）</span><img src="https://static.frame-search.com/tn_img_0_43.gif" alt="弱上段足刀蹴り（236弱K）" loading="lazy"></td>
+<td class="frame-cell">−11（持続当て −7）</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動（持続当てはしゃがみ中P始動）</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">中・強百裂張り手（214P）</span><img src="https://static.frame-search.com/tn_img_13_27.gif" alt="中・強百裂張り手（214P）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_13_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>近距離なら：立ち中K始動／距離があれば：しゃがみ中K</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">連ね張り手（立ち弱P～中P）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_13_23.gif" alt="連ね張り手（立ち弱P～中P）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">エリアルローリング（空中で[4]6P）</span><img src="https://static.frame-search.com/tn_img_15_58.gif" alt="エリアルローリング（空中で[4]6P）" loading="lazy"></td>
+<td class="frame-cell">−9（高め）〜−2（低め）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動／しゃがみ中K（高め時）</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">リバーススピンキック（6強K）</span><img src="https://static.frame-search.com/tn_img_19_25.gif" alt="リバーススピンキック（6強K）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_19_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動／しゃがみ中K</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">ガイルハイキック（3強K）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_19_26.gif" alt="ガイルハイキック（3強K）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動／しゃがみ中K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">ファントムカッター（2強K~3強K）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_19_30.gif" alt="ファントムカッター（2強K~3強K）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>近距離：立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">中龍尾脚（623中K）</span><img src="https://static.frame-search.com/tn_img_16_44.gif" alt="中龍尾脚（623中K）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ中P</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">奮迅龍尾脚（奮迅脚中 623K）</span><img src="https://static.frame-search.com/tn_img_16_47.gif" alt="奮迅龍尾脚（奮迅脚中 623K）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">OD龍尾脚（623KK）</span><img src="https://static.frame-search.com/tn_img_16_46.gif" alt="OD龍尾脚（623KK）" loading="lazy"></td>
+<td class="frame-cell">−9（立ちガード）／−6（しゃがみガード）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ちガード時：立ち中K始動／しゃがみガード時：中PTC</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">奮迅竜巻旋風脚（奮迅脚中 214K）</span><img src="https://static.frame-search.com/tn_img_16_40.gif" alt="奮迅竜巻旋風脚（奮迅脚中 214K）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-cond">条件付き</span><br>最終段までガードして近ければ：立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">しゃがみ強K（2HK）＝大足</span><img src="https://static.frame-search.com/tn_img_16_12.gif" alt="しゃがみ強K（2HK）＝大足" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>近距離なら：立ち中K始動／距離があれば：しゃがみ中K</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">中・強波動拳（236P）</span><img src="https://static.frame-search.com/tn_img_16_28.gif" alt="中・強波動拳（236P）" loading="lazy"></td>
+<td class="frame-cell">−11〜−9</td>
+<td><span class="tag tag-cond">条件付き</span><br>近距離なら：立ち中K始動／距離があれば：しゃがみ中K</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">弱・中迅雷脚（236K）</span><img src="https://static.frame-search.com/tn_img_16_48.gif" alt="弱・中迅雷脚（236K）" loading="lazy"></td>
+<td class="frame-cell">−11〜−7</td>
+<td><span class="tag tag-ok">確定</span><br>弱K</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">弱・中百裂脚（236K）</span><img src="https://static.frame-search.com/tn_img_20_40.gif" alt="弱・中百裂脚（236K）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">仙風（行雲流水中に中K）</span><img src="https://static.frame-search.com/tn_img_20_34.gif" alt="仙風（行雲流水中に中K）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K（必殺技キャンセルされなかった場合）</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_20_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">天空脚（行雲流水中に強K）</span><img src="https://static.frame-search.com/tn_img_20_35.gif" alt="天空脚（行雲流水中に強K）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ザンギエフ</td>
+<td class="move-cell"><span class="move-name">サイクロンニールキック（6HK）</span><img src="https://static.frame-search.com/tn_img_8_27.gif" alt="サイクロンニールキック（6HK）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ザンギエフ</td>
+<td class="move-cell"><span class="move-name">ストンピング3段目（22MK~MK~MK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_8_35.gif" alt="ストンピング3段目（22MK~MK~MK）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K</td>
+</tr>
+<tr>
+<td class="char-cell">ザンギエフ</td>
+<td class="move-cell"><span class="move-name">ODダブルラリアット（PPP）</span><img src="https://static.frame-search.com/tn_img_8_37.gif" alt="ODダブルラリアット（PPP）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち強K／ゲージがあれば SA1（近距離のみ）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P ダブルヨガパンチ（2HP）</span><img src="https://static.frame-search.com/tn_img_14_11.gif" alt="しゃがみ強P ダブルヨガパンチ（2HP）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動／しゃがみ中K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">SA1 ヨガインフェルノ（236236P）</span><img src="https://static.frame-search.com/tn_img_14_69.gif" alt="SA1 ヨガインフェルノ（236236P）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動／強版（−22）はSA3も候補（全段を密着でガード時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">しゃがみ中K ヨガスライディング（2MK）</span><img src="https://static.frame-search.com/tn_img_14_10.gif" alt="しゃがみ中K ヨガスライディング（2MK）" loading="lazy"></td>
+<td class="frame-cell">−10（発生直後当て）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（近距離・浅当て時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">しゃがみ弱K スライディング（2LK）</span><img src="https://static.frame-search.com/tn_img_14_8.gif" alt="しゃがみ弱K スライディング（2LK）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ中K／立ち強K（浅当て時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">ODヨガフレイム（63214PP）</span><img src="https://static.frame-search.com/tn_img_14_50.gif" alt="ODヨガフレイム（63214PP）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動（密着時：立ち強K）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">立ち強P ダブルズームパンチ（5HP）</span><img src="https://static.frame-search.com/tn_img_14_5.gif" alt="立ち強P ダブルズームパンチ（5HP）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K／SA1（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">アサルト・ネイル（ロール中にK）</span><img src="https://static.frame-search.com/tn_img_5_64.gif" alt="アサルト・ネイル（ロール中にK）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">弱・中・強ワールウインド・ショット（236K）</span><img src="https://static.frame-search.com/tn_img_5_47.gif" alt="弱・中・強ワールウインド・ショット（236K）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">ODアラビアン・サイクロン（214PP）</span><img src="https://static.frame-search.com/tn_img_5_61.gif" alt="ODアラビアン・サイクロン（214PP）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（密着・2段目まで）</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">バックアップ（ラン中にP）</span><img src="https://static.frame-search.com/tn_img_5_20.gif" alt="バックアップ（ラン中にP）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_5_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-cond">条件付き</span><br>先端以外：立ち中K始動／立ち強K</td>
+</tr>
+<tr>
+<td class="char-cell">A.K.I.</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）</span><img src="https://static.frame-search.com/tn_img_4_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">A.K.I.</td>
+<td class="move-cell"><span class="move-name">弱蛇頭鞭（236弱P）</span><img src="https://static.frame-search.com/tn_img_4_33.gif" alt="弱蛇頭鞭（236弱P）" loading="lazy"></td>
+<td class="frame-cell">−8（先端 −6）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">A.K.I.</td>
+<td class="move-cell"><span class="move-name">紫煙砲（214弱P）</span><img src="https://static.frame-search.com/tn_img_4_25.gif" alt="紫煙砲（214弱P）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">サイコシュート（236P~前P）</span><img src="https://static.frame-search.com/tn_img_3_30.gif" alt="サイコシュート（236P~前P）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">ボディブローコンビネーション（立ち中P~強P）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_3_24.gif" alt="ボディブローコンビネーション（立ち中P~強P）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">ロースマッシュコンビネーション（しゃがみ強K~強P）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_3_27.gif" alt="ロースマッシュコンビネーション（しゃがみ強K~強P）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">ヒットマンコンビネーション（3段目）（立ち中K~中K~強P）</span><img src="https://static.frame-search.com/tn_img_3_26.gif" alt="ヒットマンコンビネーション（3段目）（立ち中K~中K~強P）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち強K</td>
+</tr>
+<tr>
+<td class="char-cell">豪鬼</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_2_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">豪鬼</td>
+<td class="move-cell"><span class="move-name">中・強豪波動拳（236P）</span><img src="https://static.frame-search.com/tn_img_2_31.gif" alt="中・強豪波動拳（236P）" loading="lazy"></td>
+<td class="frame-cell">−8〜−6</td>
+<td><span class="tag tag-cond">条件付き</span><br>強版は立ち中K始動／中版は中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">豪鬼</td>
+<td class="move-cell"><span class="move-name">弱金剛灼火（214弱P）</span><img src="https://static.frame-search.com/tn_img_2_53.gif" alt="弱金剛灼火（214弱P）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">豪鬼</td>
+<td class="move-cell"><span class="move-name">金剛灼火2段目（214P~前P）</span><img src="https://static.frame-search.com/tn_img_2_54.gif" alt="金剛灼火2段目（214P~前P）" loading="lazy"></td>
+<td class="frame-cell">弱 −10／中 −18／強 −14／OD −18</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動（弱版は条件付きで立ち強K）</td>
+</tr>
+<tr>
+<td class="char-cell">豪鬼</td>
+<td class="move-cell"><span class="move-name">鬼哭連撃（2段目）（前強P~前強P）</span><img src="https://static.frame-search.com/tn_img_2_25.gif" alt="鬼哭連撃（2段目）（前強P~前強P）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">中・強・ODバーンナックル（214P）</span><img src="https://static.frame-search.com/tn_img_23_33.gif" alt="中・強・ODバーンナックル（214P）" loading="lazy"></td>
+<td class="frame-cell">−8〜−6（先端 +2〜+5）</td>
+<td><span class="tag tag-cond">条件付き</span><br>強・OD版は立ち中K始動／中版は中PTC（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">弱パワーウェイブ（236弱P）</span><img src="https://static.frame-search.com/tn_img_23_27.gif" alt="弱パワーウェイブ（236弱P）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">弱パワーチャージ（236弱K）</span><img src="https://static.frame-search.com/tn_img_23_36.gif" alt="弱パワーチャージ（236弱K）" loading="lazy"></td>
+<td class="frame-cell">−9（遅当て −5）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K（遅当て時は弱K）</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">中パワーチャージ（236中K）</span><img src="https://static.frame-search.com/tn_img_23_37.gif" alt="中パワーチャージ（236中K）" loading="lazy"></td>
+<td class="frame-cell">−11（遅当て −6）</td>
+<td><span class="tag tag-ok">確定</span><br>立ち強K（遅当て時は中PTC）</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_23_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">舞</td>
+<td class="move-cell"><span class="move-name">中花蝶扇（236中P）</span><img src="https://static.frame-search.com/tn_img_24_28.gif" alt="中花蝶扇（236中P）" loading="lazy"></td>
+<td class="frame-cell">−9（焔時 −5）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K。焔時は密着のみ立ち弱K（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">舞</td>
+<td class="move-cell"><span class="move-name">弱必殺忍蜂（236弱K）</span><img src="https://static.frame-search.com/tn_img_24_58.gif" alt="弱必殺忍蜂（236弱K）" loading="lazy"></td>
+<td class="frame-cell">−10（先端 +6）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">舞</td>
+<td class="move-cell"><span class="move-name">飛燕連脚（立ち弱K~弱K／~弱K）</span><img src="https://static.frame-search.com/tn_img_24_20.gif" alt="飛燕連脚（立ち弱K~弱K／~弱K）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K</td>
+</tr>
+<tr>
+<td class="char-cell">舞</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_24_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">舞</td>
+<td class="move-cell"><span class="move-name">強花蝶扇（236強P）</span><img src="https://static.frame-search.com/tn_img_24_32.gif" alt="強花蝶扇（236強P）" loading="lazy"></td>
+<td class="frame-cell">−11（焔時 −7）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K。焔時はしゃがみ中P始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">舞</td>
+<td class="move-cell"><span class="move-name">星孔雀2（後強K~強K）</span><img src="https://static.frame-search.com/tn_img_24_23.gif" alt="星孔雀2（後強K~強K）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち強K</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">ハインドキック（立ち中K~強K）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_25_24.gif" alt="ハインドキック（立ち中K~強K）" loading="lazy"></td>
+<td class="frame-cell">−8</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">ハーベストサークル（リンクシング中に中K）</span><img src="https://static.frame-search.com/tn_img_25_46.gif" alt="ハーベストサークル（リンクシング中に中K）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">ライノホーン（236K）</span><img src="https://static.frame-search.com/tn_img_25_32.gif" alt="ライノホーン（236K）" loading="lazy"></td>
+<td class="frame-cell">弱〜OD 全版 −9（先端 −4）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K。先端当て（−4）時は確反なし（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">ラークフラッター（しゃがみ中K~強K）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_25_25.gif" alt="ラークフラッター（しゃがみ中K~強K）" loading="lazy"></td>
+<td class="frame-cell">−9</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">スターリングビーク（立ち中P~中P）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_25_21.gif" alt="スターリングビーク（立ち中P~中P）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">スライディング（3HK）</span><img src="https://static.frame-search.com/tn_img_25_19.gif" alt="スライディング（3HK）" loading="lazy"></td>
+<td class="frame-cell">−10（先端 −2）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち強K。先端当て時は確反なし（密着〜近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">トランクスラップ2（前強P~強P）</span><img src="https://static.frame-search.com/tn_img_25_28.gif" alt="トランクスラップ2（前強P~強P）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち強K</td>
+</tr>
+<tr>
+<td class="char-cell">サガット</td>
+<td class="move-cell"><span class="move-name">タイガーニークラッシュ（236弱K）</span><img src="https://static.frame-search.com/tn_img_26_37.gif" alt="タイガーニークラッシュ（236弱K）" loading="lazy"></td>
+<td class="frame-cell">−8（先端・しゃがみ時 +2）</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">C.ヴァイパー</td>
+<td class="move-cell"><span class="move-name">セイスモ（弱／623弱P）</span><img src="https://static.frame-search.com/tn_img_27_42.gif" alt="セイスモ（弱／623弱P）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">C.ヴァイパー</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_27_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動。密着ならSA1も可</td>
+</tr>
+<tr>
+<td class="char-cell">アレックス</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_28_14.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（密着〜中距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">ヤスミン</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_30_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−10</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ヤスミン</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_30_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動。密着ならSA1も可</td>
+</tr>
+<tr>
+<td class="char-cell">アルジュン</td>
+<td class="move-cell"><span class="move-name">不敵の調べ（特殊技）</span><img src="https://static.frame-search.com/tn_img_31_22.gif" alt="不敵の調べ（特殊技）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-ok">確定</span><br>立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">アルジュン</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_31_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−11</td>
+<td><span class="tag tag-cond">条件付き</span><br>立ち中K始動（密着〜中距離時）</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="char-section" id="bucket-f12">
+<table class="qr-table">
+<thead>
+<tr><th class="char-cell">キャラ</th><th class="move-cell">技</th><th class="frame-cell">ガード時</th><th>ベスト反撃</th></tr>
+</thead>
+<tbody>
+<tr>
+<td class="char-cell">ルーク</td>
+<td class="move-cell"><span class="move-name">弱フラッシュナックル（214弱P）</span><img src="https://static.frame-search.com/tn_img_22_35.gif" alt="弱フラッシュナックル（214弱P）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動（溜め版は立ち中K始動）</td>
+</tr>
+<tr>
+<td class="char-cell">ルーク</td>
+<td class="move-cell"><span class="move-name">フェイタルショット（ODサンドブラスト後にPP）</span><img src="https://static.frame-search.com/tn_img_22_34.gif" alt="フェイタルショット（ODサンドブラスト後にPP）" loading="lazy"></td>
+<td class="frame-cell">−21</td>
+<td><span class="tag tag-cond">条件付き</span><br>サンフレア Lv2／Lv3（密着時：しゃがみ強P始動）</td>
+</tr>
+<tr>
+<td class="char-cell">ルーク</td>
+<td class="move-cell"><span class="move-name">ODフラッシュナックル（214PP）</span><img src="https://static.frame-search.com/tn_img_22_44.gif" alt="ODフラッシュナックル（214PP）" loading="lazy"></td>
+<td class="frame-cell">−22</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ルーク</td>
+<td class="move-cell"><span class="move-name">ライジングアッパー（623P）</span><img src="https://static.frame-search.com/tn_img_22_56.gif" alt="ライジングアッパー（623P）" loading="lazy"></td>
+<td class="frame-cell">弱 −27／中 −29／強 −33／OD −40（−43）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">爆廻（236K／Lv2〜）</span><img src="https://static.frame-search.com/tn_img_21_80.gif" alt="爆廻（236K／Lv2〜）" loading="lazy"></td>
+<td class="frame-cell">弱 −12／中 −16／強 −17／OD −43</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">乱酔旋（6HK~4HK~P／Lv4・近距離版）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_21_36.gif" alt="乱酔旋（6HK~4HK~P／Lv4・近距離版）" loading="lazy"></td>
+<td class="frame-cell">−13（中距離版は −9）</td>
+<td><span class="tag tag-cond">条件付き</span><br>近距離版：しゃがみ強P始動／中距離版：立ち強K・しゃがみ中K</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">流酔拳 2段目（236P~6P）</span><img src="https://static.frame-search.com/tn_img_21_48.gif" alt="流酔拳 2段目（236P~6P）" loading="lazy"></td>
+<td class="frame-cell">弱 −13／中 −11／強 −9（Lv4版は −10）</td>
+<td><span class="tag tag-ok">確定</span><br>弱：しゃがみ強P始動／中：立ち強K／強：立ち中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">円月脚（6MK~MK／Lv2〜）</span><img src="https://static.frame-search.com/tn_img_21_29.gif" alt="円月脚（6MK~MK／Lv2〜）" loading="lazy"></td>
+<td class="frame-cell">−14</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">流酔脚 1段目（236P~6K）</span><img src="https://static.frame-search.com/tn_img_21_60.gif" alt="流酔脚 1段目（236P~6K）" loading="lazy"></td>
+<td class="frame-cell">−15（全版共通）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">流酔拳 3段目（236P~6P~6P）</span><img src="https://static.frame-search.com/tn_img_21_54.gif" alt="流酔拳 3段目（236P~6P~6P）" loading="lazy"></td>
+<td class="frame-cell">弱 −17／中 −15／強 −13（Lv4版 −14）／OD −13（Lv4 −14）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">酩酊襲 最終段（4HP~HP~HK／Lv3〜）</span><img src="https://static.frame-search.com/tn_img_21_33.gif" alt="酩酊襲 最終段（4HP~HP~HK／Lv3〜）" loading="lazy"></td>
+<td class="frame-cell">−20</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">疾歩仙掌（214P~6P／Lv4）</span><img src="https://static.frame-search.com/tn_img_21_86.gif" alt="疾歩仙掌（214P~6P／Lv4）" loading="lazy"></td>
+<td class="frame-cell">−23</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">幻酔舞（2HK~HK）</span><img src="https://static.frame-search.com/tn_img_21_20.gif" alt="幻酔舞（2HK~HK）" loading="lazy"></td>
+<td class="frame-cell">−28</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">張弓腿（623K）</span><img src="https://static.frame-search.com/tn_img_21_72.gif" alt="張弓腿（623K）" loading="lazy"></td>
+<td class="frame-cell">弱 −44／中 −43／強 −43／OD −43</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジェイミー</td>
+<td class="move-cell"><span class="move-name">流酔脚 2段目・飲み締め（236P~6K~6K）</span><img src="https://static.frame-search.com/tn_img_21_64.gif" alt="流酔脚 2段目・飲み締め（236P~6K~6K）" loading="lazy"></td>
+<td class="frame-cell">−49（Lv3〜は弱 −25／中・強・OD −26）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">ODグラン・フェッテ（ODランヴェルセ中にK）</span><img src="https://static.frame-search.com/tn_img_11_43.gif" alt="ODグラン・フェッテ（ODランヴェルセ中にK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_11_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">弱・中・ODロン・ポワン（236K）</span><img src="https://static.frame-search.com/tn_img_11_30.gif" alt="弱・中・ODロン・ポワン（236K）" loading="lazy"></td>
+<td class="frame-cell">−19〜−14</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">トモエ・デリエール（3強K）</span><img src="https://static.frame-search.com/tn_img_11_20.gif" alt="トモエ・デリエール（3強K）" loading="lazy"></td>
+<td class="frame-cell">−23</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">弱・中・強・ODランヴェルセ（236P）</span><img src="https://static.frame-search.com/tn_img_11_38.gif" alt="弱・中・強・ODランヴェルセ（236P）" loading="lazy"></td>
+<td class="frame-cell">−23〜−16</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">弱・中デガジェ（214K）</span><img src="https://static.frame-search.com/tn_img_11_34.gif" alt="弱・中デガジェ（214K）" loading="lazy"></td>
+<td class="frame-cell">−24〜−13</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">SA1 アラベスク（236236K）</span><img src="https://static.frame-search.com/tn_img_11_44.gif" alt="SA1 アラベスク（236236K）" loading="lazy"></td>
+<td class="frame-cell">−49</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動（ジャンプ攻撃始動も可）</td>
+</tr>
+<tr>
+<td class="char-cell">マノン</td>
+<td class="move-cell"><span class="move-name">SA2 エトワール（214214K）</span><img src="https://static.frame-search.com/tn_img_11_45.gif" alt="SA2 エトワール（214214K）" loading="lazy"></td>
+<td class="frame-cell">−61</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">中・強・OD流転一文字（236P）</span><img src="https://static.frame-search.com/tn_img_18_54.gif" alt="中・強・OD流転一文字（236P）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">武神虎連牙（5MP~HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_18_24.gif" alt="武神虎連牙（5MP~HP）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">疾駆け＞影すくい（236K~中K）</span><img src="https://static.frame-search.com/tn_img_18_43.gif" alt="疾駆け＞影すくい（236K~中K）" loading="lazy"></td>
+<td class="frame-cell">−12（持続当て −1）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（浅当て時）</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">SA1 武神乱拍子（236236K）</span><img src="https://static.frame-search.com/tn_img_18_69.gif" alt="SA1 武神乱拍子（236236K）" loading="lazy"></td>
+<td class="frame-cell">−25</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">SA2 武神天翔亢竜（214214P）</span><img src="https://static.frame-search.com/tn_img_18_71.gif" alt="SA2 武神天翔亢竜（214214P）" loading="lazy"></td>
+<td class="frame-cell">−26（−20）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">SA3 武神顕現神楽（236236P）</span><img src="https://static.frame-search.com/tn_img_18_73.gif" alt="SA3 武神顕現神楽（236236P）" loading="lazy"></td>
+<td class="frame-cell">−35</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キンバリー</td>
+<td class="move-cell"><span class="move-name">弱・中・強・OD武神旋風脚（214K）</span><img src="https://static.frame-search.com/tn_img_18_31.gif" alt="弱・中・強・OD武神旋風脚（214K）" loading="lazy"></td>
+<td class="frame-cell">−40〜−30</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">ODディマカイルス（214PP）</span><img src="https://static.frame-search.com/tn_img_10_56.gif" alt="ODディマカイルス（214PP）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">ノバキュラスワイプ 2段目（6MP~HP）</span><img src="https://static.frame-search.com/tn_img_10_34.gif" alt="ノバキュラスワイプ 2段目（6MP~HP）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">ファルクスクラッシュ 2段目（6HK~HK）</span><img src="https://static.frame-search.com/tn_img_10_41.gif" alt="ファルクスクラッシュ 2段目（6HK~HK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">マレウスビート派生 2段目（3HP~3HP）</span><img src="https://static.frame-search.com/tn_img_10_38.gif" alt="マレウスビート派生 2段目（3HP~3HP）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">ディマカイルス派生（214P~6P）</span><img src="https://static.frame-search.com/tn_img_10_54.gif" alt="ディマカイルス派生（214P~6P）" loading="lazy"></td>
+<td class="frame-cell">−16</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">弱ディマカイルス 1段目（214弱P）</span><img src="https://static.frame-search.com/tn_img_10_50.gif" alt="弱ディマカイルス 1段目（214弱P）" loading="lazy"></td>
+<td class="frame-cell">−16</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">トニトルス 2段目（スクトゥム中にP~P）</span><img src="https://static.frame-search.com/tn_img_10_71.gif" alt="トニトルス 2段目（スクトゥム中にP~P）" loading="lazy"></td>
+<td class="frame-cell">−21</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">プロケッラ（スクトゥム中にK）</span><img src="https://static.frame-search.com/tn_img_10_72.gif" alt="プロケッラ（スクトゥム中にK）" loading="lazy"></td>
+<td class="frame-cell">−24</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">SA3 アポロウーサ（236236K）</span><img src="https://static.frame-search.com/tn_img_10_78.gif" alt="SA3 アポロウーサ（236236K）" loading="lazy"></td>
+<td class="frame-cell">−39</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">SA1 マリーザジャベリン（236236P）</span><img src="https://static.frame-search.com/tn_img_10_74.gif" alt="SA1 マリーザジャベリン（236236P）" loading="lazy"></td>
+<td class="frame-cell">−43（溜め版 −42）</td>
+<td><span class="tag tag-cond">条件付き</span><br>前ジャンプ強攻撃始動／確実なのはサンフレア Lv2・Lv3・SA3</td>
+</tr>
+<tr>
+<td class="char-cell">マリーザ</td>
+<td class="move-cell"><span class="move-name">SA2 メテオリティス（214214P）</span><img src="https://static.frame-search.com/tn_img_10_77.gif" alt="SA2 メテオリティス（214214P）" loading="lazy"></td>
+<td class="frame-cell">−44</td>
+<td><span class="tag tag-cond">条件付き</span><br>前ステ／前ジャンプからしゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">デザートストーム3段目（6HP~HP~HP）</span><img src="https://static.frame-search.com/tn_img_7_25.gif" alt="デザートストーム3段目（6HP~HP~HP）" loading="lazy"></td>
+<td class="frame-cell">−23</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">コンドルダイブ／ODコンドルダイブ（通常／風纏い）</span><img src="https://static.frame-search.com/tn_img_7_48.gif" alt="コンドルダイブ／ODコンドルダイブ（通常／風纏い）" loading="lazy"></td>
+<td class="frame-cell">−24（浅当て −19）</td>
+<td><span class="tag tag-cond">条件付き</span><br>深当て：しゃがみ強P始動／浅当て・先端：ドライブラッシュ＞しゃがみ中K等の8F技</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">弱・中・強・ODトマホークバスター（623P）</span><img src="https://static.frame-search.com/tn_img_7_40.gif" alt="弱・中・強・ODトマホークバスター（623P）" loading="lazy"></td>
+<td class="frame-cell">−35〜−27</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">弱・中・強・ODトマホークバスター（623P）【風纏い】</span><img src="https://static.frame-search.com/tn_img_7_44.gif" alt="弱・中・強・ODトマホークバスター（623P）【風纏い】" loading="lazy"></td>
+<td class="frame-cell">−35〜−25</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">SA1 ブリージングホーク（236236P）</span><img src="https://static.frame-search.com/tn_img_7_56.gif" alt="SA1 ブリージングホーク（236236P）" loading="lazy"></td>
+<td class="frame-cell">−36</td>
+<td><span class="tag tag-cond">条件付き</span><br>ガード後に前進して：しゃがみ強P始動／遠ければ サンフレア Lv2／Lv3</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">SA2 スカイサンダーバード（ジャンプ中に236236K）</span><img src="https://static.frame-search.com/tn_img_7_59.gif" alt="SA2 スカイサンダーバード（ジャンプ中に236236K）" loading="lazy"></td>
+<td class="frame-cell">−54（風纏い −51）</td>
+<td><span class="tag tag-cond">条件付き</span><br>着地位置が近ければしゃがみ強P始動／遠ければ サンフレア Lv2／Lv3 で着地を狙う</td>
+</tr>
+<tr>
+<td class="char-cell">リリー</td>
+<td class="move-cell"><span class="move-name">SA2 サンダーバード（236236K・通常／風纏い）</span><img src="https://static.frame-search.com/tn_img_7_57.gif" alt="SA2 サンダーバード（236236K・通常／風纏い）" loading="lazy"></td>
+<td class="frame-cell">−60〜−59</td>
+<td><span class="tag tag-ok">確定</span><br>着地を待って しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">JP</td>
+<td class="move-cell"><span class="move-name">シャーロスチ（3HP）</span><img src="https://static.frame-search.com/tn_img_9_20.gif" alt="シャーロスチ（3HP）" loading="lazy"></td>
+<td class="frame-cell">−14</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（JPが滑り込んで接近した時のみ。先端ガード時は確定反撃なし）</td>
+</tr>
+<tr>
+<td class="char-cell">JP</td>
+<td class="move-cell"><span class="move-name">SA1 チェルノボーグ（236236P）</span><img src="https://static.frame-search.com/tn_img_9_53.gif" alt="SA1 チェルノボーグ（236236P）" loading="lazy"></td>
+<td class="frame-cell">−33（−23）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">JP</td>
+<td class="move-cell"><span class="move-name">SA3 ザプリェット（236236K）／CA版</span><img src="https://static.frame-search.com/tn_img_9_55.gif" alt="SA3 ザプリェット（236236K）／CA版" loading="lazy"></td>
+<td class="frame-cell">−50</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">OD風破刃（214KK）</span><img src="https://static.frame-search.com/tn_img_17_52.gif" alt="OD風破刃（214KK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">OD五黄殺（236中K＋強K）</span><img src="https://static.frame-search.com/tn_img_17_61.gif" alt="OD五黄殺（236中K＋強K）" loading="lazy"></td>
+<td class="frame-cell">−16</td>
+<td><span class="tag tag-cond">条件付き</span><br>派生なしの場合：しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">ターゲットコンボ最終段（5中P~4強P~強P）</span><img src="https://static.frame-search.com/tn_img_17_48.gif" alt="ターゲットコンボ最終段（5中P~4強P~強P）" loading="lazy"></td>
+<td class="frame-cell">−16</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">SA1 殺界風破斬（236236K）</span><img src="https://static.frame-search.com/tn_img_17_70.gif" alt="SA1 殺界風破斬（236236K）" loading="lazy"></td>
+<td class="frame-cell">−32</td>
+<td><span class="tag tag-cond">条件付き</span><br>サンフレア Lv2／Lv3／前ステップ＞しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">SA3 回旋断界落（214214K）</span><img src="https://static.frame-search.com/tn_img_17_73.gif" alt="SA3 回旋断界落（214214K）" loading="lazy"></td>
+<td class="frame-cell">−36</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動（距離が離れていれば前ステップから）</td>
+</tr>
+<tr>
+<td class="char-cell">ジュリ</td>
+<td class="move-cell"><span class="move-name">中・強・OD天穿輪（623P）</span><img src="https://static.frame-search.com/tn_img_17_63.gif" alt="中・強・OD天穿輪（623P）" loading="lazy"></td>
+<td class="frame-cell">−48〜−37</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">SA1 グレイテストソバット（236236K）</span><img src="https://static.frame-search.com/tn_img_12_60.gif" alt="SA1 グレイテストソバット（236236K）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">ディージェイスペシャル 3段目（5MP~HP~HK）</span><img src="https://static.frame-search.com/tn_img_12_25.gif" alt="ディージェイスペシャル 3段目（5MP~HP~HK）" loading="lazy"></td>
+<td class="frame-cell">−13</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">ODジョスクール（214KK）※初段のみ・派生なし</span><img src="https://static.frame-search.com/tn_img_12_49.gif" alt="ODジョスクール（214KK）※初段のみ・派生なし" loading="lazy"></td>
+<td class="frame-cell">−18</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">弱・中・強・ODマシンガンアッパー（214P）</span><img src="https://static.frame-search.com/tn_img_12_44.gif" alt="弱・中・強・ODマシンガンアッパー（214P）" loading="lazy"></td>
+<td class="frame-cell">−19</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ディージェイ</td>
+<td class="move-cell"><span class="move-name">中・強・ODジャックナイフマキシマム（[2]8K）</span><img src="https://static.frame-search.com/tn_img_12_37.gif" alt="中・強・ODジャックナイフマキシマム（[2]8K）" loading="lazy"></td>
+<td class="frame-cell">−55〜−32</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">スイングコンビネーション（5HP〜HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_6_23.gif" alt="スイングコンビネーション（5HP〜HK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">ディレイリーパー（6HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_6_20.gif" alt="ディレイリーパー（6HK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">リフトコンビネーション（4MP〜HK）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_6_22.gif" alt="リフトコンビネーション（4MP〜HK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（立ち時）</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">弱・中・強スパイラルアロー（236K）</span><img src="https://static.frame-search.com/tn_img_6_24.gif" alt="弱・中・強スパイラルアロー（236K）" loading="lazy"></td>
+<td class="frame-cell">−14〜−12（先端 −1〜0）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（深当て時）</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">強スパイラルアロー（ホールド）／ODスパイラルアロー（236KK）</span><img src="https://static.frame-search.com/tn_img_6_27.gif" alt="強スパイラルアロー（ホールド）／ODスパイラルアロー（236KK）" loading="lazy"></td>
+<td class="frame-cell">−14</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">SA1 スピンドライブスマッシャー（236236K）</span><img src="https://static.frame-search.com/tn_img_6_58.gif" alt="SA1 スピンドライブスマッシャー（236236K）" loading="lazy"></td>
+<td class="frame-cell">−24</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">SA2 キラービースピン（214214P）</span><img src="https://static.frame-search.com/tn_img_6_59.gif" alt="SA2 キラービースピン（214214P）" loading="lazy"></td>
+<td class="frame-cell">−24</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">SA3 デルタレッドアサルト（236236P）</span><img src="https://static.frame-search.com/tn_img_6_61.gif" alt="SA3 デルタレッドアサルト（236236P）" loading="lazy"></td>
+<td class="frame-cell">−33</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">キャミィ</td>
+<td class="move-cell"><span class="move-name">キャノンスパイク（623K）</span><img src="https://static.frame-search.com/tn_img_6_29.gif" alt="キャノンスパイク（623K）" loading="lazy"></td>
+<td class="frame-cell">弱・中・強 −36／ホールド・OD −40</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_0_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-cond">条件付き</span><br>近距離なら：立ち中K始動／距離があれば：しゃがみ中K（密着時：しゃがみ強P始動）</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">上げ突き（4HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_0_21.gif" alt="上げ突き（4HP）" loading="lazy"></td>
+<td class="frame-cell">−13</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">中竜巻旋風脚（214中K）</span><img src="https://static.frame-search.com/tn_img_0_38.gif" alt="中竜巻旋風脚（214中K）" loading="lazy"></td>
+<td class="frame-cell">−13（持続後段 −28）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">強竜巻旋風脚（214強K）</span><img src="https://static.frame-search.com/tn_img_0_39.gif" alt="強竜巻旋風脚（214強K）" loading="lazy"></td>
+<td class="frame-cell">−13（持続後段 −28／−43）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">OD竜巻旋風脚（214KK）</span><img src="https://static.frame-search.com/tn_img_0_40.gif" alt="OD竜巻旋風脚（214KK）" loading="lazy"></td>
+<td class="frame-cell">−14（先端 −32）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">弱竜巻旋風脚（214弱K）</span><img src="https://static.frame-search.com/tn_img_0_37.gif" alt="弱竜巻旋風脚（214弱K）" loading="lazy"></td>
+<td class="frame-cell">−15</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">OD上段足刀蹴り（236KK）</span><img src="https://static.frame-search.com/tn_img_0_46.gif" alt="OD上段足刀蹴り（236KK）" loading="lazy"></td>
+<td class="frame-cell">−18</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">リュウ</td>
+<td class="move-cell"><span class="move-name">昇龍拳（623P）</span><img src="https://static.frame-search.com/tn_img_0_33.gif" alt="昇龍拳（623P）" loading="lazy"></td>
+<td class="frame-cell">弱 −23／中 −32／強 −39／OD −40</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">ODスーパー頭突き（[4]6PP）</span><img src="https://static.frame-search.com/tn_img_13_36.gif" alt="ODスーパー頭突き（[4]6PP）" loading="lazy"></td>
+<td class="frame-cell">−20</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">鉄砲・2段目（236K～P～P）／大砲（相撲ステップ 236K～2P）※OD版含む</span><img src="https://static.frame-search.com/tn_img_13_48.gif" alt="鉄砲・2段目（236K～P～P）／大砲（相撲ステップ 236K～2P）※OD版含む" loading="lazy"></td>
+<td class="frame-cell">−24〜−22</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">SA2 スーパー鬼無双（[4]646K）</span><img src="https://static.frame-search.com/tn_img_13_56.gif" alt="SA2 スーパー鬼無双（[4]646K）" loading="lazy"></td>
+<td class="frame-cell">−27</td>
+<td><span class="tag tag-cond">条件付き</span><br>着地が近ければ しゃがみ強P始動／離れれば サンフレア Lv2・Lv3</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">SA1 発揮爆砕（236236P）</span><img src="https://static.frame-search.com/tn_img_13_55.gif" alt="SA1 発揮爆砕（236236P）" loading="lazy"></td>
+<td class="frame-cell">−33</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">本田</td>
+<td class="move-cell"><span class="move-name">SA3 千秋楽（214214P）</span><img src="https://static.frame-search.com/tn_img_13_57.gif" alt="SA3 千秋楽（214214P）" loading="lazy"></td>
+<td class="frame-cell">−34</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_15_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">ワイルドネイル（6HP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_15_23.gif" alt="ワイルドネイル（6HP）" loading="lazy"></td>
+<td class="frame-cell">−15（先端当て −12）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（浅当て・密着時）</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">アマゾンリバーラン（3HP／スライディング）</span><img src="https://static.frame-search.com/tn_img_15_24.gif" alt="アマゾンリバーラン（3HP／スライディング）" loading="lazy"></td>
+<td class="frame-cell">−18（先端当て −9）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動／先端当てでも距離次第で しゃがみ中K・立ち強K（浅当て時）</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">ワイルドリフト（フィアーダウン 2PP〜P）</span><img src="https://static.frame-search.com/tn_img_15_26.gif" alt="ワイルドリフト（フィアーダウン 2PP〜P）" loading="lazy"></td>
+<td class="frame-cell">−21</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">弱・中ローリングアタック（[4]6P）</span><img src="https://static.frame-search.com/tn_img_15_34.gif" alt="弱・中ローリングアタック（[4]6P）" loading="lazy"></td>
+<td class="frame-cell">−23</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">弱・中・強バーチカルローリング（[2]8K）</span><img src="https://static.frame-search.com/tn_img_15_42.gif" alt="弱・中・強バーチカルローリング（[2]8K）" loading="lazy"></td>
+<td class="frame-cell">−27</td>
+<td><span class="tag tag-ok">確定</span><br>落下・着地へ しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">SA1 シャウトオブアース（236236P）</span><img src="https://static.frame-search.com/tn_img_15_74.gif" alt="SA1 シャウトオブアース（236236P）" loading="lazy"></td>
+<td class="frame-cell">−29</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">ODバーチカルローリング（[2]8KK）</span><img src="https://static.frame-search.com/tn_img_15_48.gif" alt="ODバーチカルローリング（[2]8KK）" loading="lazy"></td>
+<td class="frame-cell">−40</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ブランカ</td>
+<td class="move-cell"><span class="move-name">SA3 グランドシェイブキャノンボール（236236K）</span><img src="https://static.frame-search.com/tn_img_15_77.gif" alt="SA3 グランドシェイブキャノンボール（236236K）" loading="lazy"></td>
+<td class="frame-cell">−46</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">大足／ドラゴンスイープ（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_19_12.gif" alt="大足／ドラゴンスイープ（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（近距離のみ）</td>
+</tr>
+<tr>
+<td class="char-cell">ガイル</td>
+<td class="move-cell"><span class="move-name">弱・中・強・ODサマーソルトキック（[2]8K）</span><img src="https://static.frame-search.com/tn_img_19_38.gif" alt="弱・中・強・ODサマーソルトキック（[2]8K）" loading="lazy"></td>
+<td class="frame-cell">−33〜−30</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">SA1 龍尾烈脚（214214K）</span><img src="https://static.frame-search.com/tn_img_16_61.gif" alt="SA1 龍尾烈脚（214214K）" loading="lazy"></td>
+<td class="frame-cell">−24</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">SA3 神龍烈破（236236P）</span><img src="https://static.frame-search.com/tn_img_16_63.gif" alt="SA3 神龍烈破（236236P）" loading="lazy"></td>
+<td class="frame-cell">−40</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">弱・中・強・OD昇龍拳／奮迅昇龍拳（623P）</span><img src="https://static.frame-search.com/tn_img_16_31.gif" alt="弱・中・強・OD昇龍拳／奮迅昇龍拳（623P）" loading="lazy"></td>
+<td class="frame-cell">−40〜−23</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ケン</td>
+<td class="move-cell"><span class="move-name">弱・中・強・OD竜巻旋風脚（214K）</span><img src="https://static.frame-search.com/tn_img_16_36.gif" alt="弱・中・強・OD竜巻旋風脚（214K）" loading="lazy"></td>
+<td class="frame-cell">−61〜−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">百裂連脚（OD百裂脚後にKK）</span><img src="https://static.frame-search.com/tn_img_20_44.gif" alt="百裂連脚（OD百裂脚後にKK）" loading="lazy"></td>
+<td class="frame-cell">−13</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">這蛇突（行雲流水中に中P）</span><img src="https://static.frame-search.com/tn_img_20_31.gif" alt="這蛇突（行雲流水中に中P）" loading="lazy"></td>
+<td class="frame-cell">−15</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">弱・中・強・ODスピニングバードキック（[2]8K）</span><img src="https://static.frame-search.com/tn_img_20_49.gif" alt="弱・中・強・ODスピニングバードキック（[2]8K）" loading="lazy"></td>
+<td class="frame-cell">−18〜−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">春麗</td>
+<td class="move-cell"><span class="move-name">弱・中・強・OD天昇脚（22K）</span><img src="https://static.frame-search.com/tn_img_20_57.gif" alt="弱・中・強・OD天昇脚（22K）" loading="lazy"></td>
+<td class="frame-cell">−57〜−37</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ザンギエフ</td>
+<td class="move-cell"><span class="move-name">ダブルラリアット（PP）</span><img src="https://static.frame-search.com/tn_img_8_36.gif" alt="ダブルラリアット（PP）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ザンギエフ</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_8_16.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−13</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（密着〜中距離のみ）</td>
+</tr>
+<tr>
+<td class="char-cell">ザンギエフ</td>
+<td class="move-cell"><span class="move-name">マシンガンチョップ3段目（5MP~MP~MP）</span><img src="https://static.frame-search.com/tn_img_8_32.gif" alt="マシンガンチョップ3段目（5MP~MP~MP）" loading="lazy"></td>
+<td class="frame-cell">−17</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ザンギエフ</td>
+<td class="move-cell"><span class="move-name">スメタナドロップキック（3HK）</span><img src="https://static.frame-search.com/tn_img_8_28.gif" alt="スメタナドロップキック（3HK）" loading="lazy"></td>
+<td class="frame-cell">−18</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ザンギエフ</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP／ダイナマイトエルボー）</span><img src="https://static.frame-search.com/tn_img_8_15.gif" alt="しゃがみ強P（2HP／ダイナマイトエルボー）" loading="lazy"></td>
+<td class="frame-cell">−20</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ザンギエフ</td>
+<td class="move-cell"><span class="move-name">ドロップキック・ホールド版（空中強Kホールド／j.[HK]）</span><img src="https://static.frame-search.com/tn_img_8_23.gif" alt="ドロップキック・ホールド版（空中強Kホールド／j.[HK]）" loading="lazy"></td>
+<td class="frame-cell">−30</td>
+<td><span class="tag tag-cond">条件付き</span><br>着地が近ければ しゃがみ強P始動／遠ければ サンフレア Lv2／Lv3で着地を狙う</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">しゃがみ強K ロングスライディング（2HK）</span><img src="https://static.frame-search.com/tn_img_14_12.gif" alt="しゃがみ強K ロングスライディング（2HK）" loading="lazy"></td>
+<td class="frame-cell">−16（発生直後当て）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（浅当て・近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">ドリル頭突き（空中2LP）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_14_27.gif" alt="ドリル頭突き（空中2LP）" loading="lazy"></td>
+<td class="frame-cell">−22（高当て）〜+4（最低空当て）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（高当て時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">ドリルキック（空中2K）</span><img src="https://static.frame-search.com/tn_img_14_28.gif" alt="ドリルキック（空中2K）" loading="lazy"></td>
+<td class="frame-cell">−30〜−20（高当て）〜+5（最低空当て）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（高当て時）</td>
+</tr>
+<tr>
+<td class="char-cell">ダルシム</td>
+<td class="move-cell"><span class="move-name">SA3 ヨガマーシレス（236236K）</span><img src="https://static.frame-search.com/tn_img_14_75.gif" alt="SA3 ヨガマーシレス（236236K）" loading="lazy"></td>
+<td class="frame-cell">−62</td>
+<td><span class="tag tag-ok">確定</span><br>歩き・ダッシュから しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">イーグル・スパイク 気流版（214中K／214強K）</span><img src="https://static.frame-search.com/tn_img_5_42.gif" alt="イーグル・スパイク 気流版（214中K／214強K）" loading="lazy"></td>
+<td class="frame-cell">−15</td>
+<td><span class="tag tag-cond">条件付き</span><br>端が近い場合のみ：SA1／しゃがみ強P</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">イーグル・スパイク 気流版（214弱K／214KK）</span><img src="https://static.frame-search.com/tn_img_5_40.gif" alt="イーグル・スパイク 気流版（214弱K／214KK）" loading="lazy"></td>
+<td class="frame-cell">−24</td>
+<td><span class="tag tag-cond">条件付き</span><br>ドライブラッシュ立ち強K始動／前ステ＋中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">弱・中・強・ODイーグル・スパイク（214K）</span><img src="https://static.frame-search.com/tn_img_5_39.gif" alt="弱・中・強・ODイーグル・スパイク（214K）" loading="lazy"></td>
+<td class="frame-cell">−36</td>
+<td><span class="tag tag-cond">条件付き</span><br>ドライブラッシュ立ち強K始動／前ステ＋中K始動</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">SA1 スーパー・ラシード・キック（236236K）</span><img src="https://static.frame-search.com/tn_img_5_69.gif" alt="SA1 スーパー・ラシード・キック（236236K）" loading="lazy"></td>
+<td class="frame-cell">−53</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">中・強・ODスピニング・ミキサー（236P）</span><img src="https://static.frame-search.com/tn_img_5_33.gif" alt="中・強・ODスピニング・ミキサー（236P）" loading="lazy"></td>
+<td class="frame-cell">−55〜−45</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ラシード</td>
+<td class="move-cell"><span class="move-name">SA3 アルタイル（236236P）</span><img src="https://static.frame-search.com/tn_img_5_71.gif" alt="SA3 アルタイル（236236P）" loading="lazy"></td>
+<td class="frame-cell">−75</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動（チャージ／ラッシュ経由可）</td>
+</tr>
+<tr>
+<td class="char-cell">A.K.I.</td>
+<td class="move-cell"><span class="move-name">OD紫煙追（214PP~前P）</span><img src="https://static.frame-search.com/tn_img_4_28.gif" alt="OD紫煙追（214PP~前P）" loading="lazy"></td>
+<td class="frame-cell">−13（先端 −10）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動（先端当て時は条件付きで立ち強K）</td>
+</tr>
+<tr>
+<td class="char-cell">A.K.I.</td>
+<td class="move-cell"><span class="move-name">中・OD蛇頭鞭（236P）</span><img src="https://static.frame-search.com/tn_img_4_34.gif" alt="中・OD蛇頭鞭（236P）" loading="lazy"></td>
+<td class="frame-cell">−14〜−12</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">A.K.I.</td>
+<td class="move-cell"><span class="move-name">窮奇（立ち強P~強P）</span><img src="https://static.frame-search.com/tn_img_4_24.gif" alt="窮奇（立ち強P~強P）" loading="lazy"></td>
+<td class="frame-cell">−15</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">A.K.I.</td>
+<td class="move-cell"><span class="move-name">紫煙追（214弱P~前P）</span><img src="https://static.frame-search.com/tn_img_4_26.gif" alt="紫煙追（214弱P~前P）" loading="lazy"></td>
+<td class="frame-cell">−16（先端 −11）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動（先端当て時は立ち強K）</td>
+</tr>
+<tr>
+<td class="char-cell">A.K.I.</td>
+<td class="move-cell"><span class="move-name">強蛇頭鞭（236強P）</span><img src="https://static.frame-search.com/tn_img_4_35.gif" alt="強蛇頭鞭（236強P）" loading="lazy"></td>
+<td class="frame-cell">−20</td>
+<td><span class="tag tag-cond">条件付き</span><br>サンフレア Lv2／Lv3／しゃがみ強P始動（地上ガード時）</td>
+</tr>
+<tr>
+<td class="char-cell">A.K.I.</td>
+<td class="move-cell"><span class="move-name">猛毒牙（悪鬼蛇行中にP）</span><img src="https://static.frame-search.com/tn_img_4_46.gif" alt="猛毒牙（悪鬼蛇行中にP）" loading="lazy"></td>
+<td class="frame-cell">−25（遠距離ヒット時 −11）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">しゃがみ強P（2HP）</span><img src="https://static.frame-search.com/tn_img_3_11.gif" alt="しゃがみ強P（2HP）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">中・強サイコブリッツ（214中P／214強P）</span><img src="https://static.frame-search.com/tn_img_3_41.gif" alt="中・強サイコブリッツ（214中P／214強P）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">エド</td>
+<td class="move-cell"><span class="move-name">サイコアッパー（623P）</span><img src="https://static.frame-search.com/tn_img_3_36.gif" alt="サイコアッパー（623P）" loading="lazy"></td>
+<td class="frame-cell">弱 −13／中 −20／強 −21／OD −28</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">豪鬼</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_2_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">豪鬼</td>
+<td class="move-cell"><span class="move-name">竜巻斬空脚（214K）</span><img src="https://static.frame-search.com/tn_img_2_47.gif" alt="竜巻斬空脚（214K）" loading="lazy"></td>
+<td class="frame-cell">弱 −13／中 −13（しゃがみガード −28）／強 −59／OD −17（しゃがみガード −32）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">豪鬼</td>
+<td class="move-cell"><span class="move-name">鬼哭連撃（3段目）（前強P~前強P~強K）</span><img src="https://static.frame-search.com/tn_img_2_26.gif" alt="鬼哭連撃（3段目）（前強P~前強P~強K）" loading="lazy"></td>
+<td class="frame-cell">−13</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">豪鬼</td>
+<td class="move-cell"><span class="move-name">羅豪脚（後強K）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_2_21.gif" alt="羅豪脚（後強K）" loading="lazy"></td>
+<td class="frame-cell">−15</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">豪鬼</td>
+<td class="move-cell"><span class="move-name">豪昇龍拳（623P）</span><img src="https://static.frame-search.com/tn_img_2_43.gif" alt="豪昇龍拳（623P）" loading="lazy"></td>
+<td class="frame-cell">弱 −23／中 −30／強 −36／OD −39</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ベガ</td>
+<td class="move-cell"><span class="move-name">バックフィストコンボ（214P）／ODバックフィストコンボ（214PP）</span><img src="https://static.frame-search.com/tn_img_1_39.gif" alt="バックフィストコンボ（214P）／ODバックフィストコンボ（214PP）" loading="lazy"></td>
+<td class="frame-cell">弱 −14／中 −15／強 −15／OD −25</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ベガ</td>
+<td class="move-cell"><span class="move-name">ODダブルニープレス（236KK）</span><img src="https://static.frame-search.com/tn_img_1_36.gif" alt="ODダブルニープレス（236KK）" loading="lazy"></td>
+<td class="frame-cell">−15</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ベガ</td>
+<td class="move-cell"><span class="move-name">弱・中サイコクラッシャーアタック（[4]6P）</span><img src="https://static.frame-search.com/tn_img_1_25.gif" alt="弱・中サイコクラッシャーアタック（[4]6P）" loading="lazy"></td>
+<td class="frame-cell">−20（密着）〜−5（持続後半）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動／サンフレア Lv2・Lv3（着地位置次第）</td>
+</tr>
+<tr>
+<td class="char-cell">ベガ</td>
+<td class="move-cell"><span class="move-name">強サイコクラッシャーアタック（[4]6強P）</span><img src="https://static.frame-search.com/tn_img_1_29.gif" alt="強サイコクラッシャーアタック（[4]6強P）" loading="lazy"></td>
+<td class="frame-cell">−23（密着）／持続当て +2</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動／サンフレア Lv2・Lv3（着地位置次第）</td>
+</tr>
+<tr>
+<td class="char-cell">ベガ</td>
+<td class="move-cell"><span class="move-name">ヘッドプレス（[2]8K~K）</span><img src="https://static.frame-search.com/tn_img_1_50.gif" alt="ヘッドプレス（[2]8K~K）" loading="lazy"></td>
+<td class="frame-cell">−39（着地硬直）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動／サンフレア Lv2・Lv3（着地位置次第）</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">パッシングスウェー（立ち中P~中K）</span><img src="https://static.frame-search.com/tn_img_23_23.gif" alt="パッシングスウェー（立ち中P~中K）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">パワーシュート（立ち中P~強K）</span><img src="https://static.frame-search.com/tn_img_23_21.gif" alt="パワーシュート（立ち中P~強K）" loading="lazy"></td>
+<td class="frame-cell">−14</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">ファイヤーキック（しゃがみ中K~しゃがみ強K）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_23_26.gif" alt="ファイヤーキック（しゃがみ中K~しゃがみ強K）" loading="lazy"></td>
+<td class="frame-cell">−16</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">強・ODパワーチャージ（236K）</span><img src="https://static.frame-search.com/tn_img_23_38.gif" alt="強・ODパワーチャージ（236K）" loading="lazy"></td>
+<td class="frame-cell">−16〜−14（遅当て −8〜−7）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動（遅当て時：しゃがみ中P始動／−8当ては立ち中K始動）</td>
+</tr>
+<tr>
+<td class="char-cell">テリー</td>
+<td class="move-cell"><span class="move-name">ライジングタックル（623P）</span><img src="https://static.frame-search.com/tn_img_23_46.gif" alt="ライジングタックル（623P）" loading="lazy"></td>
+<td class="frame-cell">弱 −23／中 −26／強 −36／OD −42</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">舞</td>
+<td class="move-cell"><span class="move-name">OD必殺忍蜂（236KK）</span><img src="https://static.frame-search.com/tn_img_24_64.gif" alt="OD必殺忍蜂（236KK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">舞</td>
+<td class="move-cell"><span class="move-name">中・強必殺忍蜂（236中K／236強K）</span><img src="https://static.frame-search.com/tn_img_24_60.gif" alt="中・強必殺忍蜂（236中K／236強K）" loading="lazy"></td>
+<td class="frame-cell">中 −12（先端 +4）／強 −13（先端 +3）</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">舞</td>
+<td class="move-cell"><span class="move-name">飛翔龍炎陣（623K）</span><img src="https://static.frame-search.com/tn_img_24_42.gif" alt="飛翔龍炎陣（623K）" loading="lazy"></td>
+<td class="frame-cell">弱 −29／中 −28／強 −28／OD −40</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">スピンサイズ（214K）</span><img src="https://static.frame-search.com/tn_img_25_54.gif" alt="スピンサイズ（214K）" loading="lazy"></td>
+<td class="frame-cell">弱 −12／中 −14／強 −10／OD −10</td>
+<td><span class="tag tag-cond">条件付き</span><br>弱・中は しゃがみ強P始動、強・ODは立ち強K（全段時）</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_25_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-cond">条件付き</span><br>しゃがみ強P始動（近距離時）</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">ムーングライド派生（214P~前P）</span><img src="https://static.frame-search.com/tn_img_25_61.gif" alt="ムーングライド派生（214P~前P）" loading="lazy"></td>
+<td class="frame-cell">−13（OD版 −19）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">ハンドスタンドウィップ2（前中K~中K）</span><img src="https://static.frame-search.com/tn_img_25_23.gif" alt="ハンドスタンドウィップ2（前中K~中K）" loading="lazy"></td>
+<td class="frame-cell">−14</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">トランクスラップ3（前強P~強P~強P）</span><img src="https://static.frame-search.com/tn_img_25_29.gif" alt="トランクスラップ3（前強P~強P~強P）" loading="lazy"></td>
+<td class="frame-cell">−16</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">エレナ</td>
+<td class="move-cell"><span class="move-name">スクラッチホイール（623K）</span><img src="https://static.frame-search.com/tn_img_25_36.gif" alt="スクラッチホイール（623K）" loading="lazy"></td>
+<td class="frame-cell">弱 −24／中 −30／強 −33／OD −46</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">サガット</td>
+<td class="move-cell"><span class="move-name">大足（しゃがみ強K／2HK）</span><img src="https://static.frame-search.com/tn_img_26_12.gif" alt="大足（しゃがみ強K／2HK）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">サガット</td>
+<td class="move-cell"><span class="move-name">タイガーアッパーカット（623P）</span><img src="https://static.frame-search.com/tn_img_26_32.gif" alt="タイガーアッパーカット（623P）" loading="lazy"></td>
+<td class="frame-cell">弱 −37／中 −45／強 −45／OD −43</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">C.ヴァイパー</td>
+<td class="move-cell"><span class="move-name">チェイスナックル（236K～PP）</span><img src="https://static.frame-search.com/tn_img_27_36.gif" alt="チェイスナックル（236K～PP）" loading="lazy"></td>
+<td class="frame-cell">−15</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">C.ヴァイパー</td>
+<td class="move-cell"><span class="move-name">トレースコンビネーション（214P～6PP）</span><img src="https://static.frame-search.com/tn_img_27_28.gif" alt="トレースコンビネーション（214P～6PP）" loading="lazy"></td>
+<td class="frame-cell">−15〜−13</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">C.ヴァイパー</td>
+<td class="move-cell"><span class="move-name">セービングフォース（214K）</span><img src="https://static.frame-search.com/tn_img_27_47.gif" alt="セービングフォース（214K）" loading="lazy"></td>
+<td class="frame-cell">−16</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">C.ヴァイパー</td>
+<td class="move-cell"><span class="move-name">サンダースラップ（強／214強P）</span><img src="https://static.frame-search.com/tn_img_27_26.gif" alt="サンダースラップ（強／214強P）" loading="lazy"></td>
+<td class="frame-cell">−24</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">アレックス</td>
+<td class="move-cell"><span class="move-name">スイープコンビネーション（1段目／スタンス中2強K）</span><img src="https://static.frame-search.com/tn_img_28_33.gif" alt="スイープコンビネーション（1段目／スタンス中2強K）" loading="lazy"></td>
+<td class="frame-cell">−17</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">アレックス</td>
+<td class="move-cell"><span class="move-name">エアニースマッシュ（623強K）／ODエアニースマッシュ（623KK）</span><img src="https://static.frame-search.com/tn_img_28_48.gif" alt="エアニースマッシュ（623強K）／ODエアニースマッシュ（623KK）" loading="lazy"></td>
+<td class="frame-cell">−46〜−42</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ヤスミン</td>
+<td class="move-cell"><span class="move-name">ODタリム・ン・ハンギン（214PP）</span><img src="https://static.frame-search.com/tn_img_30_46.gif" alt="ODタリム・ン・ハンギン（214PP）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ヤスミン</td>
+<td class="move-cell"><span class="move-name">ダロイ・ン・トゥビグ＞アロン（派生）</span><img src="https://static.frame-search.com/tn_img_30_27.gif" alt="ダロイ・ン・トゥビグ＞アロン（派生）" loading="lazy"></td>
+<td class="frame-cell">−12</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">ヤスミン</td>
+<td class="move-cell"><span class="move-name">リパ・ン・アギラ（623K）</span><img src="https://static.frame-search.com/tn_img_30_55.gif" alt="リパ・ン・アギラ（623K）" loading="lazy"></td>
+<td class="frame-cell">弱・中 −29／強 −32／OD −40</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+<tr>
+<td class="char-cell">アルジュン</td>
+<td class="move-cell"><span class="move-name">無情の拳（特殊技）<span class="tag tag-cancel">キャンセル可</span></span><img src="https://static.frame-search.com/tn_img_31_25.gif" alt="無情の拳（特殊技）" loading="lazy"></td>
+<td class="frame-cell">−23（溜め版 −19）</td>
+<td><span class="tag tag-ok">確定</span><br>しゃがみ強P始動</td>
+</tr>
+</tbody>
+</table>
+</section>
+<p class="credit">技モーション画像：frame-search.com ／ 画像：(C)CAPCOM</p>
+<footer style="text-align:center;color:#8a8578;font-size:0.8rem;margin:44px 0 24px;padding-top:14px;border-top:1px solid #e6e2d8;">副顧問ハスケ&amp;JB<br>何かあればこちらまでご連絡ください：<a href="https://x.com/hasumin_st6">X @hasumin_st6</a></footer>
+</main>
+<script>
+  var btns = document.querySelectorAll('#frame-selector .char-btn');
+  function select(id) {
+    btns.forEach(function(b) { b.classList.toggle('active', b.getAttribute('data-target') === id); });
+    document.querySelectorAll('.char-section').forEach(function(s) { s.classList.toggle('active', s.id === id); });
+  }
+  btns.forEach(function(b) {
+    b.addEventListener('click', function() {
+      var id = b.getAttribute('data-target');
+      select(id);
+      history.replaceState(null, '', '#' + id.replace('bucket-', ''));
+    });
+  });
+  function applyHash() {
+    var h = location.hash.replace('#', '');
+    if (h) {
+      var target = 'bucket-' + h;
+      if (document.getElementById(target)) select(target);
+    }
+  }
+  applyHash();
+  window.addEventListener('hashchange', applyHash);
+</script>
+</body>
+</html>
