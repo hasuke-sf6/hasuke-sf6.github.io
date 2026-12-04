@@ -4,6 +4,7 @@ Disallow: /burnout-plan/
 Disallow: /quiz-combo/
 Disallow: /general-tech/
 Disallow: /kura-conclusions/
+Disallow: /checklist/
 Disallow: /coaching/
 Allow: /coaching/v3/
 Allow: /coaching/jissen/
