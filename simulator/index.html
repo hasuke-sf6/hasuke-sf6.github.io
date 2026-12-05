@@ -141,6 +141,7 @@
     <li>地上の通常技同士の繋ぎ（リンク）もフレーム表で判定し、繋がらない通常技は候補に表示されなくなる。</li>
     <li>ドライブラッシュキャンセルで繋がる通常技も候補に表示される。その技を選ぶと、その行にキャンセルラッシュ（ドライブ-3本）が自動で付く。前の技がドライブラッシュキャンセルできない場合は候補に出ない。空き行で先にラッシュを選ぶこともできる。</li>
     <li>キャンセルラッシュは、ドライブゲージが少しでも（0.1本でも）残っていれば使用でき、その場合はバーンアウトする。生ラッシュは0.5本未満では使用できない。</li>
+    <li>弱攻撃から弱攻撃へは連打キャンセルで繋がるため、フレーム表のヒット時有利が足りない場合でも候補に表示される。</li>
     <li>「この技の後」の行にヒット時有利フレームを表示する（分かる技だけ。プラスは赤文字、マイナスは青文字、ゼロは黒文字）。フレーム表の値にカウンターとドライブラッシュの加算を加えた実効値で、キャンセルで繋いだ場合は実際の猶予とは異なるため目安として扱うこと。ダウンさせる技やジャンプ攻撃など、値が一定でない技には表示しない。</li>
     <li>キャンセルの可否も判定し、地上でキャンセルできない必殺技やSAも候補に表示されなくなる。</li>
     <li>エアリートスは立ち中Pの次の行でのみ候補に表示される（立ち中Pからのタゲコン派生として扱う）。</li>
@@ -319,12 +320,15 @@ const PC_CRUMPLE = { "5hp": true };
 // チェーン（連打キャンセル）でも繋がらず、候補の発生 > adv」の場合だけ。
 // 必殺技・SA・投げ・DI は判定しない（キャンセルの繋がりは間合い等で決まるため）。adv が null の区間（浮かせ・ノックダウン・
 // 投げ・溜め・ジャンプ攻撃始動など）も判定しない。
+// 弱攻撃同士は連打キャンセルで繋がるため、フレーム表のヒット時有利が足りなくても接続できる（実機仕様・本人確認 2026-12-05）。
+const LIGHT_IDS = { "5lp": true, "2lp": true, "5lk": true, "2lk": true };
 function linkCandidateBlocked(move, ctx) {
   if (!move || !ctx || ctx.adv == null) return false;
   if (ctx.rush === "raw" || ctx.rush === "cdr") return false;
   if (move.cat !== "normal" && move.cat !== "command" && move.cat !== "target") return false;
   const L = LINK[move.id];
   if (!L || L.startup == null) return false;
+  if (LIGHT_IDS[ctx.prevId] && LIGHT_IDS[move.id]) return false; // 弱から弱は連打キャンセルで常に繋がる
   const prev = LINK[ctx.prevId];
   if (prev && prev.chains && prev.chains.indexOf(move.id) >= 0) return false; // 連打キャンセルで繋がる組み合わせは対象外
   if (move.id === "tc_airy" && ctx.prevId === "5mp") return false; // エアリートスは立ち中Pからのタゲコン派生（キャンセル接続）なので対象外
