@@ -145,6 +145,7 @@
     <li>エアリートスは立ち中Pの次の行でのみ候補に表示される（立ち中Pからのタゲコン派生として扱う）。</li>
     <li>弱サンフレア・弱ソーラーフレア（溜め）は候補に表示されない（攻撃判定がなく、SA2の光弾が飛んでいる間など長い猶予がある場面でしか溜められないため）。</li>
     <li>中サンライズの後に続く技はなく、ODサンライズの後はSA2・SA3へのキャンセルのみ候補に残る。</li>
+    <li>SA2サンオーダーは、発動後に光弾が当たるまでに挟む技の数（0〜3個）を選べる。光弾が当たった後はコンボカウント0から追撃できるものとして計算する。</li>
     <li>ジャンプ攻撃は、始動として選ぶ場合と強サンライズ・ODサンフレアの直後でのみ候補に表示される。</li>
     <li>前バニッシュ（前方）の後に続く技はない（攻撃が当たった場合、その後の追撃はできない）。</li>
     <li>ソーラーフレアはジャンプ攻撃と同じ扱いで、空中ではODサンフレア・強サンライズの直後でのみ候補に表示される。</li>
@@ -428,55 +429,10 @@ function computeCombo(db, init, picks) {
   let total = 0;
   const rows = [];
   const flow = [];
+  let pendingSA2 = null; // SA2発動済みで光弾がまだ当たっていない状態 {move, wait, inserted, pick}
 
-  for (let pi = 0; pi < picks.length; pi++) {
-    const pick = picks[pi];
-    const move = byId[pick.id];
-    const row = { pickIndex: pi, moveId: pick.id, name: move ? move.name : "(未選択)",
-                  attacks: [], dmg: 0, warn: [], jwarn: [], burnout: false, jcBefore: jc, linkAdv: null,
-                  before: { drive, sa, stock }, after: null, lvLabel: "" };
-    if (!move) { row.after = { drive, sa, stock }; rows.push(row); continue; }
-
-    // --- ラッシュ（この技の前に使用） ---
-    if (pick.rush && pick.rush !== "none") {
-      const cost = pick.rush === "cdr" ? 3 : 1;
-      drive -= cost;
-      if (pi >= 1) drActive = true; // コンボ中のラッシュはその技から ×0.85（初段の生ラッシュ始動は不適用）
-      if (drive < 0) row.warn.push("ドライブゲージ不足（ラッシュ）");
-    }
-    // --- 技のコスト ---
-    let lvInfo = null;
-    if (move.stockAuto) {
-      lvInfo = resolveLv(move, stock);
-      stock -= lvInfo.stockCost;
-      row.lvLabel = "Lv" + lvInfo.lv + "で発動（ストック-" + lvInfo.stockCost + "）";
-    } else if (move.stock) {
-      stock -= move.stock;
-      if (stock < 0) row.warn.push("ストック不足");
-    }
-    if (move.drive) {
-      if (drive > 0 && drive < move.drive) row.burnout = true; // ゲージが残っていれば、不足してもバーンアウトして発動できる（実機仕様）
-      drive -= move.drive;
-      if (drive < 0) { if (!row.burnout) row.warn.push("ドライブゲージ不足"); drive = 0; }
-    }
-    if (move.sa) { sa -= move.sa; if (sa < 0) row.warn.push("SAゲージ不足"); }
-    if (move.stockGain) stock = Math.min(4, stock + move.stockGain);
-
-    // --- 攻撃の展開（TCは各段） ---
-    let attacks;
-    if (move.segments) {
-      attacks = move.segments.map(s => ({ label: move.name + " " + s.label, dmg: s.dmg, combo: s.combo,
-                                          starter: move.starter || 0, immediate: 0 }));
-    } else if (move.noHit) {
-      attacks = [];
-    } else if (lvInfo) {
-      attacks = [{ label: move.name, dmg: lvInfo.dmg, combo: lvInfo.combo, starter: lvInfo.starter, immediate: 0 }];
-    } else {
-      attacks = [{ label: move.name, dmg: move.dmg, combo: (move.combo !== undefined ? move.combo : 10),
-                   starter: move.starter || 0, immediate: move.immediate || 0 }];
-    }
-
-    for (let ai = 0; ai < attacks.length; ai++) { const atk = attacks[ai];
+    // 1攻撃分の処理（ダメージ・補正・ジャグル）。SA2の光弾ヒットもここを通す
+    const applyAtk = (move, atk, ai, lvIdx, pick, row) => {
       atkIndex++;
       let Pi = P;
       if (atkIndex >= 2 && atk.immediate) Pi += atk.immediate;
@@ -499,7 +455,7 @@ function computeCombo(db, init, picks) {
       row.dmg += dmg; total += dmg;
       // --- ジャグル判定（警告のみ。ダメージ計算には影響させない） ---
       {
-        const prof = jugProfile(move, lvInfo ? lvInfo.lv - 1 : 0, ai);
+        const prof = jugProfile(move, lvIdx, ai);
         const rushedNormal = (pick.rush === "raw" || pick.rush === "cdr") && (move.cat === "normal" || move.cat === "command" || move.cat === "target");
         if (prof && !prof.missing) {
           let hits = prof.hits;
@@ -554,6 +510,79 @@ function computeCombo(db, init, picks) {
         P += atk.combo;
       }
       prevHitCat = move.cat;
+    };
+  for (let pi = 0; pi < picks.length; pi++) {
+    const pick = picks[pi];
+    const move = byId[pick.id];
+    const row = { pickIndex: pi, moveId: pick.id, name: move ? move.name : "(未選択)",
+                  attacks: [], dmg: 0, warn: [], jwarn: [], burnout: false, jcBefore: jc, linkAdv: null, sa2Landed: false,
+                  before: { drive, sa, stock }, after: null, lvLabel: "" };
+    if (!move) { row.after = { drive, sa, stock }; rows.push(row); continue; }
+
+    // --- ラッシュ（この技の前に使用） ---
+    if (pick.rush && pick.rush !== "none") {
+      const cost = pick.rush === "cdr" ? 3 : 1;
+      drive -= cost;
+      if (pi >= 1) drActive = true; // コンボ中のラッシュはその技から ×0.85（初段の生ラッシュ始動は不適用）
+      if (drive < 0) row.warn.push("ドライブゲージ不足（ラッシュ）");
+    }
+    // --- 技のコスト ---
+    let lvInfo = null;
+    if (move.stockAuto) {
+      lvInfo = resolveLv(move, stock);
+      stock -= lvInfo.stockCost;
+      row.lvLabel = "Lv" + lvInfo.lv + "で発動（ストック-" + lvInfo.stockCost + "）";
+    } else if (move.stock) {
+      stock -= move.stock;
+      if (stock < 0) row.warn.push("ストック不足");
+    }
+    if (move.drive) {
+      if (drive > 0 && drive < move.drive) row.burnout = true; // ゲージが残っていれば、不足してもバーンアウトして発動できる（実機仕様）
+      drive -= move.drive;
+      if (drive < 0) { if (!row.burnout) row.warn.push("ドライブゲージ不足"); drive = 0; }
+    }
+    if (move.sa) { sa -= move.sa; if (sa < 0) row.warn.push("SAゲージ不足"); }
+    if (move.stockGain) stock = Math.min(4, stock + move.stockGain);
+
+    // --- SA2（サンオーダー）: 発動と光弾ヒットを分ける。光弾は挟んだ技の直後に当たる ---
+    const isSA2 = move.cat === "sa" && saLevelOf(move.id) === 2;
+    let sa2wait = 0;
+    if (isSA2) {
+      if (pendingSA2) { // 前のSA2の光弾が残っていたら、この行で先に当てる
+        applyAtk(pendingSA2.move, { label: pendingSA2.move.name + "\uFF08光弾ヒット\uFF09", dmg: pendingSA2.move.dmg, combo: 10, starter: 0, immediate: 0 }, 0, 0, pendingSA2.pick, row);
+        row.sa2Landed = true;
+        pendingSA2 = null;
+      }
+      sa2wait = Math.max(0, Math.min(3, pick.sa2wait || 0));
+    }
+    // --- 攻撃の展開（TCは各段） ---
+    let attacks;
+    if (isSA2 && sa2wait > 0) {
+      attacks = [];
+    } else if (move.segments) {
+      attacks = move.segments.map(s => ({ label: move.name + " " + s.label, dmg: s.dmg, combo: s.combo,
+                                          starter: move.starter || 0, immediate: 0 }));
+    } else if (move.noHit) {
+      attacks = [];
+    } else if (lvInfo) {
+      attacks = [{ label: move.name, dmg: lvInfo.dmg, combo: lvInfo.combo, starter: lvInfo.starter, immediate: 0 }];
+    } else {
+      attacks = [{ label: move.name, dmg: move.dmg, combo: (move.combo !== undefined ? move.combo : 10),
+                   starter: move.starter || 0, immediate: move.immediate || 0 }];
+    }
+
+    for (let ai = 0; ai < attacks.length; ai++) applyAtk(move, attacks[ai], ai, lvInfo ? lvInfo.lv - 1 : 0, pick, row);
+    if (isSA2 && sa2wait > 0) {
+      row.attacks.push({ label: move.name + "（発動）", rate: null, dmg: 0 });
+      row.lvLabel = "光弾は " + sa2wait + " 個の技を挟んだ後に当たります";
+      pendingSA2 = { move, wait: sa2wait, inserted: 0, pick };
+    } else if (pendingSA2) {
+      pendingSA2.inserted++;
+      if (pendingSA2.inserted >= pendingSA2.wait) {
+        applyAtk(pendingSA2.move, { label: pendingSA2.move.name + "（光弾ヒット）", dmg: pendingSA2.move.dmg, combo: 10, starter: 0, immediate: 0 }, 0, 0, pendingSA2.pick, row);
+        row.sa2Landed = true;
+        pendingSA2 = null;
+      }
     }
     if (move.noHit) { row.attacks.push({ label: move.name + "（溜め）", rate: null, dmg: 0 }); }
     // --- リンク判定用: この行が地上ヒットで残す実効ヒット時有利（次の行の通常技候補フィルタが使う） ---
@@ -570,6 +599,13 @@ function computeCombo(db, init, picks) {
     }
     row.after = { drive, sa, stock };
     rows.push(row);
+  }
+  if (pendingSA2 && rows.length) {
+    const lastRow = rows[rows.length - 1];
+    applyAtk(pendingSA2.move, { label: pendingSA2.move.name + "（光弾ヒット）", dmg: pendingSA2.move.dmg, combo: 10, starter: 0, immediate: 0 }, 0, 0, pendingSA2.pick, lastRow);
+    lastRow.sa2Landed = true;
+    lastRow.jwarn.push("SA2の光弾: 挟む技が " + pendingSA2.wait + " 個に足りないため、コンボの最後に当たる計算になっています");
+    pendingSA2 = null;
   }
   return { rows, total, flow, end: { drive, sa, stock }, juggleInvalid, endJc: jc, endLinkAdv: rows.length ? rows[rows.length - 1].linkAdv : null };
 }
@@ -607,6 +643,7 @@ function buildRecipe(result, picks, counterMode) {
     if (!move) continue;
     let name = RECIPE_NAME[move.id] || move.name;
     if (move.stockAuto) name += "Lv" + resolveLv(move, row.before.stock).lv;
+    if (move.id.indexOf("sa2") === 0 && picks[i] && (picks[i].sa2wait || 0) > 0) name += "発動";
     const rush = (picks[i] && picks[i].rush) || "none";
     if (rush === "cdr" && lastMoveToken >= 0) tokens[lastMoveToken] += "ラッシュ";
     if (rush === "raw") name = "ラッシュ" + name;
@@ -617,6 +654,7 @@ function buildRecipe(result, picks, counterMode) {
     }
     tokens.push(name);
     lastMoveToken = tokens.length - 1;
+    if (row.sa2Landed) tokens.push("SA2ヒット");
   }
   if (lastMoveToken < 0) return "";
   return tokens.join(">") + "　" + result.total;
@@ -819,6 +857,15 @@ function render() {
         is.value = pick.sp ? "sp" : "cmd";
         is.addEventListener("change", () => { picks[i].sp = is.value === "sp"; render(); });
         div.appendChild(is);
+      }
+      // SA2: 光弾が当たるまでに挟む技の数（0〜3個）
+      if (move.cat === "sa" && move.id.indexOf("sa2") === 0) {
+        const ws = document.createElement("select");
+        const wo = [["0","光弾はすぐ当たる"],["1","光弾まで1個挟む"],["2","光弾まで2個挟む"],["3","光弾まで3個挟む"]];
+        for (const [v, t] of wo) { const o = document.createElement("option"); o.value = v; o.textContent = t; ws.appendChild(o); }
+        ws.value = String(pick.sa2wait || 0);
+        ws.addEventListener("change", () => { picks[i].sa2wait = parseInt(ws.value, 10); render(); });
+        div.appendChild(ws);
       }
       // SA3/CA スーパーキャンセル補正（必殺技からキャンセルした場合のみ+10。浮かせた相手への追撃はキャンセルではないので外す）
       if (move.saLv === 3) {
