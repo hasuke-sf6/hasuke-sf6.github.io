@@ -78,6 +78,9 @@
 .tag-cancel { background: #eceff1; color: #455a64; border: 1px solid #90a4ae; margin-left: 4px; }
   .note { display: block; font-size: 0.78rem; color: #6b6f78; line-height: 1.55; margin-top: 4px; }
   .di-caution { background: #fdf3e0; border: 1px solid #e0a83c; border-radius: 6px; padding: 8px 12px; font-size: 0.88rem; margin: 0.8em 0 0; }
+  .frame-link { background: #2b4a8b; border-radius: 6px; padding: 12px 16px; margin: 1em 0; }
+  .frame-link a { color: #fff; font-weight: bold; font-size: 1.05rem; }
+  .frame-link p { color: #dfe6f2; margin: 0.3em 0 0; font-size: 0.9rem; }
   .legend { font-size: 0.85rem; color: #4a4d55; }
   .small { font-size: 0.88rem; }
 </style>
@@ -89,7 +92,7 @@
 
 <p>相手キャラクターを選ぶと、そのキャラの技をガードしたときのフレームと、イングリッドの確定反撃がGIF付きで表示されます。通常技の反撃とは別に、ドライブインパクトで返せる技は「インパクト・テーブル」に分けて載せ、最後に対策の要点だけをまとめています。自分のキャラクターはイングリッド固定です。</p>
 <p>覚えたかどうか試したいときは、同じデータを使った<a href="../quiz/">確定反撃クイズ</a>もあります。</p>
-<p>ガード時のフレームから逆引きしたいときは、<a href="by-frame.html">フレーム別まとめ</a>もあります。</p>
+<div class="frame-link"><a href="by-frame.html">ガード時フレーム別まとめ（イングリッド） ― フレームから逆引きする</a><p>全31キャラの技を、ガード時のフレームごとに並べ替えた逆引きページです。反撃の余裕の大きさから技を引きたいときに使います。</p></div>
 <p class="legend">区分：<span class="tag tag-ok">確定</span> フレーム・距離の両方で反撃が成立 ／ <span class="tag tag-cond">条件付き</span> 密着ガード時など、条件を満たしたときだけ届く</p>
 <p class="legend">技名の横の <span class="tag tag-cancel">キャンセル可</span> は、その通常技を必殺技でキャンセルできるという印。キャンセルされると書いてある反撃は入らないので、鵜呑みにしないこと（SAキャンセルだけの技と、必殺技そのものには付けていない）</p>
 <p class="legend">インパクト・テーブルの判定：<span class="tag tag-ok">可</span> モーションを見てからDIが間に合う ／ <span class="tag tag-cond">条件付き</span> 距離やタイミングなどの条件が要る ／ <span class="tag tag-read">読み</span> 見てからでは間に合わないので、先読みで置く。<span class="tag tag-sa3">SA3注意</span> <span class="tag tag-sa2">SA2注意</span> は、相手がそのSAを持っているとキャンセルで返されるという印です</p>
