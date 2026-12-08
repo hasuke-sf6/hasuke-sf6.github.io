@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google tag (gtag.js) -->
+
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SW34Z97RXY');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>コンボダメージシミュレーター（エドモンド本田）</title>
+<meta name="description" content="SF6の補正計算（始動補正・コンボ補正・ドライブラッシュ補正・モダン補正・SA最低保証）を再現する、エドモンド本田のコンボダメージシミュレーター。技をつなぐと補正率とダメージ、ゲージ残量が連動して変わる。">
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="hasuke-sf6">
+<meta property="og:title" content="コンボダメージシミュレーター（エドモンド本田）">
+<meta property="og:description" content="SF6の補正計算（始動補正・コンボ補正・ドライブラッシュ補正・モダン補正・SA最低保証）を再現する、エドモンド本田のコンボダメージシミュレーター。技をつなぐと補正率とダメージ、ゲージ残量が連動して変わる。">
+
+<meta property="og:image" content="https://prcdn.freetls.fastly.net/release_image/13450/5718/13450-5718-6e3204c26d2e807eda2916f12812a058-3840x2160.jpg?width=1200&quality=85%2C75&format=jpeg&auto=webp&fit=bounds&bg-color=fff">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; margin: 0; background: #f7f5ef; color: #26282e; line-height: 1.7; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 16px 64px; background: #fff; }
+  @media (min-width: 920px) { main { border-left: 1px solid #e3ded2; border-right: 1px solid #e3ded2; } }
+  h1 { font-size: 1.6rem; margin-bottom: 0.1em; }
+  .sub { color: #8a8578; margin-top: 0; }
+  h2 { background: #2b4a8b; color: #fff; padding: 7px 12px; border-radius: 4px; margin-top: 1.8em; font-size: 1.15rem; }
+  a { color: #1a5fb4; }
+  .panel { background: #fbfaf7; border: 1px solid #ddd6c6; border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+  .init-grid { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; }
+  .init-grid label { display: block; font-size: 0.82rem; color: #6b675c; margin-bottom: 2px; }
+  select, button { background: #fff; color: #26282e; border: 1px solid #b9c2d4; border-radius: 6px; padding: 6px 8px; font-size: 0.95rem; }
+  button { cursor: pointer; }
+  button:hover { border-color: #2b4a8b; }
+  .gauge-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+  .gauge-name { width: 92px; font-size: 0.85rem; color: #6b675c; flex-shrink: 0; }
+  .gauge { display: flex; gap: 3px; flex: 1; }
+  .cell { height: 16px; flex: 1; background: #dde3ee; border-radius: 3px; }
+  .cell.on-drive { background: #57c785; }
+  .cell.on-sa { background: #5b8def; }
+  .cell.on-stock { background: #f5c542; }
+  .gauge-num { width: 74px; font-size: 0.85rem; text-align: right; flex-shrink: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fbfaf7; border: 1px solid #ddd6c6; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .row .idx { font-weight: bold; color: #6b675c; width: 1.6em; text-align: right; }
+  .row select.move { min-width: 240px; flex: 1; }
+  .row .res { font-size: 0.92rem; }
+  .row .res b { font-size: 1.05rem; }
+  .row .state { font-size: 0.8rem; color: #6b675c; width: 100%; }
+  .row .warn { color: #c0392b; font-size: 0.85rem; width: 100%; }
+  .row .note-bo { color: #9a6a00; font-size: 0.85rem; width: 100%; }
+  .row .del { margin-left: auto; }
+  .chk { font-size: 0.88rem; white-space: nowrap; }
+  .total-box { text-align: center; padding: 10px 0 2px; }
+  .total-num { font-size: 2.6rem; font-weight: bold; color: #d97c06; line-height: 1.2; }
+  .flow { font-size: 0.88rem; color: #6b675c; text-align: center; word-break: break-all; }
+  .recipe-label { font-size: 0.85rem; color: #8a8578; margin-top: 12px; }
+  .recipe { font-size: 1rem; color: #26282e; text-align: center; word-break: break-all; margin: 2px 0 6px; }
+  .end-gauges { font-size: 0.92rem; color: #6b675c; text-align: right; margin: 4px 2px 0; }
+  .preset-btn { margin: 2px 4px 2px 0; font-size: 0.88rem; }
+  .notes { font-size: 0.88rem; color: #3c3f47; }
+  .notes li { margin: 0.35em 0; }
+  footer { color: #8a8578; font-size: 0.85rem; margin-top: 3em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>コンボダメージシミュレーター（エドモンド本田）</h1>
+  <p class="sub">SF6の補正計算（始動補正・コンボ補正・ドライブラッシュ補正・モダン補正・SA最低保証）を再現する、エドモンド本田のコンボダメージシミュレーターです。技データはSuperComboのフレームデータと公式フレーム表（補正値・合計ダメージ）に基づきます。多段ヒット技は公式の合計ダメージで計算するため、実機の段ごと切り捨てとは数ポイントずれる場合があります。ジャグル（コンボカウント）判定も行いますが、判定データのない技では判定をスキップします。1段目の行では始動条件として、スタンやドライブインパクト（クリーンヒット／壁ドン）後の追撃も選べます（その場合、補正は80%から始まります）。</p>
+
+  <h2>初期条件</h2>
+  <div class="panel">
+    <div style="margin-bottom:12px;">
+      <div class="gauge-row"><div class="gauge-name">ドライブ</div><div class="gauge" id="ig-drive"></div><div class="gauge-num" id="in-drive"></div></div>
+      <div class="gauge-row"><div class="gauge-name">SA</div><div class="gauge" id="ig-sa"></div><div class="gauge-num" id="in-sa"></div></div>
+      <div class="gauge-row" style="display:none"><div class="gauge-name">ストック</div><div class="gauge" id="ig-stock"></div><div class="gauge-num" id="in-stock"></div></div>
+    </div>
+    <div class="init-grid">
+      <div>
+        <label for="init-drive">ドライブゲージ</label>
+        <select id="init-drive"></select>
+      </div>
+      <div>
+        <label for="init-sa">SAゲージ</label>
+        <select id="init-sa"></select>
+      </div>
+      <div style="display:none">
+        <label for="init-stock">サンシンボル（ストック）</label>
+        <select id="init-stock"></select>
+      </div>
+      <div>
+        <label for="init-control">操作タイプ</label>
+        <select id="init-control">
+          <option value="classic">クラシック</option>
+          <option value="modern">モダン</option>
+        </select>
+      </div>
+      <div>
+        <label class="chk"><input type="checkbox" id="init-pp"> ジャストパリィ始動（全体×0.5）</label>
+      </div>
+    </div>
+  </div>
+
+  <h2>コンボ</h2>
+  <div>
+    <span style="font-size:0.88rem;color:#8a8578;">プリセット（基本コンボ）:</span><br>
+    <button class="preset-btn" data-preset="weak">小技基本（1100）</button>
+    <button class="preset-btn" data-preset="tep">立ち中P→鉄砲（1980）</button>
+    <button class="preset-btn" data-preset="cdr">ラッシュ大砲系（3093）</button>
+    <button class="preset-btn" data-preset="sa3">立ち中P→弱張り手→SA3（4300）</button>
+    <button class="preset-btn" data-preset="light">下小K始動SA3（3000）</button> <button class="preset-btn" data-preset="odc">OD張り手コスパ（2790）</button> <button class="preset-btn" data-preset="daigaku">肩屋OD張り手大学（3090）</button>
+    <button class="preset-btn" id="btn-reset">リセット</button>
+  </div>
+  <div id="rows"></div>
+  <div class="end-gauges" id="end-gauges"></div>
+
+  <div class="panel total-box">
+    <div style="font-size:0.9rem;color:#8a8578;">合計ダメージ</div>
+    <div class="total-num" id="total">0</div>
+    <div class="flow" id="flow"></div>
+    <div class="recipe-label" id="recipe-label" style="display:none;">共有用レシピ（コピーしてそのまま貼れます）</div>
+    <div class="recipe" id="recipe"></div>
+    <button class="preset-btn" id="btn-copy" style="display:none;">レシピをコピー</button>
+    <span id="copy-done" style="font-size:0.85rem;color:#43a047;"></span>
+  </div>
+
+  <h2>ゲージ残量（コンボ終了時点）</h2>
+  <div class="panel">
+    <div class="gauge-row"><div class="gauge-name">ドライブ</div><div class="gauge" id="g-drive"></div><div class="gauge-num" id="n-drive"></div></div>
+    <div class="gauge-row"><div class="gauge-name">SA</div><div class="gauge" id="g-sa"></div><div class="gauge-num" id="n-sa"></div></div>
+    <div class="gauge-row" style="display:none"><div class="gauge-name">ストック</div><div class="gauge" id="g-stock"></div><div class="gauge-num" id="n-stock"></div></div>
+  </div>
+
+  <h2>仕様メモ</h2>
+  <ul class="notes">
+    <li>多段ヒット技（百裂張り手、頭突き、鉄砲、大砲など）は公式フレーム表の合計ダメージで計算する。実機は段ごとに端数処理するため、数ポイントのずれが出る場合がある（許容範囲として扱う）。</li>
+    <li>ジャグル（コンボカウント）判定はSuperComboのデータに基づいて行う。空中で当たらなくなる技は候補から除外され、部分ヒットの警告も出る。ただし判定データのない技では判定をスキップする。リンク（地上の通常技同士の繋ぎ）とキャンセルの可否も判定する。</li>
+    <li>肩屋入り状態の百裂張り手は「肩屋入り版」として別技で登録してある。先に肩屋入りを選んでも状態は自動で引き継がれないので、張り手は肩屋入り版の方を選ぶこと。</li>
+    <li>立ち中K・しゃがみ中K・しゃがみ弱K・立ち強Pは、肩屋入り中のみ百裂張り手でキャンセルできるが、このシミュレーターでは未対応（候補に出ない）。</li>
+    <li>立ち強Pは地上パニッシュカウンターで膝崩れ（クランプル）になるため、その後のリンク判定は行わない。</li>
+    <li>SA3/CAの即時補正10%は「必殺技からキャンセルした場合のみ」という公式注記に従い、キャンセル時の追加補正として処理する（行のチェックボックスで切り替え可能）。</li>
+    <li>頭突きのダメージは近距離で全段当たった場合の値。持続の5F目以降は個別ダメージ（弱・中1000/1100、強1300）に下がるが、このシミュレーターではモデル化しない。百貫落としのめくり部分のみが当たった場合（800）も同様。</li>
+    <li>モダンのワンボタン頭突きは中頭突き固定（別途の威力低下はない）。SP入力の×0.8は各行で切り替えられる。</li>
+    <li>鉄砲・大砲は相撲ステップの派生として扱う。ステップ自体は攻撃ではないので補正は進まない。</li>
+    <li>合計ダメージの下に、共有用のレシピ文字列（技名を「&gt;」でつなぎ、末尾に合計ダメージを付けたもの）が表示される。「レシピをコピー」ボタンで、そのままXなどに貼れる。</li>
+  </ul>
+
+  
+  <footer>Street Fighter is a trademark of CAPCOM. This is a fan-made, unofficial notes site.</footer>
+</main>
+
+<script>
+// === ENGINE START ===
+"use strict";
+// 技データ: starter=始動補正(ポイント), combo=コンボ補正(フレーム表表記値・基本10込み), immediate=即時補正
+// dmgLv/starterLv/comboLv はストック数で自動決定するLv制の技（配列は Lv1,Lv2,Lv3）
+// segments はターゲットコンボ（各段が別カウント）
+const MOVES = [
+  // 通常技
+  { id:"5lp", name:"立ち弱P（張り手）", cmd:"5LP", cat:"normal", dmg:300, starter:20 },
+  { id:"5lk", name:"立ち弱K（けたぐり）", cmd:"5LK", cat:"normal", dmg:300, starter:20 },
+  { id:"5mp", name:"立ち中P（突っ張り）", cmd:"5MP", cat:"normal", dmg:700 },
+  { id:"5mk", name:"立ち中K（四股蹴り）", cmd:"5MK", cat:"normal", dmg:700 },
+  { id:"5hp", name:"立ち強P（ごっつぁんチョップ）", cmd:"5HP", cat:"normal", dmg:900 },
+  { id:"5hk", name:"立ち強K（丸太蹴り・2ヒット）", cmd:"5HK", cat:"normal", dmg:800 },
+  { id:"2lp", name:"しゃがみ弱P（しゃがみ張り手）", cmd:"2LP", cat:"normal", dmg:300, starter:20 },
+  { id:"2lk", name:"しゃがみ弱K（向こうずねキック）", cmd:"2LK", cat:"normal", dmg:200, starter:20 },
+  { id:"2mp", name:"しゃがみ中P（しゃがみ突っ張り）", cmd:"2MP", cat:"normal", dmg:600 },
+  { id:"2mk", name:"しゃがみ中K（掛け足）", cmd:"2MK", cat:"normal", dmg:500, starter:20 },
+  { id:"2hp", name:"しゃがみ強P（スーパー出足払い）", cmd:"2HP", cat:"normal", dmg:800 },
+  { id:"2hk", name:"しゃがみ強K（土俵払い）", cmd:"2HK", cat:"normal", dmg:900 },
+  { id:"jlp", name:"ジャンプ弱P（ジャンプ突き手）", cmd:"j.LP", cat:"normal", dmg:300 },
+  { id:"jlk", name:"ジャンプ弱K（百貫落とし）", cmd:"j.LK", cat:"normal", dmg:300 },
+  { id:"jmp", name:"ジャンプ中P（ジャンプチョップ）", cmd:"j.MP", cat:"normal", dmg:700 },
+  { id:"jmk", name:"ジャンプ中K（わらじ蹴り）", cmd:"j.MK", cat:"normal", dmg:700 },
+  { id:"jhp", name:"ジャンプ強P（ジャンプ張り手）", cmd:"j.HP", cat:"normal", dmg:800 },
+  { id:"jhk", name:"ジャンプ強K（跳び丸太蹴り）", cmd:"j.HK", cat:"normal", dmg:800 },
+  { id:"8hp", name:"垂直ジャンプ強P（大熊手）", cmd:"8HP", cat:"normal", dmg:800 },
+  // 特殊技
+  { id:"6hk", name:"前強K（払い蹴り）", cmd:"6HK", cat:"command", dmg:900 },
+  { id:"3hk", name:"力足", cmd:"3HK", cat:"command", dmg:800, combo:20 },
+  { id:"j2mk", name:"フライングスモウプレス", cmd:"j.2MK", cat:"command", dmg:500 },
+  // ターゲットコンボ（派生段のみを1攻撃として数える）
+  { id:"tc_slap", name:"連ね張り手（立ち弱P＞中P）", cmd:"5LP>MP", cat:"target", dmg:600 },
+  { id:"tc_toko", name:"地鎮（立ち中P＞下強K）", cmd:"5MP>2HK", cat:"target", dmg:800 },
+  // 投げ
+  { id:"throw_f", name:"前投げ（さば折り）", cmd:"LP+LK", cat:"throw", dmg:1200, immediate:20, isThrow:true },
+  { id:"throw_b", name:"後ろ投げ（俵投げ）", cmd:"4+LP+LK", cat:"throw", dmg:1200, immediate:20, isThrow:true },
+  { id:"oicho_l", name:"弱大銀杏投げ", cmd:"63214LK", cat:"throw", dmg:2000, immediate:20, isThrow:true },
+  { id:"oicho_m", name:"中大銀杏投げ", cmd:"63214MK", cat:"throw", dmg:2200, immediate:20, isThrow:true },
+  { id:"oicho_h", name:"強大銀杏投げ", cmd:"63214HK", cat:"throw", dmg:2400, immediate:20, isThrow:true },
+  { id:"oicho_od", name:"OD大銀杏投げ", cmd:"63214KK", cat:"throw", dmg:2800, immediate:20, isThrow:true, drive:2 },
+  // 必殺技
+  { id:"hhs_l", name:"弱百裂張り手", cmd:"214LP", cat:"special", dmg:800 },
+  { id:"hhs_m", name:"中百裂張り手", cmd:"214MP", cat:"special", dmg:1000 },
+  { id:"hhs_h", name:"強百裂張り手", cmd:"214HP", cat:"special", dmg:1200 },
+  { id:"hhs_od", name:"OD百裂張り手", cmd:"214PP", cat:"special", dmg:800, drive:2 },
+  { id:"hhs_l_e", name:"肩屋入り弱百裂張り手", cmd:"214LP", cat:"special", dmg:850, combo:20 },
+  { id:"hhs_m_e", name:"肩屋入り中百裂張り手", cmd:"214MP", cat:"special", dmg:1050, combo:20 },
+  { id:"hhs_h_e", name:"肩屋入り強百裂張り手", cmd:"214HP", cat:"special", dmg:1250, combo:20 },
+  { id:"hhs_od_e", name:"肩屋入りOD百裂張り手", cmd:"214PP", cat:"special", dmg:850, combo:10, drive:2 },
+  { id:"hb_l", name:"弱スーパー頭突き", cmd:"[4]6LP", cat:"special", dmg:1400, starter:30 },
+  { id:"hb_m", name:"中スーパー頭突き", cmd:"[4]6MP", cat:"special", dmg:1400, starter:30 },
+  { id:"hb_h", name:"強スーパー頭突き", cmd:"[4]6HP", cat:"special", dmg:1500, starter:30 },
+  { id:"hb_od", name:"ODスーパー頭突き", cmd:"[4]6PP", cat:"special", dmg:1600, drive:2 },
+  { id:"smash_l", name:"弱スーパー百貫落とし", cmd:"[2]8LK", cat:"special", dmg:1400, starter:25 },
+  { id:"smash_m", name:"中スーパー百貫落とし", cmd:"[2]8MK", cat:"special", dmg:1400, starter:25 },
+  { id:"smash_h", name:"強スーパー百貫落とし", cmd:"[2]8HK", cat:"special", dmg:1400, starter:25 },
+  { id:"smash_od", name:"ODスーパー百貫落とし", cmd:"[2]8KK", cat:"special", dmg:1400, starter:25, drive:2 },
+  { id:"dash", name:"相撲ステップ", cmd:"236K", cat:"special", dmg:0, noHit:true },
+  { id:"dash_od", name:"OD相撲ステップ", cmd:"236KK", cat:"special", dmg:0, noHit:true, drive:2 },
+  { id:"tep1", name:"鉄砲（1段目）", cmd:"236K>P", cat:"special", dmg:800 },
+  { id:"tep2", name:"鉄砲（2段目）", cmd:"236K>P>P", cat:"special", dmg:600 },
+  { id:"tep_od1", name:"OD鉄砲（1段目）", cmd:"236KK>P", cat:"special", dmg:800 },
+  { id:"tep_od2", name:"OD鉄砲（2段目）", cmd:"236KK>P>P", cat:"special", dmg:800 },
+  { id:"taiho", name:"大砲", cmd:"236K>2P", cat:"special", dmg:800 },
+  { id:"taiho_od", name:"OD大砲", cmd:"236KK>2P", cat:"special", dmg:1000 },
+  { id:"neko", name:"猫だまし", cmd:"22P", cat:"special", dmg:600 },
+  { id:"spirit", name:"肩屋入り", cmd:"22K", cat:"special", dmg:0, noHit:true },
+  // SA
+  { id:"sa1", name:"SA1 発揮爆砕", cmd:"236236P", cat:"sa", dmg:2000, sa:1, saLv:1 },
+  { id:"sa2", name:"SA2 スーパー鬼無双", cmd:"[4]646K", cat:"sa", dmg:2850, sa:2, saLv:2 },
+  { id:"sa3", name:"SA3 千秋楽", cmd:"214214P", cat:"sa", dmg:4000, sa:3, saLv:3 },
+  { id:"ca", name:"CA 千秋楽（体力25%以下）", cmd:"214214P", cat:"sa", dmg:4500, sa:3, saLv:3 },
+  // システム
+  { id:"di", name:"ドライブインパクト（ぶちかまし）", cmd:"HP+HK", cat:"system", dmg:800, starter:20, drive:1 },
+]
+const MOVE_BY_ID = {};
+for (const m of MOVES) MOVE_BY_ID[m.id] = m;
+const SA_MIN = { 1:30, 2:40, 3:50 };
+
+function resolveLv(move, stock) {
+  // ストック自動Lv技: 所持数 0→Lv1(消費0), 1→Lv2(消費1), 2以上→Lv3(消費2)
+  const idx = Math.min(Math.max(stock, 0), 2);
+  return {
+    lv: idx + 1,
+    dmg: move.dmgLv[idx],
+    starter: move.starterLv ? move.starterLv[idx] : (move.starter || 0),
+    combo: move.comboLv ? move.comboLv[idx] : (move.combo !== undefined ? move.combo : 10),
+    stockCost: idx,
+  };
+}
+
+// init: {drive, sa, stock, counter:'none'|'ch'|'pc', start:'none'|'stun'|'di'|'splat', pp:bool, wall:bool, modern:bool}
+// picks: [{id, rush:'none'|'raw'|'cdr', sp:bool}]
+
+// === ジャグル判定用データ（SuperCombo Cargo API: SF6_FrameData の jugStart/jugIncrease/jugLimit） ===
+// hits: [JS, JI, JL] の配列（段ごと）。null = 出典に値なし（その段は判定スキップ）。
+// launch: 地上の相手に当てると浮かせてジャグルが始まる技か（Cargo の hitAdv が KD/HKD 表記かどうかで判定）。
+// jsGround: 地上ヒット時の JS が別表記の場合の地上値。seg: TCの段ごと。lv: ストック自動LvのLvごと。
+// vanish: バニッシュ系。相手を叩き落としてバウンドさせる性質上、当たった後は JC=0 に戻るものとして扱う（仮定A4）。
+// sa2: SA2。当たった後は JC=0 とする（仮定A2）。missing: 出典に行が無いLv（判定せず、浮いた後は JC 不明として扱う）。
+const JUGGLE = {"5lp":{"launch":false,"hits":[[1,1,0]]},"5lk":{"launch":false,"hits":[[1,1,0]]},"5mp":{"launch":false,"hits":[[1,1,0]]},"5mk":{"launch":false,"hits":[[1,1,0]]},"5hp":{"launch":false,"hits":[[0,1,0]],"jsGround":-1},"5hk":{"launch":false,"hits":[[0,0,0],[1,1,1]]},"2lp":{"launch":false,"hits":[[1,1,0]]},"2lk":{"launch":false,"hits":[[1,1,0]]},"2mp":{"launch":false,"hits":[[1,1,0]]},"2mk":{"launch":false,"hits":[[1,1,0]]},"2hp":{"launch":false,"hits":[[1,1,0]]},"2hk":{"launch":true,"hits":[[1,1,5],[1,1,5]]},"jlp":{"launch":false,"hits":[[1,1,0]]},"jlk":{"launch":false,"hits":[[1,1,0]]},"jmp":{"launch":false,"hits":[[1,1,0]]},"jmk":{"launch":false,"hits":[[1,1,0]]},"jhp":{"launch":false,"hits":[[1,0,0]]},"jhk":{"launch":false,"hits":[[1,0,0]]},"8hp":{"launch":false,"hits":[[1,0,0]]},"6hk":{"launch":false,"hits":[[1,1,0]]},"3hk":{"launch":false,"hits":[[1,1,5]]},"j2mk":{"launch":false,"hits":[[1,1,0]]},"tc_slap":{"launch":true,"hits":[[1,1,0]]},"hhs_l":{"launch":false,"hits":[[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[1,5,10]]},"hhs_m":{"launch":false,"hits":[[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[1,5,10]]},"hhs_h":{"launch":false,"hits":[[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[1,5,10]]},"hhs_od":{"launch":false,"hits":[[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[1,5,10]]},"hhs_l_e":{"launch":false,"hits":[[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[1,5,10]]},"hhs_m_e":{"launch":false,"hits":[[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[1,5,10]]},"hhs_h_e":{"launch":false,"hits":[[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[1,5,10]]},"hhs_od_e":{"launch":false,"hits":[[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[0,0,10],[1,5,10]]},"hb_l":{"launch":true,"hits":[[1,1,20]]},"hb_m":{"launch":true,"hits":[[1,1,20]]},"hb_h":{"launch":true,"hits":[[1,1,20]]},"hb_od":{"launch":true,"hits":[[1,1,20],[100,100,21]]},"smash_l":{"launch":true,"hits":[[1,1,10],[1,1,11]]},"smash_m":{"launch":true,"hits":[[1,1,10],[1,1,11]]},"smash_h":{"launch":true,"hits":[[1,1,10],[1,1,11]]},"smash_od":{"launch":true,"hits":[[1,1,20],[1,1,21]]},"tep1":{"launch":true,"hits":[[1,1,15],[1,1,16]]},"tep2":{"launch":true,"hits":[[1,1,20]]},"tep_od1":{"launch":false,"hits":[[1,1,15],[1,1,16]]},"tep_od2":{"launch":true,"hits":[[1,1,20]]},"taiho":{"launch":true,"hits":[[0,0,0],[3,3,5]]},"taiho_od":{"launch":true,"hits":[[0,0,0],[1,3,5]]},"neko":{"launch":false,"hits":[[1,1,3]]},"sa1":{"launch":true,"hits":[[1,1,99]]},"sa2":{"launch":true,"hits":[[null,null,99]]},"sa3":{"launch":true,"hits":[[null,null,99]]},"ca":{"launch":true,"hits":[[null,null,99]]},"tc_toko":{"launch":false,"hits":[[1,1,5]]},"di":{"launch":true,"hits":[[0,1,0]]}};
+// ジャグル値が未公開だが地上ヒットで浮かせる技（当て身）。当たった後は JC「不明」として扱う。
+const JUG_UNKNOWN_LAUNCH = {};
+function jugProfile(move, lvIdx, segIdx) {
+  const j = JUGGLE[move.id];
+  if (!j) return null;
+  if (j.lv) return j.lv[lvIdx] || null;
+  if (j.seg) return j.seg[segIdx] || null;
+  return j;
+}
+// === ジャグル候補フィルタ（UIの次の一手の候補を絞る判定。エンジン本体の警告判定と同じデータ・同じ決め方を使う） ===
+// 技の「最初の攻撃の第1段」の実効 JL を返す。判定材料が無い場合は null。
+// - ストック自動Lv技は、その行の開始時点のストックで決まる Lv のプロファイルを使う（resolveLv と同じ決め方）。
+// - ラッシュを付けた通常技・特殊技・TC は JL+3（エンジン本体の判定と同じ）。
+// - プロファイルが無い技（投げ・溜め技・当て身など）、出典に行が無い Lv、第1段の JL が未公開の場合は null。
+function jugFirstHitJl(move, stock, rush) {
+  if (!move) return null;
+  let lvIdx = 0;
+  if (move.stockAuto) lvIdx = Math.min(Math.max(stock, 0), 2);
+  const prof = jugProfile(move, lvIdx, 0);
+  if (!prof || prof.missing || !prof.hits || prof.hits.length === 0) return null;
+  const jl = prof.hits[0][2];
+  if (jl == null) return null;
+  const rushedNormal = (rush === "raw" || rush === "cdr") && (move.cat === "normal" || move.cat === "command" || move.cat === "target");
+  return rushedNormal ? jl + 3 : jl;
+}
+// ジャンプ攻撃かどうか（LINK の jump フラグ、または空中TCのリープ）。
+// ジャンプ攻撃の空中ヒットは当てる高さとタイミングで決まり、フレーム表の JL（地上への跳び込み用）では
+// 判定できない。実演ルート（ODフレア＞ジャンプ強K #13/#113、強ライズ＞ジャンプ中P #51ほか）でも
+// JL を超えた接続が確認できるため、ジャグル判定（候補フィルタ・行の警告とも）の対象外にする。
+// リンク判定でジャンプ攻撃を対象外にしているのと同じ扱い。
+function isJumpAttack(move) {
+  if (!move) return false;
+  if (move.id === "tc_leap") return true;
+  const L = LINK[move.id];
+  return !!(L && L.jump);
+}
+// その行の開始時点のジャグル状態（jcBefore）で、その技を選べなくすべきかを返す。
+// 除外するのは「相手が空中（JC が数値）で、第1段の JL < JC」の場合だけ。
+// 地上（jcBefore === null）、JC 不明（"unknown"）、判定材料の無い技は除外しない。
+// 第1段は当たるが後段が当たらない技（部分ヒット）は除外せず、行の警告（jwarn）で扱う。
+function jugCandidateBlocked(move, jcBefore, stock, rush) {
+  if (isJumpAttack(move)) return false; // ジャンプ攻撃はジャグル判定の対象外（当てる高さ・タイミングで決まる）
+  if (jcBefore === null || jcBefore === "unknown") return false;
+  const jl = jugFirstHitJl(move, stock, rush);
+  if (jl === null) return false;
+  return jl < jcBefore;
+}
+
+// === リンク判定用データ（SuperCombo Cargo API: SF6_FrameData の startup / hitAdv） ===
+// startup: 発生（TCは第1セグメントの値）。onHit: 地上ヒット時有利（数値のみ。KD/HKD は null＝ノックダウン系で、リンク判定の対象外）。
+// chains: 連打キャンセルで繋がる相手（cancel 欄の Chn と notes の "Chains into ..." が根拠）。
+// jump: ジャンプ攻撃。ヒット時有利が当てるタイミング・高さで変動する（表記も '+8(+15)' のように幅がある）ため、その行からはリンク判定をしない。
+const LINK = {"5lp": {"startup": 5, "onHit": 4}, "5lk": {"startup": 4, "onHit": 5}, "5mp": {"startup": 10, "onHit": 6}, "5mk": {"startup": 10, "onHit": 4}, "5hp": {"startup": 8, "onHit": 1}, "5hk": {"startup": 8, "onHit": -1}, "2lp": {"startup": 4, "onHit": 4, "chains": ["2lp", "2lk"]}, "2lk": {"startup": 5, "onHit": 3, "chains": ["2lp", "2lk"]}, "2mp": {"startup": 8, "onHit": 3}, "2mk": {"startup": 9, "onHit": 6}, "2hp": {"startup": 11, "onHit": 3}, "2hk": {"startup": 11, "onHit": null}, "jlp": {"startup": 5, "onHit": 3, "jump": true}, "jlk": {"startup": 6, "onHit": 5, "jump": true}, "jmp": {"startup": 6, "onHit": 5, "jump": true}, "jmk": {"startup": 9, "onHit": 8, "jump": true}, "jhp": {"startup": 9, "onHit": 9, "jump": true}, "jhk": {"startup": 10, "onHit": 8, "jump": true}, "8hp": {"startup": 10, "onHit": 12, "jump": true}, "6hk": {"startup": 14, "onHit": 1}, "3hk": {"startup": 22, "onHit": 3}, "j2mk": {"startup": 11, "onHit": 10, "jump": true}, "tc_slap": {"startup": 4, "onHit": null}, "tc_toko": {"startup": 22, "onHit": 3}, "hhs_l": {"startup": 12, "onHit": 2}, "hhs_m": {"startup": 16, "onHit": 2}, "hhs_h": {"startup": 19, "onHit": 2}, "hhs_od": {"startup": 19, "onHit": 4}, "hhs_l_e": {"startup": 12, "onHit": 4}, "hhs_m_e": {"startup": 16, "onHit": 4}, "hhs_h_e": {"startup": 19, "onHit": 4}, "hhs_od_e": {"startup": 19, "onHit": 6}, "hb_l": {"startup": 10, "onHit": null}, "hb_m": {"startup": 10, "onHit": null}, "hb_h": {"startup": 14, "onHit": null}, "hb_od": {"startup": 9, "onHit": null}, "smash_l": {"startup": 11, "onHit": null}, "smash_m": {"startup": 11, "onHit": null}, "smash_h": {"startup": 11, "onHit": null}, "smash_od": {"startup": 6, "onHit": null}, "tep1": {"startup": 22, "onHit": null}, "tep2": {"startup": 14, "onHit": null}, "tep_od1": {"startup": 22, "onHit": 3}, "tep_od2": {"startup": 14, "onHit": null}, "taiho": {"startup": 12, "onHit": null}, "taiho_od": {"startup": 12, "onHit": null}, "neko": {"startup": 11, "onHit": 3}, "sa1": {"startup": 7, "onHit": null}, "sa2": {"startup": 12, "onHit": null}, "sa3": {"startup": 9, "onHit": null}, "ca": {"startup": 9, "onHit": null}, "di": {"startup": 26, "onHit": null}}
+// パニッシュカウンターでクランプルになる技。地上ヒットスタンではなくクランプル状態にするため、リンク判定の対象外にする。
+// 根拠: Cargo の 5HP の notes に「links to 6HP at nearly any range on Punish Counter」と明記されており、
+// 公式コンボトライアル（上級7）も 5HP(PC)＞6HP を採用している。フレーム表の hitAdv（+3）にはこの状態変化が表れない。
+const PC_CRUMPLE = { "5hp": true };
+// === リンク候補フィルタ（通常技同士の繋ぎをフレーム表で判定する。エンジン本体が各行に残す linkAdv を使う） ===
+// ctx: { adv, prevId, rush } — adv は前の行が地上ヒットで残した実効ヒット時有利（computeCombo の row.linkAdv / result.endLinkAdv）。
+// 除外するのは「adv が数値で、候補が通常技・特殊技・TC（発生は第1セグメント）、候補の行にラッシュ指定がなく、
+// チェーン（連打キャンセル）でも繋がらず、候補の発生 > adv」の場合だけ。
+// 必殺技・SA・投げ・DI は判定しない（キャンセルの繋がりは間合い等で決まるため）。adv が null の区間（浮かせ・ノックダウン・
+// 投げ・溜め・ジャンプ攻撃始動など）も判定しない。
+// 弱攻撃同士は連打キャンセルで繋がるため、フレーム表のヒット時有利が足りなくても接続できる（実機仕様・本人確認 2026-12-05）。
+const LIGHT_IDS = { "5lp": true, "2lp": true, "5lk": true, "2lk": true };
+function linkCandidateBlocked(move, ctx) {
+  if (!move || !ctx || ctx.adv == null) return false;
+  if (ctx.rush === "raw" || ctx.rush === "cdr") return false;
+  if (move.cat !== "normal" && move.cat !== "command" && move.cat !== "target") return false;
+  const L = LINK[move.id];
+  if (!L || L.startup == null) return false;
+  if (LIGHT_IDS[ctx.prevId] && LIGHT_IDS[move.id]) return false; // 弱から弱は連打キャンセルで常に繋がる
+  const prev = LINK[ctx.prevId];
+  if (prev && prev.chains && prev.chains.indexOf(move.id) >= 0) return false; // 連打キャンセルで繋がる組み合わせは対象外
+  if (move.id === "tc_toko" && ctx.prevId === "5mp") return false; // 地鎮は立ち中Pからのタゲコン派生（キャンセル接続）なので対象外
+  if (move.id === "tc_slap" && ctx.prevId === "5lp") return false; // 連ね張り手は立ち弱Pからのタゲコン派生なので対象外
+  return L.startup > ctx.adv;
+}
+
+// === キャンセル判定用データ（SuperCombo Cargo API: SF6_FrameData の cancel 欄） ===
+// 各技の cancel 欄をトークン列にしたもの。Sp = 必殺技キャンセル可、SA = SAキャンセル可（全レベル）、
+// SA2/SA3 = そのレベルのSAのみ可、Chn = 連打キャンセル、TC = ターゲットコンボ派生。
+// データが無い技（弱フレア等の溜め技）は CANCEL に含めない（判定しない）。
+const CANCEL = {"5lp": ["Sp", "SA", "TC"], "5lk": ["Sp", "SA"], "5mp": ["Sp", "SA", "TC"], "5mk": [], "5hp": ["Sp", "SA"], "5hk": ["Sp", "SA"], "2lp": ["Chn", "Sp", "SA"], "2lk": ["Chn"], "2mp": ["Sp", "SA"], "2mk": [], "2hp": ["SA"], "2hk": [], "jlp": [], "jlk": [], "jmp": [], "jmk": [], "jhp": [], "jhk": [], "8hp": [], "6hk": [], "3hk": [], "j2mk": [], "tc_slap": ["Sp", "SA"], "tc_toko": [], "hhs_l": ["SA3"], "hhs_m": ["SA3"], "hhs_h": ["SA3"], "hhs_od": ["SA2", "SA3"], "hhs_l_e": ["SA3"], "hhs_m_e": ["SA3"], "hhs_h_e": ["SA3"], "hhs_od_e": ["SA2", "SA3"], "hb_l": ["SA3"], "hb_m": ["SA3"], "hb_h": ["SA3"], "hb_od": [], "smash_l": [], "smash_m": [], "smash_h": [], "smash_od": [], "tep1": ["SA3"], "tep2": [], "tep_od1": ["SA2", "SA3"], "tep_od2": [], "taiho": ["SA3"], "taiho_od": ["SA2", "SA3"], "neko": ["Sp", "SA3"], "sa1": [], "sa2": [], "sa3": [], "ca": [], "di": []}
+function saLevelOf(id) {
+  if (!id) return 0;
+  if (id.indexOf("sa1") === 0) return 1;
+  if (id.indexOf("sa2") === 0) return 2;
+  if (id === "sa3" || id === "ca") return 3;
+  return 0;
+}
+// === キャンセル候補フィルタ（地上ヒット中の接続がキャンセルになる場合の可否。リンクフィルタと併用する） ===
+// ctx: { grounded, prevId, rush } — grounded は前の行の開始時点のジャグル状態が地上（jcBefore === null）かどうか。
+// 除外するのは「相手が地上で、前の技が通常技・特殊技・TC・必殺技のいずれかで、接続がキャンセルになる場合」だけ:
+// - 必殺技の候補: 前の技（通常技・特殊技・TC）の cancel 欄に Sp が無ければ除外。必殺技の後の拾いは判定しない
+//   （飛び道具の着弾タイミングで決まるため。例: 強シュート＞弱ライズ）。立ち強K(PC)の後は相手が浮くので
+//   ジャグル接続として扱い除外しない（いおりのコンボガイドで 立ち強K(PC)＞中ライズ が実演されている）。
+// - SAの候補: 前の技の cancel 欄に SA（全レベル可）か、そのSAのレベルの記載が無ければ除外。
+// - ラッシュ（cdr）指定の通常技・特殊技・TC: ドライブラッシュキャンセルにも Sp が必要。
+// 空中（ジャグル中）の拾いはキャンセルではないので判定しない。前の技がSA・投げ・DI等の場合も判定しない。
+function cancelCandidateBlocked(move, ctx) {
+  if (!move || !ctx || !ctx.grounded || !ctx.prevId) return false;
+  const prev = MOVE_BY_ID[ctx.prevId];
+  if (!prev) return false;
+  if (prev.cat !== "normal" && prev.cat !== "command" && prev.cat !== "target" && prev.cat !== "special") return false;
+  const tokens = CANCEL[ctx.prevId];
+  if (!tokens) return false;
+  if (ctx.rush === "cdr" && (move.cat === "normal" || move.cat === "command" || move.cat === "target")) {
+    return tokens.indexOf("Sp") < 0;
+  }
+  if (move.cat === "special") {
+    if (prev.cat === "special") return false; // 必殺技の後はキャンセルではなく着弾タイミングで決まる拾いなので判定しない
+    if (ctx.pc5hk && ctx.prevId === "5hk" && move.id === "__none__") return false; // 立ち強K(PC)は相手を浮かせるためジャグル接続として扱う。実績は中ライズ（#120）だけ
+    return tokens.indexOf("Sp") < 0;
+  }
+  if (move.cat === "sa") {
+    const lv = saLevelOf(move.id);
+    if (!lv) return false;
+    return tokens.indexOf("SA") < 0 && tokens.indexOf("SA" + lv) < 0;
+  }
+  return false;
+}
+// 前の技からドライブラッシュキャンセルできるか（cancel 欄に Sp があること。キャンセル候補フィルタの cdr 判定と同じ基準）。
+function drCancelPossible(prevId) {
+  if (!prevId) return false;
+  const tokens = CANCEL[prevId];
+  return !!tokens && tokens.indexOf("Sp") >= 0;
+}
+// その候補が「ラッシュなしでは繋がらないが、キャンセルラッシュなら繋がる」通常技・特殊技・TC かを返す。
+// ctx: { adv, prevId, jc, stock } — adv/jc/stock は候補の行の開始時点の状態。
+// リンクで弾かれる場合と、空中でラッシュの JL+3 があれば当たる場合の両方を見る。
+// ジャンプ攻撃は当てる高さで決まるため対象外（cdr の自動付与もしない）。
+function cdrWouldConnect(move, ctx) {
+  if (!move || !ctx || !drCancelPossible(ctx.prevId)) return false;
+  if (isJumpAttack(move)) return false;
+  if (move.cat !== "normal" && move.cat !== "command" && move.cat !== "target") return false;
+  const linkBlocked = linkCandidateBlocked(move, { adv: ctx.adv, prevId: ctx.prevId, rush: "none" });
+  const jugBlocked = jugCandidateBlocked(move, ctx.jc, ctx.stock, "none");
+  const jugHelped = jugBlocked && !jugCandidateBlocked(move, ctx.jc, ctx.stock, "cdr");
+  return linkBlocked || jugHelped;
+}
+
+// === 終了候補フィルタ（その技でコンボが終わるため、次の一手そのものを出さない） ===
+// 中サンライズは相手を叩き落とすので、その後は続かない。ODサンライズも同様だが、SA2/SA3への
+// キャンセルだけは可能（cancel 欄: SA2 SA3、3段目のみ）。強サンライズは浮かせるので対象外。
+// 弱サンライズは相手が高く浮いている場合のみ続くため、ジャグル判定に任せて対象外にする。
+function enderCandidateBlocked(move, ctx) {
+  if (!move || !ctx || !ctx.prevId) return false;
+  if (ctx.prevId === "tep2" || ctx.prevId === "tep_od2") return true; // 鉄砲出し切り後は続かない
+  return false;
+}
+
+function computeCombo(db, init, picks) {
+  const byId = {};
+  for (const m of db) byId[m.id] = m;
+  let drive = init.drive, sa = init.sa, stock = init.stock;
+  let P = 0;                 // 累積加算ペナルティ
+  let drActive = false;      // DR補正 ×0.85 が有効か
+  let atkIndex = 0;          // 当たった攻撃の通し番号（TCは各段カウント、溜め技は数えない）
+  let firstStarter = 0;      // 初段の始動補正
+  let prevHitCat = null;     // 直前に当たった技のカテゴリ（SA3キャンセル判定用）
+  let jc = null; // ジャグルカウント: null=地上 / 数値=空中 / "unknown"=空中だがカウント不明
+  let juggleInvalid = false;
+  // 始動条件（スタン／DIクランプル／DI壁ドン）: そのイベントが始動補正20%を負い、追撃は 80% -> 70% -> 60% と進行する
+  // （SuperCombo「Game Data」Damage Scaling の Drive Impact 項。スタンも同項のバーンアウトスタンが該当）。
+  // 壁ドン後は相手がフリージャグル状態（コンボカウント0）になる（DI の jugStart=0、Cargo 由来）。
+  const startMode = init.start || "none";
+  if (startMode === "stun" || startMode === "di" || startMode === "splat") { P = 20; atkIndex = 1; firstStarter = 20; }
+  if (startMode === "splat") jc = 0;
+  const counter0 = startMode !== "none" ? "none" : (init.counter || "none"); // 始動条件がある場合、当たり方はそのイベント側で消費済みとして扱う
+  let total = 0;
+  const rows = [];
+  const flow = [];
+  let pendingSA2 = null; // SA2発動済みで光弾がまだ当たっていない状態 {move, wait, inserted, pick}
+
+    // 1攻撃分の処理（ダメージ・補正・ジャグル）。SA2の光弾ヒットもここを通す
+    const applyAtk = (move, atk, ai, lvIdx, pick, row) => {
+      atkIndex++;
+      let Pi = P;
+      if (atkIndex >= 2 && atk.immediate) Pi += atk.immediate;
+      if (move.saLv === 3 && prevHitCat === "special" && pick.saCancel !== false) Pi += 10; // SA3/CAのスーパーキャンセル追加補正（追撃の場合は行のチェックを外す）
+      Pi = Math.min(Pi, 90);
+      let mult = 1.0;
+      if (init.pp) mult *= 0.5;
+      if (init.wall) mult *= 0.8;
+      if (drActive) mult *= 0.85;
+      if (init.modern && pick.sp && (move.cat === "special" || move.cat === "sa")) mult *= 0.8;
+      let rate = Math.floor((100 - Pi) * mult + 1e-9);
+      if (move.saLv) rate = Math.max(rate, SA_MIN[move.saLv]);
+      let dmg = Math.floor(atk.dmg * rate / 100 + 1e-9);
+      if (atkIndex === 1 && counter0 !== "none") {
+        if (move.isThrow) { if (counter0 === "pc") dmg = Math.floor(dmg * 1.7 + 1e-9); }
+        else if (!move.saLv) { dmg = Math.floor(dmg * 1.2 + 1e-9); }
+      }
+      row.attacks.push({ label: atk.label, rate, dmg });
+      flow.push(rate + "%");
+      row.dmg += dmg; total += dmg;
+      // --- ジャグル判定（警告のみ。ダメージ計算には影響させない） ---
+      {
+        const prof = jugProfile(move, lvIdx, ai);
+        const rushedNormal = (pick.rush === "raw" || pick.rush === "cdr") && (move.cat === "normal" || move.cat === "command" || move.cat === "target");
+        if (prof && !prof.missing) {
+          let hits = prof.hits;
+          if (rushedNormal) hits = hits.map(h => [0, 0, h[2] == null ? null : h[2] + 3]); // ラッシュ通常技は JS/JI=0・JL+3（SuperCombo Glossary）
+          if (jc === null) {
+            if (prof.launch) {
+              const jsA = prof.jsGround != null ? prof.jsGround : (hits.length ? hits[hits.length - 1][0] : null);
+              jc = jsA == null ? "unknown" : jsA;
+            }
+          } else if (jc === "unknown") {
+            if (prof.vanish || prof.sa2) jc = 0;
+            else if (hits.length && hits[hits.length - 1][0] != null) jc = rushedNormal ? 0 : hits[hits.length - 1][0];
+          } else {
+            let connected = 0, lastConnJs = null; const whiffs = [];
+            hits.forEach((h, hi) => {
+              if (h[2] == null || h[2] >= jc) { connected++; lastConnJs = h[0]; }
+              else whiffs.push(hi);
+            });
+            if (isJumpAttack(move)) { connected = hits.length; whiffs.length = 0; lastConnJs = hits.length ? hits[hits.length - 1][0] : null; } // ジャンプ攻撃は対象外: 全段当たるものとして JC だけ進める
+            if (connected === 0) {
+              row.jwarn.push("コンボカウント: " + atk.label + " が当たらない（全段のJLが JC " + jc + " 未満）— 実機ではこのルートは成立しない");
+              row.juggleInvalid = true; juggleInvalid = true;
+            } else {
+              if (whiffs.length) {
+                if (whiffs.indexOf(hits.length - 1) >= 0 && prof.launch) {
+                  row.jwarn.push("コンボカウント: " + atk.label + " の最終段が当たらない（JL < JC " + jc + "）— 浮かせが成立せず、実機ではこのルートは成立しない");
+                  row.juggleInvalid = true; juggleInvalid = true;
+                } else {
+                  row.jwarn.push("コンボカウント: " + atk.label + " の " + whiffs.map(i => (i + 1) + "段目").join("・") + " が当たらない（JL < JC " + jc + "）— 部分ヒットになり、実ダメージは表示より下がる");
+                }
+              }
+              if (prof.vanish || prof.sa2) jc = 0;
+              else if (lastConnJs != null) {
+                if (rushedNormal) jc = 0;
+                else if (prof.launch) jc = lastConnJs; // 浮かせ技は相手の状態を作り直すので JS で置き換え
+                else jc = Math.min(lastConnJs, jc); // 浮かせない技の空中ヒットは JC を増やさない（仮定A3: 実演ルート群からの帰納）
+              }
+            }
+          }
+        } else if (prof && prof.missing) {
+          if (jc === null && prof.launch) jc = "unknown";
+        } else if (move.cat === "throw") {
+          jc = null; // 投げでコンボは終わる。以後の手は当て直しとして扱う
+        } else if (JUG_UNKNOWN_LAUNCH[move.id]) {
+          jc = "unknown";
+        }
+      }
+      // --- 次の攻撃へ向けた P の更新 ---
+      if (atkIndex === 1) { P = atk.starter; firstStarter = atk.starter; }
+      else {
+        if (atkIndex === 2 && firstStarter === 0) P += 10; // 通常始動補正
+        P += atk.combo;
+      }
+      prevHitCat = move.cat;
+    };
+  for (let pi = 0; pi < picks.length; pi++) {
+    const pick = picks[pi];
+    const move = byId[pick.id];
+    const row = { pickIndex: pi, moveId: pick.id, name: move ? move.name : "(未選択)",
+                  attacks: [], dmg: 0, warn: [], jwarn: [], burnout: false, jcBefore: jc, linkAdv: null, sa2Landed: false,
+                  before: { drive, sa, stock }, after: null, lvLabel: "" };
+    if (!move) { row.after = { drive, sa, stock }; rows.push(row); continue; }
+
+    // --- ラッシュ（この技の前に使用） ---
+    if (pick.rush && pick.rush !== "none") {
+      const cost = pick.rush === "cdr" ? 3 : 1;
+      if (pick.rush === "raw" && drive < 0.5) {
+        row.warn.push("ドライブゲージ不足（生ラッシュは0.5本未満では使用できません）");
+      } else if (drive <= 0) {
+        row.warn.push("ドライブゲージ不足（ラッシュ）");
+      } else {
+        if (drive < cost) row.burnout = true; // ゲージが少しでも残っていれば、不足してもバーンアウトして使用できる（実機仕様）
+        drive -= cost;
+        if (drive < 0) drive = 0;
+        if (pi >= 1) drActive = true; // コンボ中のラッシュはその技から ×0.85（初段の生ラッシュ始動は不適用）
+      }
+    }
+    // --- 技のコスト ---
+    let lvInfo = null;
+    if (move.stockAuto) {
+      lvInfo = resolveLv(move, stock);
+      stock -= lvInfo.stockCost;
+      row.lvLabel = "Lv" + lvInfo.lv + "で発動（ストック-" + lvInfo.stockCost + "）";
+    } else if (move.stock) {
+      stock -= move.stock;
+      if (stock < 0) row.warn.push("ストック不足");
+    }
+    if (move.drive) {
+      if (drive > 0 && drive < move.drive) row.burnout = true; // ゲージが残っていれば、不足してもバーンアウトして発動できる（実機仕様）
+      drive -= move.drive;
+      if (drive < 0) { if (!row.burnout) row.warn.push("ドライブゲージ不足"); drive = 0; }
+    }
+    if (move.sa) { sa -= move.sa; if (sa < 0) row.warn.push("SAゲージ不足"); }
+    if (move.stockGain) stock = Math.min(4, stock + move.stockGain);
+
+    // --- SA2（サンオーダー）: 発動と光弾ヒットを分ける。光弾は挟んだ技の直後に当たる ---
+    const isSA2 = move.cat === "sa" && saLevelOf(move.id) === 2;
+    let sa2wait = 0;
+    if (isSA2) {
+      if (pendingSA2) { // 前のSA2の光弾が残っていたら、この行で先に当てる
+        applyAtk(pendingSA2.move, { label: pendingSA2.move.name + "\uFF08光弾ヒット\uFF09", dmg: pendingSA2.move.dmg, combo: 10, starter: 0, immediate: 0 }, 0, 0, pendingSA2.pick, row);
+        row.sa2Landed = true;
+        pendingSA2 = null;
+      }
+      sa2wait = Math.max(0, Math.min(3, pick.sa2wait || 0));
+    }
+    // --- 攻撃の展開（TCは各段） ---
+    let attacks;
+    if (isSA2 && sa2wait > 0) {
+      attacks = [];
+    } else if (move.segments) {
+      attacks = move.segments.map(s => ({ label: move.name + " " + s.label, dmg: s.dmg, combo: s.combo,
+                                          starter: move.starter || 0, immediate: 0 }));
+    } else if (move.noHit) {
+      attacks = [];
+    } else if (lvInfo) {
+      attacks = [{ label: move.name, dmg: lvInfo.dmg, combo: lvInfo.combo, starter: lvInfo.starter, immediate: 0 }];
+    } else {
+      attacks = [{ label: move.name, dmg: move.dmg, combo: (move.combo !== undefined ? move.combo : 10),
+                   starter: move.starter || 0, immediate: move.immediate || 0 }];
+    }
+
+    for (let ai = 0; ai < attacks.length; ai++) applyAtk(move, attacks[ai], ai, lvInfo ? lvInfo.lv - 1 : 0, pick, row);
+    if (isSA2 && sa2wait > 0) {
+      row.attacks.push({ label: move.name + "（発動）", rate: null, dmg: 0 });
+      row.lvLabel = "光弾は " + sa2wait + " 個の技を挟んだ後に当たります";
+      pendingSA2 = { move, wait: sa2wait, inserted: 0, pick };
+    } else if (pendingSA2) {
+      pendingSA2.inserted++;
+      if (pendingSA2.inserted >= pendingSA2.wait) {
+        applyAtk(pendingSA2.move, { label: pendingSA2.move.name + "（光弾ヒット）", dmg: pendingSA2.move.dmg, combo: 10, starter: 0, immediate: 0 }, 0, 0, pendingSA2.pick, row);
+        row.sa2Landed = true;
+        pendingSA2 = null;
+      }
+    }
+    if (move.noHit) { row.attacks.push({ label: move.name + "（溜め）", rate: null, dmg: 0 }); }
+    // --- リンク判定用: この行が地上ヒットで残す実効ヒット時有利（次の行の通常技候補フィルタが使う） ---
+    // 対象は「この行の終了時点で相手が地上（jc === null）のまま、溜め・投げではなく、フレーム表のヒット時有利が数値の技」だけ。
+    // ジャンプ攻撃始動の行は有利が当てるタイミングで変動するため判定しない。パニカンでクランプルになる技も対象外（PC_CRUMPLE 参照）。
+    if (jc === null && !move.noHit && move.cat !== "throw") {
+      const L = LINK[move.id];
+      if (L && L.onHit != null && !L.jump && !(pi === 0 && counter0 === "pc" && PC_CRUMPLE[move.id])) {
+        let adv = L.onHit;
+        if (pi === 0 && counter0 !== "none" && !move.saLv) adv += counter0 === "pc" ? 4 : 2; // カウンター+2F／パニッシュカウンター+4F（打撃のみ）
+        if ((pick.rush === "raw" || pick.rush === "cdr") && (move.cat === "normal" || move.cat === "command" || move.cat === "target")) adv += 4; // ドライブラッシュ中の通常技・特殊技・TCはヒット時有利+4F（SuperCombo「Gauges」）
+        row.linkAdv = adv;
+      }
+    }
+    row.after = { drive, sa, stock };
+    rows.push(row);
+  }
+  if (pendingSA2 && rows.length) {
+    const lastRow = rows[rows.length - 1];
+    applyAtk(pendingSA2.move, { label: pendingSA2.move.name + "（光弾ヒット）", dmg: pendingSA2.move.dmg, combo: 10, starter: 0, immediate: 0 }, 0, 0, pendingSA2.pick, lastRow);
+    lastRow.sa2Landed = true;
+    lastRow.jwarn.push("SA2の光弾: 挟む技が " + pendingSA2.wait + " 個に足りないため、コンボの最後に当たる計算になっています");
+    pendingSA2 = null;
+  }
+  return { rows, total, flow, end: { drive, sa, stock }, juggleInvalid, endJc: jc, endLinkAdv: rows.length ? rows[rows.length - 1].linkAdv : null };
+}
+// === 共有用レシピ文字列（Xなどにそのまま貼れる形） ===
+// 表記はハンドブックのレシピ表記に合わせた短縮名。ストック自動Lv技はその行の開始時点のストックで決まるLvを付ける。
+const RECIPE_NAME = {
+  "5lp":"立ち弱P", "5lk":"立ち弱K", "5mp":"立ち中P", "5mk":"立ち中K", "5hp":"立ち大P", "5hk":"立ち大K",
+  "2lp":"しゃがみ弱P", "2lk":"しゃがみ弱K", "2mp":"しゃがみ中P", "2mk":"しゃがみ中K", "2hp":"しゃがみ大P", "2hk":"しゃがみ大K",
+  "jlp":"ジャンプ弱P", "jlk":"ジャンプ弱K", "jmp":"ジャンプ中P", "jmk":"ジャンプ中K", "jhp":"ジャンプ大P", "jhk":"ジャンプ大K",
+  "8hp":"垂直ジャンプ大P",
+  "6hk":"前大K", "3hk":"力足", "j2mk":"フライングスモウプレス",
+  "tc_slap":"連ね張り手", "tc_toko":"地鎮",
+  "throw_f":"前投げ", "throw_b":"後ろ投げ",
+  "oicho_l":"弱大銀杏投げ", "oicho_m":"中大銀杏投げ", "oicho_h":"強大銀杏投げ", "oicho_od":"OD大銀杏投げ",
+  "hhs_l":"弱張り手", "hhs_m":"中張り手", "hhs_h":"強張り手", "hhs_od":"OD張り手",
+  "hhs_l_e":"肩屋入り弱張り手", "hhs_m_e":"肩屋入り中張り手", "hhs_h_e":"肩屋入り強張り手", "hhs_od_e":"肩屋入りOD張り手",
+  "hb_l":"弱頭突き", "hb_m":"中頭突き", "hb_h":"強頭突き", "hb_od":"OD頭突き",
+  "smash_l":"弱百貫", "smash_m":"中百貫", "smash_h":"強百貫", "smash_od":"OD百貫",
+  "dash":"相撲ステップ", "dash_od":"OD相撲ステップ",
+  "tep1":"鉄砲", "tep2":"鉄砲2段目", "tep_od1":"OD鉄砲", "tep_od2":"OD鉄砲2段目",
+  "taiho":"大砲", "taiho_od":"OD大砲", "neko":"猫だまし", "spirit":"肩屋入り",
+  "sa1":"SA1発揮爆砕", "sa2":"SA2スーパー鬼無双", "sa3":"SA3千秋楽", "ca":"CA千秋楽",
+  "di":"ドライブインパクト"
+}
+// counterMode: 'none'|'ch'|'pc'|'stun'|'di'|'splat'|'wall'（UI側の単一の情報源をそのまま渡す）
+// 生ラッシュは技名の前に「ラッシュ」、キャンセルラッシュは前の技の後ろに「ラッシュ」を付ける（例: しゃがみ中Kラッシュ>立ち強K）。
+function buildRecipe(result, picks, counterMode) {
+  const startLabel = { stun: "スタン", di: "DIクリーンヒット", splat: "DI壁ドン", wall: "DIガード壁ドン" }[counterMode] || null;
+  const tokens = [];
+  if (startLabel) tokens.push(startLabel);
+  let lastMoveToken = -1;
+  let firstMove = true;
+  for (let i = 0; i < result.rows.length; i++) {
+    const row = result.rows[i];
+    const move = MOVE_BY_ID[row.moveId];
+    if (!move) continue;
+    let name = RECIPE_NAME[move.id] || move.name;
+    if (move.stockAuto) name += "Lv" + resolveLv(move, row.before.stock).lv;
+    if (move.id.indexOf("sa2_") === 0 && picks[i] && (picks[i].sa2wait || 0) > 0) name += "発動";
+    const rush = (picks[i] && picks[i].rush) || "none";
+    if (rush === "cdr" && lastMoveToken >= 0) tokens[lastMoveToken] += "ラッシュ";
+    if (rush === "raw") name = "ラッシュ" + name;
+    if (firstMove) {
+      if (counterMode === "ch") name += "カウンター";
+      else if (counterMode === "pc") name += "パニッシュカウンター";
+      firstMove = false;
+    }
+    tokens.push(name);
+    lastMoveToken = tokens.length - 1;
+    if (row.sa2Landed) tokens.push("SA2ヒット");
+  }
+  if (lastMoveToken < 0) return "";
+  return tokens.join(">") + "　" + result.total;
+}
+// === ENGINE END ===
+</script>
+
+<script>
+"use strict";
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const CAT_LABEL = { normal:"通常技", command:"特殊技", target:"ターゲットコンボ", throw:"投げ", special:"必殺技", sa:"スーパーアーツ", system:"システム" };
+const CAT_ORDER = ["normal","command","target","throw","special","sa","system"];
+// ピッカーに表示しない技: 投げとサンヴェール（当て身）はコンボの継ぎとして成立しないため候補に出さない。
+// エンジンの技データ・計算からは外さない。選択中の行では従来の保護どおり残す。
+const PICKER_EXCLUDED = { throw_f: true, throw_b: true, oicho_l: true, oicho_m: true, oicho_h: true, oicho_od: true };
+// ジャンプ攻撃: 候補に出すのは始動として選ぶ場合と、強サンライズ・ODサンフレアの直後だけ
+const JUMP_ATTACKS = { jlp: true, jlk: true, jmp: true, jmk: true, jhp: true, jhk: true, j2mk: true, "8hp": true };
+let picks = []; // {id, rush, sp}
+let slotRush = "none"; // 末尾の空き行で先に選んだラッシュ（技を選ぶとその行のラッシュになる）
+let counterMode = "none"; // 始動条件: 'none'|'ch'|'pc'|'stun'|'di'|'splat'|'wall'（コンボの1段目の行で選ぶ。ここが単一の情報源。当たり方と追撃始動は排他）
+
+const PRESETS = {
+  weak:  [ {id:"2lp"}, {id:"2lp"}, {id:"hhs_l"} ],
+  tep:   [ {id:"5mp"}, {id:"dash"}, {id:"tep1"}, {id:"tep2"} ],
+  cdr:   [ {id:"5mp"}, {id:"5mp", rush:"cdr"}, {id:"5hp"}, {id:"dash"}, {id:"taiho"}, {id:"smash_h"} ],
+  sa3:   [ {id:"5mp"}, {id:"hhs_l"}, {id:"sa3"} ],
+  light: [ {id:"2lk"}, {id:"2lp"}, {id:"hhs_l"}, {id:"sa3"} ],
+  odc:   [ {id:"5mp"}, {id:"hhs_od"}, {id:"2lp"}, {id:"2lp"}, {id:"smash_m"} ],
+  daigaku: [ {id:"2hp"}, {id:"hhs_od_e"}, {id:"5lp"}, {id:"tc_slap"}, {id:"tep1"}, {id:"tep2"} ],
+}
+
+function initOptions() {
+  const d = $("init-drive");
+  for (let v = 0; v <= 6.001; v += 0.5) {
+    const o = document.createElement("option"); o.value = v; o.textContent = v.toFixed(1) + " 本"; d.appendChild(o);
+  }
+  d.value = "6";
+  const s = $("init-sa");
+  for (let v = 0; v <= 3; v++) { const o = document.createElement("option"); o.value = v; o.textContent = v + " 本"; s.appendChild(o); }
+  s.value = "3";
+  const st = $("init-stock");
+  for (let v = 0; v <= 4; v++) { const o = document.createElement("option"); o.value = v; o.textContent = v + " 個"; st.appendChild(o); }
+  st.value = "1";
+}
+function getInit() {
+  return {
+    drive: parseFloat($("init-drive").value),
+    sa: parseInt($("init-sa").value, 10),
+    stock: parseInt($("init-stock").value, 10),
+    counter: (counterMode === "ch" || counterMode === "pc") ? counterMode : "none",
+    start: (counterMode === "stun" || counterMode === "di" || counterMode === "splat") ? counterMode : "none",
+    pp: $("init-pp").checked,
+    wall: counterMode === "wall",
+    modern: $("init-control").value === "modern",
+  };
+}
+function moveOptions(select, avail, jug, lnk) {
+  for (const cat of CAT_ORDER) {
+    const g = document.createElement("optgroup"); g.label = CAT_LABEL[cat];
+    for (const m of MOVES) {
+      if (m.cat !== cat) continue;
+      // 投げ・サンヴェール・溜め技（弱フレア/弱ソーラー）は候補に出さない（選択中の技は外さない）
+      if (PICKER_EXCLUDED[m.id] && m.id !== (jug && jug.currentId) && m.id !== (lnk && lnk.currentId)) continue;
+      // エアリートスは立ち中Pからのタゲコン派生（2段目）としてのみ候補に出す（選択中の技は外さない）
+      if (m.id === "tc_slap" && m.id !== (jug && jug.currentId) && m.id !== (lnk && lnk.currentId) && (!lnk || lnk.prevId !== "5lp")) continue;
+      if (m.id === "tc_toko" && m.id !== (jug && jug.currentId) && m.id !== (lnk && lnk.currentId) && (!lnk || lnk.prevId !== "5mp")) continue;
+      // ジャンプ攻撃: 繋がるのは始動として選ぶ場合と、強サンライズ・ODサンフレアの直後だけ（選択中の技は外さない）
+      if (JUMP_ATTACKS[m.id] && lnk && lnk.prevId && lnk.prevId !== "taiho" && lnk.prevId !== "taiho_od" && m.id !== (jug && jug.currentId) && m.id !== lnk.currentId) continue;
+      // ソーラーフレア: ジャンプ攻撃と同じで、空中ではODサンフレア・強サンライズの直後だけ（地上キャンセル・始動は対象外。選択中の技は外さない）
+      if (m.id.startsWith("sflare") && lnk && lnk.prevId && jug && jug.jc !== null && lnk.prevId !== "flare_od" && lnk.prevId !== "rise_h" && lnk.prevId !== "6hp" && m.id !== (jug && jug.currentId) && m.id !== lnk.currentId) continue;
+      const o = document.createElement("option");
+      o.value = m.id;
+      o.textContent = m.name + "（" + m.cmd + "）";
+      // リソース不足なら選択不可（ストック自動Lv技はLvが下がるだけなので常に可。ドライブ技はゲージが少しでも残っていれば選べる＝不足分はバーンアウトして発動）
+      if (avail) {
+        if (m.drive && avail.drive <= 0) o.disabled = true;
+        if (m.sa && m.sa > avail.sa) o.disabled = true;
+        if (m.stock && m.stock > avail.stock) o.disabled = true;
+      }
+      // ジャグル: 空中で最初のヒットが当たらない技は候補に表示しない（選択中の技は外さない。不成立になった場合は行の警告で示す）
+      // ただしキャンセルラッシュなら当たる通常技は残す（選ぶとその行にキャンセルラッシュが自動で付く）
+      if (jug && m.id !== jug.currentId && jugCandidateBlocked(m, jug.jc, jug.stock, jug.rush) && !cdrWouldConnect(m, { adv: lnk ? lnk.adv : null, prevId: lnk ? lnk.prevId : null, jc: jug.jc, stock: jug.stock })) continue;
+      // リンク: 前の技のヒット時有利で繋がらない通常技は候補に表示しない（選択中の技は外さない）
+      // ただしキャンセルラッシュで繋がる通常技は残す（選ぶとその行にキャンセルラッシュが自動で付く）
+      if (lnk && m.id !== lnk.currentId && linkCandidateBlocked(m, lnk) && !cdrWouldConnect(m, { adv: lnk.adv, prevId: lnk.prevId, jc: jug ? jug.jc : null, stock: jug ? jug.stock : 0 })) continue;
+      // キャンセル: 地上でキャンセルできない接続の技は候補に表示しない（選択中の技は外さない）
+      if (jug && lnk && m.id !== jug.currentId && m.id !== lnk.currentId && cancelCandidateBlocked(m, { grounded: jug.jc === null, prevId: lnk.prevId, rush: lnk.rush, pc5hk: lnk.pc5hk })) continue;
+      // 終了: 中ライズの後は続かない。ODライズの後はSA2/SA3キャンセルのみ（選択中の技は外さない）
+      if (lnk && m.id !== lnk.currentId && enderCandidateBlocked(m, lnk)) continue;
+      g.appendChild(o);
+    }
+    if (g.children.length) select.appendChild(g);
+  }
+}
+// ヒット時有利の色付き表示（プラス=赤／マイナス=青／ゼロ=黒）。値はエンジンの linkAdv（フレーム表の値＋カウンター・ラッシュ加算）。
+function advHtml(adv) {
+  const color = adv > 0 ? "red" : adv < 0 ? "blue" : "black";
+  return "<span style=\"color:" + color + ";font-weight:bold;\">" + (adv > 0 ? "+" : "") + adv + "F</span>";
+}
+function drawGaugeSet(ids, vals) {
+  const mk = (el, n, cls, val) => {
+    el.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement("div"); c.className = "cell";
+      const fill = Math.max(0, Math.min(1, val - i));
+      if (fill >= 1) c.classList.add(cls);
+      else if (fill > 0) c.style.background = "linear-gradient(90deg, #57c785 " + (fill*100) + "%, #dde3ee " + (fill*100) + "%)";
+      el.appendChild(c);
+    }
+  };
+  mk($(ids[0]), 6, "on-drive", Math.max(0, vals.drive));
+  mk($(ids[1]), 3, "on-sa", Math.max(0, vals.sa));
+  mk($(ids[2]), 4, "on-stock", Math.max(0, vals.stock));
+  $(ids[3]).textContent = vals.drive.toFixed(1) + " 本";
+  $(ids[4]).textContent = vals.sa + " 本";
+  $(ids[5]).textContent = vals.stock + " 個";
+}
+function renderGauges(end) {
+  drawGaugeSet(["g-drive", "g-sa", "g-stock", "n-drive", "n-sa", "n-stock"], end);
+}
+function renderInitGauges(init) {
+  drawGaugeSet(["ig-drive", "ig-sa", "ig-stock", "in-drive", "in-sa", "in-stock"], init);
+}
+let currentRecipe = "";
+function render() {
+  const init = getInit();
+  const result = computeCombo(MOVES, init, picks);
+  const container = $("rows");
+  container.innerHTML = "";
+  const slots = picks.length + 1; // 末尾に空の選択欄を1つ出す
+  for (let i = 0; i < slots; i++) {
+    const isSlot = i === picks.length;
+    const pick = isSlot ? null : picks[i];
+    const rowRes = isSlot ? null : result.rows[i];
+    const avail = isSlot ? result.end : rowRes.before;
+    const div = document.createElement("div"); div.className = "row";
+    const idx = document.createElement("span"); idx.className = "idx"; idx.textContent = (i + 1) + "."; div.appendChild(idx);
+    const sel = document.createElement("select"); sel.className = "move";
+    const ph = document.createElement("option"); ph.value = ""; ph.textContent = "技を選択"; sel.appendChild(ph);
+    const jugCtx = isSlot
+      ? { jc: result.endJc, stock: result.end.stock, rush: slotRush, currentId: null }
+      : { jc: rowRes.jcBefore, stock: rowRes.before.stock, rush: pick.rush || "none", currentId: pick.id };
+    const lnkCtx = isSlot
+      ? { adv: result.endLinkAdv, prevId: picks.length ? picks[picks.length - 1].id : null, rush: slotRush, currentId: null, pc5hk: counterMode === "pc" && picks.length === 1 && picks[0].id === "5hp" }
+      : { adv: i > 0 ? result.rows[i - 1].linkAdv : null, prevId: i > 0 ? picks[i - 1].id : null, rush: pick.rush || "none", currentId: pick.id, pc5hk: counterMode === "pc" && i === 1 && picks.length > 0 && picks[0].id === "5hp" };
+    moveOptions(sel, avail, jugCtx, lnkCtx);
+    if (pick) sel.value = pick.id;
+    sel.addEventListener("change", () => {
+      if (isSlot) {
+        if (sel.value) {
+          // ラッシュなしでは繋がらずキャンセルラッシュなら繋がる技を選んだら、その行にキャンセルラッシュを自動で付ける
+          let rush = slotRush || "none";
+          if (rush === "none" && cdrWouldConnect(MOVE_BY_ID[sel.value], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock })) rush = "cdr";
+          picks.push({ id: sel.value, rush, sp: init.modern });
+          slotRush = "none";
+        }
+      } else if (sel.value) {
+        picks[i].id = sel.value;
+        // 既存の行でも同じ自動付与（その行のラッシュが未指定で、キャンセルラッシュなら繋がる技に変えた場合）
+        if ((picks[i].rush || "none") === "none" && cdrWouldConnect(MOVE_BY_ID[sel.value], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock })) picks[i].rush = "cdr";
+      } else {
+        picks.splice(i, 1);
+      }
+      render();
+    });
+    div.appendChild(sel);
+    if (isSlot) {
+      // 空き行でも先にラッシュを選べる（選んだ状態で候補が絞られ、技を選ぶとそのラッシュが付く）
+      const rs = document.createElement("select");
+      const ro = [["none","ラッシュなし"],["raw","生ラッシュ（D-1）"],["cdr","キャンセルラッシュ（D-3）"]];
+      for (const [v, t] of ro) { const o = document.createElement("option"); o.value = v; o.textContent = t; rs.appendChild(o); }
+      if (i === 0) rs.querySelector('option[value="cdr"]').disabled = true;
+      rs.value = slotRush;
+      rs.addEventListener("change", () => { slotRush = rs.value; render(); });
+      div.appendChild(rs);
+    }
+    if (i === 0) {
+      // 始動条件（1段目の行で選ぶ。値は counterMode が保持するので、行の追加・削除では消えない。当たり方と追撃始動は排他）
+      const cl = document.createElement("span"); cl.className = "res"; cl.textContent = "始動条件："; div.appendChild(cl);
+      const cs = document.createElement("select"); cs.className = "counter";
+      const co = [["none","通常ヒット"],["ch","カウンターヒット（初段×1.2）"],["pc","パニッシュカウンター（初段×1.2／投げ×1.7）"],["stun","スタン（気絶）後の追撃（補正80%から）"],["di","DIクリーンヒット後の追撃（補正80%から）"],["splat","DI壁ドン後の追撃（補正80%から・コンボカウント0）"],["wall","DIガード壁ドン後の追撃（全体×0.8）"]];
+      for (const [v, t] of co) { const o = document.createElement("option"); o.value = v; o.textContent = t; cs.appendChild(o); }
+      cs.value = counterMode;
+      cs.addEventListener("change", () => { counterMode = cs.value; render(); });
+      div.appendChild(cs);
+    }
+    if (pick) {
+      const move = MOVE_BY_ID[pick.id];
+      // ラッシュ選択
+      const rs = document.createElement("select");
+      const ro = [["none","ラッシュなし"],["raw","生ラッシュ（D-1）"],["cdr","キャンセルラッシュ（D-3）"]];
+      for (const [v, t] of ro) { const o = document.createElement("option"); o.value = v; o.textContent = t; rs.appendChild(o); }
+      if (i === 0) rs.querySelector('option[value="cdr"]').disabled = true;
+      rs.value = pick.rush || "none";
+      rs.addEventListener("change", () => { picks[i].rush = rs.value; render(); });
+      div.appendChild(rs);
+      // モダンの入力方法（SP入力のときだけその技に×0.8。コマンド入力なら補正なし）
+      if (init.modern && (move.cat === "special" || move.cat === "sa")) {
+        const is = document.createElement("select");
+        const io = [["sp","SP入力（補正×0.8）"],["cmd","コマンド入力"]];
+        for (const [v, t] of io) { const o = document.createElement("option"); o.value = v; o.textContent = t; is.appendChild(o); }
+        is.value = pick.sp ? "sp" : "cmd";
+        is.addEventListener("change", () => { picks[i].sp = is.value === "sp"; render(); });
+        div.appendChild(is);
+      }
+      // SA2: 光弾が当たるまでに挟む技の数（0〜3個）
+      if (move.cat === "sa" && move.id.indexOf("sa2_") === 0) {
+        const ws = document.createElement("select");
+        const wo = [["0","光弾はすぐ当たる"],["1","光弾まで1個挟む"],["2","光弾まで2個挟む"],["3","光弾まで3個挟む"]];
+        for (const [v, t] of wo) { const o = document.createElement("option"); o.value = v; o.textContent = t; ws.appendChild(o); }
+        ws.value = String(pick.sa2wait || 0);
+        ws.addEventListener("change", () => { picks[i].sa2wait = parseInt(ws.value, 10); render(); });
+        div.appendChild(ws);
+      }
+      // SA3/CA スーパーキャンセル補正（必殺技からキャンセルした場合のみ+10。浮かせた相手への追撃はキャンセルではないので外す）
+      if (move.saLv === 3) {
+        const lab = document.createElement("label"); lab.className = "chk";
+        const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = pick.saCancel !== false;
+        cb.addEventListener("change", () => { picks[i].saCancel = cb.checked; render(); });
+        lab.appendChild(cb); lab.appendChild(document.createTextNode(" 必殺技からキャンセル（補正+10）"));
+        div.appendChild(lab);
+      }
+      // 結果
+      const res = document.createElement("span"); res.className = "res";
+      const parts = rowRes.attacks.filter(a => a.rate !== null).map(a => a.rate + "%");
+      res.innerHTML = "補正 " + (parts.length ? parts.join(" / ") : "—") + " → <b>" + rowRes.dmg + "</b> ダメージ";
+      div.appendChild(res);
+      const del = document.createElement("button"); del.className = "del"; del.textContent = "✕";
+      del.addEventListener("click", () => { picks.splice(i, 1); render(); });
+      div.appendChild(del);
+      if (rowRes.lvLabel) {
+        const st = document.createElement("div"); st.className = "state"; st.textContent = rowRes.lvLabel; div.appendChild(st);
+      }
+      const st = document.createElement("div"); st.className = "state";
+      st.innerHTML = "この技の後: ドライブ " + rowRes.after.drive.toFixed(1) + " 本 / SA " + rowRes.after.sa + " 本"
+        + (rowRes.linkAdv != null ? " ／ ヒット時有利 " + advHtml(rowRes.linkAdv) : "");
+      div.appendChild(st);
+      if (rowRes.burnout) {
+        const bd = document.createElement("div"); bd.className = "note-bo"; bd.textContent = "ドライブゲージを使い切ってバーンアウトします"; div.appendChild(bd);
+      }
+      for (const w of rowRes.warn) {
+        const wd = document.createElement("div"); wd.className = "warn"; wd.textContent = "⚠ " + w + "（この技は選べないはずの状態）"; div.appendChild(wd);
+      }
+      for (const w of (rowRes.jwarn || [])) {
+        const wd = document.createElement("div"); wd.className = "warn"; wd.textContent = "⚠ " + w; div.appendChild(wd);
+      }
+    }
+    container.appendChild(div);
+  }
+  $("total").textContent = result.total.toLocaleString();
+  $("end-gauges").textContent = "残り ドライブ " + result.end.drive.toFixed(1) + " 本／SA " + result.end.sa + " 本" + (result.rows.some(r => r.burnout) ? "（バーンアウト）" : "");
+  $("flow").textContent = result.flow.length ? "補正率の流れ: " + result.flow.join(" → ") : "";
+  currentRecipe = buildRecipe(result, picks, counterMode);
+  $("recipe").textContent = currentRecipe;
+  $("recipe-label").style.display = currentRecipe ? "" : "none";
+  $("btn-copy").style.display = currentRecipe ? "" : "none";
+  if (!currentRecipe) $("copy-done").textContent = "";
+  renderGauges(result.end);
+  renderInitGauges(init);
+}
+$("btn-copy").addEventListener("click", async () => {
+  if (!currentRecipe) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(currentRecipe); ok = true; }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = currentRecipe;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    ta.remove();
+  }
+  $("copy-done").textContent = ok ? "コピーしました" : "コピーできませんでした（レシピの文字列を選んでコピーしてください）";
+  if (ok) setTimeout(() => { $("copy-done").textContent = ""; }, 2000);
+});
+document.querySelectorAll(".preset-btn[data-preset]").forEach(b => {
+  b.addEventListener("click", () => {
+    // プリセットは初期条件も標準に戻す（カウンターやモダンを変えたままだと、合計がボタンの表記とズレるため）
+    $("init-drive").value = "6";
+    $("init-sa").value = "3";
+    $("init-stock").value = "1";
+    counterMode = "none";
+    slotRush = "none";
+    $("init-control").value = "classic";
+    $("init-pp").checked = false;
+    picks = PRESETS[b.dataset.preset].map(p => ({ id: p.id, rush: p.rush || "none", sp: getInit().modern }));
+    render();
+  });
+});
+$("btn-reset").addEventListener("click", () => { picks = []; slotRush = "none"; render(); });
+for (const id of ["init-drive","init-sa","init-stock","init-control","init-pp"]) {
+  $(id).addEventListener("change", render);
+}
+initOptions();
+render();
+</script>
+<footer style="text-align:center;color:#8a8578;font-size:0.8rem;margin:44px 0 24px;padding-top:14px;border-top:1px solid #e6e2d8;">副顧問ハスケ&amp;JB<br>何かあればこちらまでご連絡ください：<a href="https://x.com/hasumin_st6" target="_blank" rel="noopener">X（@hasumin_st6）</a></footer>
+</body>
+</html>
