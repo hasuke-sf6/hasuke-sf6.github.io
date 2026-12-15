@@ -145,7 +145,7 @@
     <li>「この技の後」の行にヒット時有利フレームを表示する（分かる技だけ。プラスは赤文字、マイナスは青文字、ゼロは黒文字）。フレーム表の値にカウンターとドライブラッシュの加算を加えた実効値で、キャンセルで繋いだ場合は実際の猶予とは異なるため目安として扱うこと。ダウンさせる技やジャンプ攻撃など、値が一定でない技には表示しない。</li>
     <li>キャンセルの可否も判定し、地上でキャンセルできない必殺技やSAも候補に表示されなくなる。</li>
     <li>エアリートスは立ち中Pの次の行でのみ候補に表示される（立ち中Pからのタゲコン派生として扱う）。</li>
-    <li>弱サンフレア・弱ソーラーフレア（溜め）は候補に表示されない（攻撃判定がなく、SA2の光弾が飛んでいる間など長い猶予がある場面でしか溜められないため）。</li>
+    <li>弱サンフレア・弱ソーラーフレア（溜め）はストック回復として候補に表示される。選ぶとストックが1個増え（上限4個）、後続の強／ODサンフレア・ソーラーフレアやSAのLvに反映される。攻撃判定はないため、コンボの補正やカウントは進まない。実戦ではSA2の光弾が飛んでいる間やコンボの締めの後など、長い猶予がある場面でしか溜められない点に注意すること。</li>
     <li>中サンライズの後に続く技はなく、ODサンライズの後はSA2・SA3へのキャンセルのみ候補に残る。</li>
     <li>SA2サンオーダーは、発動後に光弾が当たるまでに挟む技の数（0〜3個）を選べる。光弾が当たった後はコンボカウント0から追撃できるものとして計算する。</li>
     <li>ジャンプ攻撃は、始動として選ぶ場合と強サンライズ・ODサンフレアの直後でのみ候補に表示される。</li>
@@ -358,6 +358,7 @@ function saLevelOf(id) {
 // 空中（ジャグル中）の拾いはキャンセルではないので判定しない。前の技がSA・投げ・DI等の場合も判定しない。
 function cancelCandidateBlocked(move, ctx) {
   if (!move || !ctx || !ctx.grounded || !ctx.prevId) return false;
+  if (move.noHit) return false; // 溜め技（弱フレア／弱ソーラーのストック回復）はキャンセル接続ではないため、前の技のキャンセル可否によらず候補に残す
   const prev = MOVE_BY_ID[ctx.prevId];
   if (!prev) return false;
   if (prev.cat !== "normal" && prev.cat !== "command" && prev.cat !== "target" && prev.cat !== "special") return false;
@@ -404,6 +405,7 @@ function cdrWouldConnect(move, ctx) {
 // 弱サンライズは相手が高く浮いている場合のみ続くため、ジャグル判定に任せて対象外にする。
 function enderCandidateBlocked(move, ctx) {
   if (!move || !ctx || !ctx.prevId) return false;
+  if (move.noHit) return false; // 溜め技（ストック回復）は締めの後にも選べる（実在ルート #102 前バニッシュ＞弱フレア、#139 中ライズ＞弱フレア）
   if (ctx.prevId === "rise_m") return true;
   if (ctx.prevId === "vanish_f") return true;
   if (ctx.prevId === "rise_od") {
@@ -554,7 +556,11 @@ function computeCombo(db, init, picks) {
       if (drive < 0) { if (!row.burnout) row.warn.push("ドライブゲージ不足"); drive = 0; }
     }
     if (move.sa) { sa -= move.sa; if (sa < 0) row.warn.push("SAゲージ不足"); }
-    if (move.stockGain) stock = Math.min(4, stock + move.stockGain);
+    if (move.stockGain) {
+      const stockBeforeGain = stock;
+      stock = Math.min(4, stock + move.stockGain); // ストック上限は4個
+      row.lvLabel = stock > stockBeforeGain ? "ストック+" + (stock - stockBeforeGain) + "（上限4個）" : "ストックは上限4個のため増えません";
+    }
 
     // --- SA2（サンオーダー）: 発動と光弾ヒットを分ける。光弾は挟んだ技の直後に当たる ---
     const isSA2 = move.cat === "sa" && saLevelOf(move.id) === 2;
@@ -682,7 +688,9 @@ const CAT_LABEL = { normal:"通常技", command:"特殊技", target:"ターゲ�
 const CAT_ORDER = ["normal","command","target","throw","special","sa","system"];
 // ピッカーに表示しない技: 投げとサンヴェール（当て身）はコンボの継ぎとして成立しないため候補に出さない。
 // エンジンの技データ・計算からは外さない。選択中の行では従来の保護どおり残す。
-const PICKER_EXCLUDED = { throw_f: true, throw_b: true, veil: true, veil_od: true, flare_l: true, sflare_l: true };
+// 弱サンフレア・弱ソーラーフレア（溜め・ストック回復）は候補に出す（2026-12-15 本人指示）。
+// 弱ソーラーフレアは他のソーラーフレアと同じ空中条件（ODサンフレア・強サンライズ・SA2直後など）で絞る。
+const PICKER_EXCLUDED = { throw_f: true, throw_b: true, veil: true, veil_od: true };
 // ジャンプ攻撃: 候補に出すのは始動として選ぶ場合と、強サンライズ・ODサンフレアの直後だけ
 const JUMP_ATTACKS = { jlp: true, jlk: true, jmp: true, jmk: true, jhp: true, jhk: true, tc_leap: true };
 let picks = []; // {id, rush, sp}
@@ -727,7 +735,7 @@ function moveOptions(select, avail, jug, lnk) {
     const g = document.createElement("optgroup"); g.label = CAT_LABEL[cat];
     for (const m of MOVES) {
       if (m.cat !== cat) continue;
-      // 投げ・サンヴェール・溜め技（弱フレア/弱ソーラー）は候補に出さない（選択中の技は外さない）
+      // 投げ・サンヴェールは候補に出さない（選択中の技は外さない）
       if (PICKER_EXCLUDED[m.id] && m.id !== (jug && jug.currentId) && m.id !== (lnk && lnk.currentId)) continue;
       // エアリートスは立ち中Pからのタゲコン派生（2段目）としてのみ候補に出す（選択中の技は外さない）
       if (m.id === "tc_airy" && m.id !== (jug && jug.currentId) && m.id !== (lnk && lnk.currentId) && (!lnk || lnk.prevId !== "5mp")) continue;
