@@ -146,6 +146,7 @@
 - モダンのワンボタン頭突きは中頭突き固定（別途の威力低下はない）。SP入力の×0.8は各行で切り替えられる。
 - 鉄砲・大砲は相撲ステップの派生として扱う。ステップ自体は攻撃ではないので補正は進まない。
 - 合計ダメージの下に、共有用のレシピ文字列（技名を「&gt;」でつなぎ、末尾に合計ダメージを付けたもの）が表示される。「レシピをコピー」ボタンで、そのままXなどに貼れる。
+- ドライブゲージは、技がヒットした時の回復値（公式フレーム表「Dゲージ増加」/10000本）だけを加算する。時間経過の自動回復は含めない。OD技・SA・DIの回復値は0で、OD技の後に当てた通常技・必殺技は回復する。コンボ中にドライブラッシュ（生・キャンセル）を組み込むとヒット回復が止まるが、生ラッシュ始動のコンボには制限が掛からない（shu氏解説、にんど氏まとめ、SLASH氏実測まとめで一致。文献確認 2026-12-16）。多段ヒット技は公式表の合計値を1回だけ加算する。
   -->
   <h2>注意点</h2>
   <ul class="notes">
@@ -154,6 +155,7 @@
     <li>肩屋入り状態の百裂張り手は、「肩屋入り版」の方を選んでください。肩屋入りを選んでも、状態は自動で引き継がれません。</li>
     <li>頭突きは、近距離で全段当たった場合のダメージです。遠いところで当たると下がります。</li>
     <li>モダンのワンボタン頭突きは中頭突き固定です。SP入力の補正は、各行で切り替えられます。</li>
+    <li>技がヒットするとドライブゲージが少し回復します。OD技とSAは回復せず、コンボ中にドライブラッシュを使うと回復しません。</li>
     <li>ヒット時有利の表示は目安です。キャンセルで繋いだ時は、実際の猶予とは違います。</li>
   </ul>
 
@@ -165,69 +167,70 @@
 // === ENGINE START ===
 "use strict";
 // 技データ: starter=始動補正(ポイント), combo=コンボ補正(フレーム表表記値・基本10込み), immediate=即時補正
+// driveGain=ヒット時のドライブゲージ増加量（本。公式フレーム表「Dゲージ増加」/10000。OD技・SA・DIは0のため省略）
 // dmgLv/starterLv/comboLv はストック数で自動決定するLv制の技（配列は Lv1,Lv2,Lv3）
 // segments はターゲットコンボ（各段が別カウント）
 const MOVES = [
   // 通常技
-  { id:"5lp", name:"立ち弱P（張り手）", cmd:"5LP", cat:"normal", dmg:300, starter:20 },
-  { id:"5lk", name:"立ち弱K（けたぐり）", cmd:"5LK", cat:"normal", dmg:300, starter:20 },
-  { id:"5mp", name:"立ち中P（突っ張り）", cmd:"5MP", cat:"normal", dmg:700 },
-  { id:"5mk", name:"立ち中K（四股蹴り）", cmd:"5MK", cat:"normal", dmg:700 },
-  { id:"5hp", name:"立ち強P（ごっつぁんチョップ）", cmd:"5HP", cat:"normal", dmg:900 },
-  { id:"5hk", name:"立ち強K（丸太蹴り・2ヒット）", cmd:"5HK", cat:"normal", dmg:800 },
-  { id:"2lp", name:"しゃがみ弱P（しゃがみ張り手）", cmd:"2LP", cat:"normal", dmg:300, starter:20 },
-  { id:"2lk", name:"しゃがみ弱K（向こうずねキック）", cmd:"2LK", cat:"normal", dmg:200, starter:20 },
-  { id:"2mp", name:"しゃがみ中P（しゃがみ突っ張り）", cmd:"2MP", cat:"normal", dmg:600 },
-  { id:"2mk", name:"しゃがみ中K（掛け足）", cmd:"2MK", cat:"normal", dmg:500, starter:20 },
-  { id:"2hp", name:"しゃがみ強P（スーパー出足払い）", cmd:"2HP", cat:"normal", dmg:800 },
-  { id:"2hk", name:"しゃがみ強K（土俵払い）", cmd:"2HK", cat:"normal", dmg:900 },
-  { id:"jlp", name:"ジャンプ弱P（ジャンプ突き手）", cmd:"j.LP", cat:"normal", dmg:300 },
-  { id:"jlk", name:"ジャンプ弱K（百貫落とし）", cmd:"j.LK", cat:"normal", dmg:300 },
-  { id:"jmp", name:"ジャンプ中P（ジャンプチョップ）", cmd:"j.MP", cat:"normal", dmg:700 },
-  { id:"jmk", name:"ジャンプ中K（わらじ蹴り）", cmd:"j.MK", cat:"normal", dmg:700 },
-  { id:"jhp", name:"ジャンプ強P（ジャンプ張り手）", cmd:"j.HP", cat:"normal", dmg:800 },
-  { id:"jhk", name:"ジャンプ強K（跳び丸太蹴り）", cmd:"j.HK", cat:"normal", dmg:800 },
-  { id:"8hp", name:"垂直ジャンプ強P（大熊手）", cmd:"8HP", cat:"normal", dmg:800 },
+  { id:"5lp", name:"立ち弱P（張り手）", cmd:"5LP", cat:"normal", dmg:300, starter:20, driveGain:.025 },
+  { id:"5lk", name:"立ち弱K（けたぐり）", cmd:"5LK", cat:"normal", dmg:300, starter:20, driveGain:.025 },
+  { id:"5mp", name:"立ち中P（突っ張り）", cmd:"5MP", cat:"normal", dmg:700, driveGain:.2 },
+  { id:"5mk", name:"立ち中K（四股蹴り）", cmd:"5MK", cat:"normal", dmg:700, driveGain:.1 },
+  { id:"5hp", name:"立ち強P（ごっつぁんチョップ）", cmd:"5HP", cat:"normal", dmg:900, driveGain:.2 },
+  { id:"5hk", name:"立ち強K（丸太蹴り・2ヒット）", cmd:"5HK", cat:"normal", dmg:800, driveGain:.3 },
+  { id:"2lp", name:"しゃがみ弱P（しゃがみ張り手）", cmd:"2LP", cat:"normal", dmg:300, starter:20, driveGain:.025 },
+  { id:"2lk", name:"しゃがみ弱K（向こうずねキック）", cmd:"2LK", cat:"normal", dmg:200, starter:20, driveGain:.025 },
+  { id:"2mp", name:"しゃがみ中P（しゃがみ突っ張り）", cmd:"2MP", cat:"normal", dmg:600, driveGain:.15 },
+  { id:"2mk", name:"しゃがみ中K（掛け足）", cmd:"2MK", cat:"normal", dmg:500, starter:20, driveGain:.2 },
+  { id:"2hp", name:"しゃがみ強P（スーパー出足払い）", cmd:"2HP", cat:"normal", dmg:800, driveGain:.3 },
+  { id:"2hk", name:"しゃがみ強K（土俵払い）", cmd:"2HK", cat:"normal", dmg:900, driveGain:.3 },
+  { id:"jlp", name:"ジャンプ弱P（ジャンプ突き手）", cmd:"j.LP", cat:"normal", dmg:300, driveGain:.05 },
+  { id:"jlk", name:"ジャンプ弱K（百貫落とし）", cmd:"j.LK", cat:"normal", dmg:300, driveGain:.05 },
+  { id:"jmp", name:"ジャンプ中P（ジャンプチョップ）", cmd:"j.MP", cat:"normal", dmg:700, driveGain:.1 },
+  { id:"jmk", name:"ジャンプ中K（わらじ蹴り）", cmd:"j.MK", cat:"normal", dmg:700, driveGain:.1 },
+  { id:"jhp", name:"ジャンプ強P（ジャンプ張り手）", cmd:"j.HP", cat:"normal", dmg:800, driveGain:.2 },
+  { id:"jhk", name:"ジャンプ強K（跳び丸太蹴り）", cmd:"j.HK", cat:"normal", dmg:800, driveGain:.2 },
+  { id:"8hp", name:"垂直ジャンプ強P（大熊手）", cmd:"8HP", cat:"normal", dmg:800, driveGain:.2 },
   // 特殊技
-  { id:"6hk", name:"前強K（払い蹴り）", cmd:"6HK", cat:"command", dmg:900 },
-  { id:"3hk", name:"力足", cmd:"3HK", cat:"command", dmg:800, combo:20 },
-  { id:"j2mk", name:"フライングスモウプレス", cmd:"j.2MK", cat:"command", dmg:500 },
+  { id:"6hk", name:"前強K（払い蹴り）", cmd:"6HK", cat:"command", dmg:900, driveGain:.3 },
+  { id:"3hk", name:"力足", cmd:"3HK", cat:"command", dmg:800, combo:20, driveGain:.2 },
+  { id:"j2mk", name:"フライングスモウプレス", cmd:"j.2MK", cat:"command", dmg:500, driveGain:.1 },
   // ターゲットコンボ（派生段のみを1攻撃として数える）
-  { id:"tc_slap", name:"連ね張り手（立ち弱P＞中P）", cmd:"5LP>MP", cat:"target", dmg:600 },
-  { id:"tc_toko", name:"地鎮（立ち中P＞下強K）", cmd:"5MP>2HK", cat:"target", dmg:800 },
+  { id:"tc_slap", name:"連ね張り手（立ち弱P＞中P）", cmd:"5LP>MP", cat:"target", dmg:600, driveGain:.1 },
+  { id:"tc_toko", name:"地鎮（立ち中P＞下強K）", cmd:"5MP>2HK", cat:"target", dmg:800, driveGain:.2 },
   // 投げ
-  { id:"throw_f", name:"前投げ（さば折り）", cmd:"LP+LK", cat:"throw", dmg:1200, immediate:20, isThrow:true },
-  { id:"throw_b", name:"後ろ投げ（俵投げ）", cmd:"4+LP+LK", cat:"throw", dmg:1200, immediate:20, isThrow:true },
-  { id:"oicho_l", name:"弱大銀杏投げ", cmd:"63214LK", cat:"throw", dmg:2000, immediate:20, isThrow:true },
-  { id:"oicho_m", name:"中大銀杏投げ", cmd:"63214MK", cat:"throw", dmg:2200, immediate:20, isThrow:true },
-  { id:"oicho_h", name:"強大銀杏投げ", cmd:"63214HK", cat:"throw", dmg:2400, immediate:20, isThrow:true },
+  { id:"throw_f", name:"前投げ（さば折り）", cmd:"LP+LK", cat:"throw", dmg:1200, immediate:20, isThrow:true, driveGain:.2 },
+  { id:"throw_b", name:"後ろ投げ（俵投げ）", cmd:"4+LP+LK", cat:"throw", dmg:1200, immediate:20, isThrow:true, driveGain:.2 },
+  { id:"oicho_l", name:"弱大銀杏投げ", cmd:"63214LK", cat:"throw", dmg:2000, immediate:20, isThrow:true, driveGain:.2 },
+  { id:"oicho_m", name:"中大銀杏投げ", cmd:"63214MK", cat:"throw", dmg:2200, immediate:20, isThrow:true, driveGain:.2 },
+  { id:"oicho_h", name:"強大銀杏投げ", cmd:"63214HK", cat:"throw", dmg:2400, immediate:20, isThrow:true, driveGain:.2 },
   { id:"oicho_od", name:"OD大銀杏投げ", cmd:"63214KK", cat:"throw", dmg:2800, immediate:20, isThrow:true, drive:2 },
   // 必殺技
-  { id:"hhs_l", name:"弱百裂張り手", cmd:"214LP", cat:"special", dmg:800 },
-  { id:"hhs_m", name:"中百裂張り手", cmd:"214MP", cat:"special", dmg:1000 },
-  { id:"hhs_h", name:"強百裂張り手", cmd:"214HP", cat:"special", dmg:1200 },
+  { id:"hhs_l", name:"弱百裂張り手", cmd:"214LP", cat:"special", dmg:800, driveGain:.2 },
+  { id:"hhs_m", name:"中百裂張り手", cmd:"214MP", cat:"special", dmg:1000, driveGain:.2 },
+  { id:"hhs_h", name:"強百裂張り手", cmd:"214HP", cat:"special", dmg:1200, driveGain:.2 },
   { id:"hhs_od", name:"OD百裂張り手", cmd:"214PP", cat:"special", dmg:800, drive:2 },
-  { id:"hhs_l_e", name:"肩屋入り弱百裂張り手", cmd:"214LP", cat:"special", dmg:850, combo:20 },
-  { id:"hhs_m_e", name:"肩屋入り中百裂張り手", cmd:"214MP", cat:"special", dmg:1050, combo:20 },
-  { id:"hhs_h_e", name:"肩屋入り強百裂張り手", cmd:"214HP", cat:"special", dmg:1250, combo:20 },
+  { id:"hhs_l_e", name:"肩屋入り弱百裂張り手", cmd:"214LP", cat:"special", dmg:850, combo:20, driveGain:.2 },
+  { id:"hhs_m_e", name:"肩屋入り中百裂張り手", cmd:"214MP", cat:"special", dmg:1050, combo:20, driveGain:.2 },
+  { id:"hhs_h_e", name:"肩屋入り強百裂張り手", cmd:"214HP", cat:"special", dmg:1250, combo:20, driveGain:.2 },
   { id:"hhs_od_e", name:"肩屋入りOD百裂張り手", cmd:"214PP", cat:"special", dmg:850, combo:10, drive:2 },
-  { id:"hb_l", name:"弱スーパー頭突き", cmd:"[4]6LP", cat:"special", dmg:1400, starter:30 },
-  { id:"hb_m", name:"中スーパー頭突き", cmd:"[4]6MP", cat:"special", dmg:1400, starter:30 },
-  { id:"hb_h", name:"強スーパー頭突き", cmd:"[4]6HP", cat:"special", dmg:1500, starter:30 },
+  { id:"hb_l", name:"弱スーパー頭突き", cmd:"[4]6LP", cat:"special", dmg:1400, starter:30, driveGain:.2 },
+  { id:"hb_m", name:"中スーパー頭突き", cmd:"[4]6MP", cat:"special", dmg:1400, starter:30, driveGain:.2 },
+  { id:"hb_h", name:"強スーパー頭突き", cmd:"[4]6HP", cat:"special", dmg:1500, starter:30, driveGain:.2 },
   { id:"hb_od", name:"ODスーパー頭突き", cmd:"[4]6PP", cat:"special", dmg:1600, drive:2 },
-  { id:"smash_l", name:"弱スーパー百貫落とし", cmd:"[2]8LK", cat:"special", dmg:1400, starter:25 },
-  { id:"smash_m", name:"中スーパー百貫落とし", cmd:"[2]8MK", cat:"special", dmg:1400, starter:25 },
-  { id:"smash_h", name:"強スーパー百貫落とし", cmd:"[2]8HK", cat:"special", dmg:1400, starter:25 },
+  { id:"smash_l", name:"弱スーパー百貫落とし", cmd:"[2]8LK", cat:"special", dmg:1400, starter:25, driveGain:.2 },
+  { id:"smash_m", name:"中スーパー百貫落とし", cmd:"[2]8MK", cat:"special", dmg:1400, starter:25, driveGain:.2 },
+  { id:"smash_h", name:"強スーパー百貫落とし", cmd:"[2]8HK", cat:"special", dmg:1400, starter:25, driveGain:.2 },
   { id:"smash_od", name:"ODスーパー百貫落とし", cmd:"[2]8KK", cat:"special", dmg:1400, starter:25, drive:2 },
   { id:"dash", name:"相撲ステップ", cmd:"236K", cat:"special", dmg:0, noHit:true },
   { id:"dash_od", name:"OD相撲ステップ", cmd:"236KK", cat:"special", dmg:0, noHit:true, drive:2 },
-  { id:"tep1", name:"鉄砲（1段目）", cmd:"236K>P", cat:"special", dmg:800 },
-  { id:"tep2", name:"鉄砲（2段目）", cmd:"236K>P>P", cat:"special", dmg:600 },
+  { id:"tep1", name:"鉄砲（1段目）", cmd:"236K>P", cat:"special", dmg:800, driveGain:.4 },
+  { id:"tep2", name:"鉄砲（2段目）", cmd:"236K>P>P", cat:"special", dmg:600, driveGain:.2 },
   { id:"tep_od1", name:"OD鉄砲（1段目）", cmd:"236KK>P", cat:"special", dmg:800 },
   { id:"tep_od2", name:"OD鉄砲（2段目）", cmd:"236KK>P>P", cat:"special", dmg:800 },
-  { id:"taiho", name:"大砲", cmd:"236K>2P", cat:"special", dmg:800 },
+  { id:"taiho", name:"大砲", cmd:"236K>2P", cat:"special", dmg:800, driveGain:.2 },
   { id:"taiho_od", name:"OD大砲", cmd:"236KK>2P", cat:"special", dmg:1000 },
-  { id:"neko", name:"猫だまし", cmd:"22P", cat:"special", dmg:600 },
+  { id:"neko", name:"猫だまし", cmd:"22P", cat:"special", dmg:600, driveGain:.2 },
   { id:"spirit", name:"肩屋入り", cmd:"22K", cat:"special", dmg:0, noHit:true },
   // SA
   { id:"sa1", name:"SA1 発揮爆砕", cmd:"236236P", cat:"sa", dmg:2000, sa:1, saLv:1 },
@@ -421,6 +424,7 @@ function computeCombo(db, init, picks) {
   let drive = init.drive, sa = init.sa, stock = init.stock;
   let P = 0;                 // 累積加算ペナルティ
   let drActive = false;      // DR補正 ×0.85 が有効か
+  let driveGainLocked = false; // コンボ中にドライブラッシュ（生・キャンセル）を組み込むと、ヒット時のドライブ回復が止まる（生ラッシュ始動は止まらない）
   let atkIndex = 0;          // 当たった攻撃の通し番号（TCは各段カウント、溜め技は数えない）
   let firstStarter = 0;      // 初段の始動補正
   let prevHitCat = null;     // 直前に当たった技のカテゴリ（SA3キャンセル判定用）
@@ -457,6 +461,9 @@ function computeCombo(db, init, picks) {
         if (move.isThrow) { if (counter0 === "pc") dmg = Math.floor(dmg * 1.7 + 1e-9); }
         else if (!move.saLv) { dmg = Math.floor(dmg * 1.2 + 1e-9); }
       }
+      // ヒット時のドライブ回復（技ごとの設定値。時間経過の自動回復は含めない）。
+      // OD技・SA・DIは回復値0。コンボ中にドライブラッシュを組み込むと回復しない（生ラッシュ始動は回復する。文献確認 2026-12-16）。
+      if (!driveGainLocked && atk.driveGain) drive = Math.min(6, Math.round((drive + atk.driveGain) * 1000) / 1000);
       row.attacks.push({ label: atk.label, rate, dmg });
       flow.push(rate + "%");
       row.dmg += dmg; total += dmg;
@@ -535,8 +542,9 @@ function computeCombo(db, init, picks) {
         row.warn.push("ドライブゲージ不足（ラッシュ）");
       } else {
         if (drive < cost) row.burnout = true; // ゲージが少しでも残っていれば、不足してもバーンアウトして使用できる（実機仕様）
-        drive -= cost;
+        drive = Math.round((drive - cost) * 1000) / 1000;
         if (drive < 0) drive = 0;
+        if (pi >= 1 || startMode !== "none") driveGainLocked = true; // コンボ中にラッシュを組み込むと以降ヒット回復なし（生ラッシュ始動は回復する）
         if (pi >= 1) drActive = true; // コンボ中のラッシュはその技から ×0.85（初段の生ラッシュ始動は不適用）
       }
     }
@@ -552,7 +560,7 @@ function computeCombo(db, init, picks) {
     }
     if (move.drive) {
       if (drive > 0 && drive < move.drive) row.burnout = true; // ゲージが残っていれば、不足してもバーンアウトして発動できる（実機仕様）
-      drive -= move.drive;
+      drive = Math.round((drive - move.drive) * 1000) / 1000;
       if (drive < 0) { if (!row.burnout) row.warn.push("ドライブゲージ不足"); drive = 0; }
     }
     if (move.sa) { sa -= move.sa; if (sa < 0) row.warn.push("SAゲージ不足"); }
@@ -575,14 +583,14 @@ function computeCombo(db, init, picks) {
       attacks = [];
     } else if (move.segments) {
       attacks = move.segments.map(s => ({ label: move.name + " " + s.label, dmg: s.dmg, combo: s.combo,
-                                          starter: move.starter || 0, immediate: 0 }));
+                                          starter: move.starter || 0, immediate: 0, driveGain: s.driveGain || 0 }));
     } else if (move.noHit) {
       attacks = [];
     } else if (lvInfo) {
-      attacks = [{ label: move.name, dmg: lvInfo.dmg, combo: lvInfo.combo, starter: lvInfo.starter, immediate: 0 }];
+      attacks = [{ label: move.name, dmg: lvInfo.dmg, combo: lvInfo.combo, starter: lvInfo.starter, immediate: 0, driveGain: move.driveGain || 0 }];
     } else {
       attacks = [{ label: move.name, dmg: move.dmg, combo: (move.combo !== undefined ? move.combo : 10),
-                   starter: move.starter || 0, immediate: move.immediate || 0 }];
+                   starter: move.starter || 0, immediate: move.immediate || 0, driveGain: move.driveGain || 0 }];
     }
 
     for (let ai = 0; ai < attacks.length; ai++) applyAtk(move, attacks[ai], ai, lvInfo ? lvInfo.lv - 1 : 0, pick, row);
