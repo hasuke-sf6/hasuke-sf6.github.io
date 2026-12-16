@@ -151,7 +151,7 @@
     <li>SA2サンオーダーには即時補正20%があり、光弾が当たった時点から後続の技にも累積する（最低保証40%はそのまま）。</li>
     <li>SA2サンオーダーをモダン（SP入力）で出すと、光弾が当たった後の技全部にモダン補正×0.8が伝播する（SA2自体は最低保証40%を下回らない）。コマンド入力の技にも伝播するが、もともとSP入力の技に二重には乗らない。光弾が当たるまでに挟んだ技には伝播しない。SA2の行でSP入力／コマンド入力を選べる。</li>
     <li>空中追撃のグロータッチはラッシュ前提で計算する。ノーマルグロータッチは相手がダウン復帰して繋がらないため、空中で選んだ場合は生ラッシュ（ドライブ-1本、ドライブラッシュ乗算補正×0.85）を自動で付ける。地上接続のグロータッチには付けない。すでにドライブラッシュ補正が有効な場合は二重に付けない。</li>
-    <li>SA2サンオーダーは、発動後に光弾が当たるまでに挟む技の数（0〜3個）を選べる。光弾が当たった後はコンボカウント0から追撃できるものとして計算する。</li>
+    <li>SA2サンオーダーは、発動後に光弾が当たるまでに挟む技の数（0〜3個）を選べる。発動中に挟む技は相手が空中でも当たるものとして計算し、コンボカウントの警告は出さない。光弾が当たった後はコンボカウント0から追撃できるものとして計算する。</li>
     <li>ジャンプ攻撃は、始動として選ぶ場合と強サンライズ・ODサンフレアの直後でのみ候補に表示される。</li>
     <li>前バニッシュ（前方）の後に続く技はない（攻撃が当たった場合、その後の追撃はできない）。</li>
     <li>ソーラーフレアはジャンプ攻撃と同じ扱いで、空中ではODサンフレア・強サンライズ・SA2の直後でのみ候補に表示される。</li>
@@ -301,7 +301,10 @@ function isJumpAttack(move) {
 // 除外するのは「相手が空中（JC が数値）で、第1段の JL < JC」の場合だけ。
 // 地上（jcBefore === null）、JC 不明（"unknown"）、判定材料の無い技は除外しない。
 // 第1段は当たるが後段が当たらない技（部分ヒット）は除外せず、行の警告（jwarn）で扱う。
-function jugCandidateBlocked(move, jcBefore, stock, rush) {
+// SA2発動中（光弾ヒット前に挟む技）は、相手が空中でも当たるため除外しない
+// （本人実測 2026-12-16: ODサンライズ＞SA2発動＞しゃがみ強P が繋がる）。
+function jugCandidateBlocked(move, jcBefore, stock, rush, sa2Pending) {
+  if (sa2Pending) return false; // SA2発動中に挟む技はジャグル判定の対象外
   if (isJumpAttack(move)) return false; // ジャンプ攻撃はジャグル判定の対象外（当てる高さ・タイミングで決まる）
   if (jcBefore === null || jcBefore === "unknown") return false;
   const jl = jugFirstHitJl(move, stock, rush);
@@ -398,8 +401,8 @@ function cdrWouldConnect(move, ctx) {
   if (isJumpAttack(move)) return false;
   if (move.cat !== "normal" && move.cat !== "command" && move.cat !== "target") return false;
   const linkBlocked = linkCandidateBlocked(move, { adv: ctx.adv, prevId: ctx.prevId, rush: "none" });
-  const jugBlocked = jugCandidateBlocked(move, ctx.jc, ctx.stock, "none");
-  const jugHelped = jugBlocked && !jugCandidateBlocked(move, ctx.jc, ctx.stock, "cdr");
+  const jugBlocked = jugCandidateBlocked(move, ctx.jc, ctx.stock, "none", ctx.sa2Pending);
+  const jugHelped = jugBlocked && !jugCandidateBlocked(move, ctx.jc, ctx.stock, "cdr", ctx.sa2Pending);
   return linkBlocked || jugHelped;
 }
 
@@ -492,6 +495,9 @@ function computeCombo(db, init, picks) {
               else whiffs.push(hi);
             });
             if (isJumpAttack(move)) { connected = hits.length; whiffs.length = 0; lastConnJs = hits.length ? hits[hits.length - 1][0] : null; } // ジャンプ攻撃は対象外: 全段当たるものとして JC だけ進める
+            // SA2発動中（光弾ヒット前）に挟む技は、相手が空中でも当たる（本人実測 2026-12-16:
+            // ODサンライズ＞SA2発動＞しゃがみ強P が繋がる）。ジャグル警告の対象外にし、全段当たるものとして JC だけ進める。
+            if (pendingSA2 && !atk.sa2Hit) { connected = hits.length; whiffs.length = 0; lastConnJs = hits.length ? hits[hits.length - 1][0] : null; }
             if (connected === 0) {
               row.jwarn.push("コンボカウント: " + atk.label + " が当たらない（全段のJLが JC " + jc + " 未満）— 実機ではこのルートは成立しない");
               row.juggleInvalid = true; juggleInvalid = true;
@@ -535,7 +541,7 @@ function computeCombo(db, init, picks) {
     const pick = picks[pi];
     const move = byId[pick.id];
     const row = { pickIndex: pi, moveId: pick.id, name: move ? move.name : "(未選択)",
-                  attacks: [], dmg: 0, warn: [], jwarn: [], burnout: false, jcBefore: jc, linkAdv: null, sa2Landed: false,
+                  attacks: [], dmg: 0, warn: [], jwarn: [], burnout: false, jcBefore: jc, sa2PendingBefore: !!pendingSA2, linkAdv: null, sa2Landed: false,
                   before: { drive, sa, stock }, after: null, lvLabel: "" };
     if (!move) { row.after = { drive, sa, stock }; rows.push(row); continue; }
 
@@ -821,10 +827,10 @@ function moveOptions(select, avail, jug, lnk) {
       }
       // ジャグル: 空中で最初のヒットが当たらない技は候補に表示しない（選択中の技は外さない。不成立になった場合は行の警告で示す）
       // ただしキャンセルラッシュなら当たる通常技は残す（選ぶとその行にキャンセルラッシュが自動で付く）
-      if (jug && m.id !== jug.currentId && jugCandidateBlocked(m, jug.jc, jug.stock, jug.rush) && !cdrWouldConnect(m, { adv: lnk ? lnk.adv : null, prevId: lnk ? lnk.prevId : null, jc: jug.jc, stock: jug.stock })) continue;
+      if (jug && m.id !== jug.currentId && jugCandidateBlocked(m, jug.jc, jug.stock, jug.rush, jug.sa2Pending) && !cdrWouldConnect(m, { adv: lnk ? lnk.adv : null, prevId: lnk ? lnk.prevId : null, jc: jug.jc, stock: jug.stock, sa2Pending: jug.sa2Pending })) continue;
       // リンク: 前の技のヒット時有利で繋がらない通常技は候補に表示しない（選択中の技は外さない）
       // ただしキャンセルラッシュで繋がる通常技は残す（選ぶとその行にキャンセルラッシュが自動で付く）
-      if (lnk && m.id !== lnk.currentId && linkCandidateBlocked(m, lnk) && !cdrWouldConnect(m, { adv: lnk.adv, prevId: lnk.prevId, jc: jug ? jug.jc : null, stock: jug ? jug.stock : 0 })) continue;
+      if (lnk && m.id !== lnk.currentId && linkCandidateBlocked(m, lnk) && !cdrWouldConnect(m, { adv: lnk.adv, prevId: lnk.prevId, jc: jug ? jug.jc : null, stock: jug ? jug.stock : 0, sa2Pending: jug ? jug.sa2Pending : false })) continue;
       // キャンセル: 地上でキャンセルできない接続の技は候補に表示しない（選択中の技は外さない）
       if (jug && lnk && m.id !== jug.currentId && m.id !== lnk.currentId && cancelCandidateBlocked(m, { grounded: jug.jc === null, prevId: lnk.prevId, rush: lnk.rush, pc5hk: lnk.pc5hk })) continue;
       // 終了: 中ライズの後は続かない。ODライズの後はSA2/SA3キャンセルのみ（選択中の技は外さない）
@@ -880,8 +886,8 @@ function render() {
     const sel = document.createElement("select"); sel.className = "move";
     const ph = document.createElement("option"); ph.value = ""; ph.textContent = "技を選択"; sel.appendChild(ph);
     const jugCtx = isSlot
-      ? { jc: result.endJc, stock: result.end.stock, rush: slotRush, currentId: null }
-      : { jc: rowRes.jcBefore, stock: rowRes.before.stock, rush: pick.rush || "none", currentId: pick.id };
+      ? { jc: result.endJc, stock: result.end.stock, rush: slotRush, currentId: null, sa2Pending: false }
+      : { jc: rowRes.jcBefore, stock: rowRes.before.stock, rush: pick.rush || "none", currentId: pick.id, sa2Pending: !!rowRes.sa2PendingBefore };
     const lnkCtx = isSlot
       ? { adv: result.endLinkAdv, prevId: picks.length ? picks[picks.length - 1].id : null, rush: slotRush, currentId: null, pc5hk: counterMode === "pc" && picks.length === 1 && picks[0].id === "5hk" }
       : { adv: i > 0 ? result.rows[i - 1].linkAdv : null, prevId: i > 0 ? picks[i - 1].id : null, rush: pick.rush || "none", currentId: pick.id, pc5hk: counterMode === "pc" && i === 1 && picks.length > 0 && picks[0].id === "5hk" };
@@ -892,14 +898,14 @@ function render() {
         if (sel.value) {
           // ラッシュなしでは繋がらずキャンセルラッシュなら繋がる技を選んだら、その行にキャンセルラッシュを自動で付ける
           let rush = slotRush || "none";
-          if (rush === "none" && cdrWouldConnect(MOVE_BY_ID[sel.value], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock })) rush = "cdr";
+          if (rush === "none" && cdrWouldConnect(MOVE_BY_ID[sel.value], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending })) rush = "cdr";
           picks.push({ id: sel.value, rush, sp: init.modern });
           slotRush = "none";
         }
       } else if (sel.value) {
         picks[i].id = sel.value;
         // 既存の行でも同じ自動付与（その行のラッシュが未指定で、キャンセルラッシュなら繋がる技に変えた場合）
-        if ((picks[i].rush || "none") === "none" && cdrWouldConnect(MOVE_BY_ID[sel.value], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock })) picks[i].rush = "cdr";
+        if ((picks[i].rush || "none") === "none" && cdrWouldConnect(MOVE_BY_ID[sel.value], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending })) picks[i].rush = "cdr";
       } else {
         picks.splice(i, 1);
       }
