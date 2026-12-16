@@ -153,7 +153,7 @@
 - SA2サンオーダーは、発動後に光弾が当たるまでに挟む技の数（0〜3個）を選べる。発動中に挟む技は相手が空中でも当たるものとして計算し、コンボカウントの警告は出さない。光弾が当たった後はコンボカウント0から追撃できるものとして計算する。
 - ジャンプ攻撃は、始動として選ぶ場合と強サンライズ・ODサンフレアの直後でのみ候補に表示される。
 - 前バニッシュ（前方）の後に続く技はない（攻撃が当たった場合、その後の追撃はできない）。
-- ソーラーフレアはジャンプ攻撃と同じ扱いで、空中ではODサンフレア・強サンライズ・SA2の直後でのみ候補に表示される。
+- ソーラーフレアはジャンプ攻撃と同じ扱いで、空中ではODサンフレア・強サンライズ・SA2の直後と、弱サンフレア溜め（ストック回復）の後でのみ候補に表示される（弱溜め後にジャンプして出す形。本人指示 2026-12-16）。
 - ドライブゲージは、技がヒットした時の回復値（公式フレーム表「Dゲージ増加」/10000本）だけを加算する。時間経過の自動回復は含めない。OD技・SA・DIの回復値は0で、OD技の後に当てた通常技・必殺技（例: しゃがみ強P+0.2本、ルミナスアッパー+0.2+0.25本）は回復する（本人実機確認 2026-12-16）。ドライブラッシュ（生・キャンセル）を使ったコンボではヒット回復が止まる。弱サンフレア・弱ソーラーフレアはストック上限時にドライブ+0.3本（公式フレーム表）。
 - 合計ダメージの下に、共有用のレシピ文字列（技名を「>」でつなぎ、末尾に合計ダメージを付けたもの）が表示される。「レシピをコピー」ボタンで、そのままXなどに貼れる。
   -->
@@ -837,8 +837,8 @@ function moveOptions(select, avail, jug, lnk) {
       if (m.id === "tc_airy" && m.id !== (jug && jug.currentId) && m.id !== (lnk && lnk.currentId) && (!lnk || lnk.prevId !== "5mp")) continue;
       // ジャンプ攻撃: 繋がるのは始動として選ぶ場合と、強サンライズ・ODサンフレアの直後だけ（選択中の技は外さない）
       if (JUMP_ATTACKS[m.id] && lnk && lnk.prevId && lnk.prevId !== "rise_h" && lnk.prevId !== "flare_od" && m.id !== (jug && jug.currentId) && m.id !== lnk.currentId) continue;
-      // ソーラーフレア: ジャンプ攻撃と同じで、空中ではODサンフレア・強サンライズ・SA2の直後だけ（地上キャンセル・始動は対象外。選択中の技は外さない）
-      if (m.id.startsWith("sflare") && lnk && lnk.prevId && jug && jug.jc !== null && lnk.prevId !== "flare_od" && lnk.prevId !== "rise_h" && lnk.prevId !== "6hp" && lnk.prevId.indexOf("sa2") !== 0 && m.id !== (jug && jug.currentId) && m.id !== lnk.currentId) continue;
+      // ソーラーフレア: ジャンプ攻撃と同じで、空中ではODサンフレア・強サンライズ・SA2の直後と弱サンフレア溜めの後だけ（弱溜め後にジャンプして出す形。地上キャンセル・始動は対象外。選択中の技は外さない）
+      if (m.id.startsWith("sflare") && lnk && lnk.prevId && jug && jug.jc !== null && lnk.prevId !== "flare_od" && lnk.prevId !== "flare_l" && lnk.prevId !== "rise_h" && lnk.prevId !== "6hp" && lnk.prevId.indexOf("sa2") !== 0 && m.id !== (jug && jug.currentId) && m.id !== lnk.currentId) continue;
       const o = document.createElement("option");
       o.value = m.id;
       o.textContent = m.name + "（" + m.cmd + "）";
