@@ -146,7 +146,9 @@
     <li>キャンセルの可否も判定し、地上でキャンセルできない必殺技やSAも候補に表示されなくなる。</li>
     <li>エアリートスは立ち中Pの次の行でのみ候補に表示される（立ち中Pからのタゲコン派生として扱う）。</li>
     <li>弱サンフレア・弱ソーラーフレア（溜め）はストック回復として候補に表示される。選ぶとストックが1個増え（上限4個）、後続の強／ODサンフレア・ソーラーフレアやSAのLvに反映される。攻撃判定はないため、コンボの補正やカウントは進まない。実戦ではSA2の光弾が飛んでいる間やコンボの締めの後など、長い猶予がある場面でしか溜められない点に注意すること。</li>
-    <li>中サンライズの後に続く技はなく、ODサンライズの後はSA2・SA3へのキャンセルのみ候補に残る。</li>
+    <li>中サンライズの後に続く技はなく、ODサンライズの後はSA2・SA3へのキャンセルのみ候補に残る。ODサンライズからSA2へキャンセルする場合は、最終段（700）がキャンセルされて当たらないため、最終段を除いた900（200+200+500）で計算する（SA3へのキャンセルは未確認のため全段で計算する）。</li>
+    <li>SA2サンオーダーの発動中に挟んだ中サンライズが空中拾いになる場合は、1段目（500）が当たらず最終段（700）だけが当たるものとして計算する。空中拾いの高さやコンボカウント次第では最終段も当たらない可能性があるが、その場合は警告表示にとどめ、断定はしない。</li>
+    <li>SA2サンオーダーには即時補正20%があり、光弾が当たった時点から後続の技にも累積する（最低保証40%はそのまま）。</li>
     <li>SA2サンオーダーは、発動後に光弾が当たるまでに挟む技の数（0〜3個）を選べる。光弾が当たった後はコンボカウント0から追撃できるものとして計算する。</li>
     <li>ジャンプ攻撃は、始動として選ぶ場合と強サンライズ・ODサンフレアの直後でのみ候補に表示される。</li>
     <li>前バニッシュ（前方）の後に続く技はない（攻撃が当たった場合、その後の追撃はできない）。</li>
@@ -223,9 +225,9 @@ const MOVES = [
   { id:"sa1_1", name:"SA1 サンシャイン Lv1", cmd:"236236K", cat:"sa", dmg:1900, sa:1, saLv:1 },
   { id:"sa1_2", name:"SA1 サンシャイン Lv2", cmd:"236236K(ホールド)", cat:"sa", dmg:2300, sa:1, saLv:1, stock:1 },
   { id:"sa1_3", name:"SA1 サンシャイン Lv3", cmd:"236236K(ホールド)", cat:"sa", dmg:2700, sa:1, saLv:1, stock:2 },
-  { id:"sa2_1", name:"SA2 サンオーダー Lv1（光弾3発）", cmd:"214214P", cat:"sa", dmg:1600, sa:2, saLv:2 },
-  { id:"sa2_2", name:"SA2 サンオーダー Lv2（光弾4発）", cmd:"214214P(ホールド)", cat:"sa", dmg:2400, sa:2, saLv:2, stock:1 },
-  { id:"sa2_3", name:"SA2 サンオーダー Lv3（光弾5発）", cmd:"214214P(ホールド)", cat:"sa", dmg:3400, sa:2, saLv:2, stock:2 },
+  { id:"sa2_1", name:"SA2 サンオーダー Lv1（光弾3発）", cmd:"214214P", cat:"sa", dmg:1600, sa:2, saLv:2, immediate:20 },
+  { id:"sa2_2", name:"SA2 サンオーダー Lv2（光弾4発）", cmd:"214214P(ホールド)", cat:"sa", dmg:2400, sa:2, saLv:2, immediate:20, stock:1 },
+  { id:"sa2_3", name:"SA2 サンオーダー Lv3（光弾5発）", cmd:"214214P(ホールド)", cat:"sa", dmg:3400, sa:2, saLv:2, immediate:20, stock:2 },
   { id:"sa3", name:"SA3 コズミックレイ", cmd:"236236P", cat:"sa", dmg:4000, sa:3, saLv:3 },
   { id:"ca", name:"CA コズミックレイ（体力25%以下）", cmd:"236236P", cat:"sa", dmg:4500, sa:3, saLv:3 },
   // システム
@@ -465,7 +467,7 @@ function computeCombo(db, init, picks) {
         const prof = jugProfile(move, lvIdx, ai);
         const rushedNormal = (pick.rush === "raw" || pick.rush === "cdr") && (move.cat === "normal" || move.cat === "command" || move.cat === "target");
         if (prof && !prof.missing) {
-          let hits = prof.hits;
+          let hits = atk.jugHits || prof.hits; // 部分ヒット（ODライズのSAキャンセル等）は当たる段だけ渡される
           if (rushedNormal) hits = hits.map(h => [0, 0, h[2] == null ? null : h[2] + 3]); // ラッシュ通常技は JS/JI=0・JL+3（SuperCombo Glossary）
           if (jc === null) {
             if (prof.launch) {
@@ -515,6 +517,7 @@ function computeCombo(db, init, picks) {
       else {
         if (atkIndex === 2 && firstStarter === 0) P += 10; // 通常始動補正
         P += atk.combo;
+        if (atk.immediate) P += atk.immediate; // 即時補正はその技から加算され、後続にも累積する（JP SA2の実例で確認）
       }
       prevHitCat = move.cat;
     };
@@ -567,7 +570,7 @@ function computeCombo(db, init, picks) {
     let sa2wait = 0;
     if (isSA2) {
       if (pendingSA2) { // 前のSA2の光弾が残っていたら、この行で先に当てる
-        applyAtk(pendingSA2.move, { label: pendingSA2.move.name + "\uFF08光弾ヒット\uFF09", dmg: pendingSA2.move.dmg, combo: 10, starter: 0, immediate: 0 }, 0, 0, pendingSA2.pick, row);
+        applyAtk(pendingSA2.move, { label: pendingSA2.move.name + "\uFF08光弾ヒット\uFF09", dmg: pendingSA2.move.dmg, combo: 10, starter: 0, immediate: 20 }, 0, 0, pendingSA2.pick, row);
         row.sa2Landed = true;
         pendingSA2 = null;
       }
@@ -589,6 +592,33 @@ function computeCombo(db, init, picks) {
                    starter: move.starter || 0, immediate: move.immediate || 0 }];
     }
 
+    // --- 部分ヒット ---
+    // ODサンライズ（200+200+500+700）は、SA2へのキャンセルが最終段（700）の当たる前にかかるため、
+    // 次の手がSA2の場合は最終段を除いた900で計算する（本人実測 2026-12-16 で確認。
+    // SA3へのキャンセルでも同じかは未確認のため、SA3の場合は全段のままにする）。
+    if (move.id === "rise_od" && attacks.length === 1) {
+      const nextPick = picks[pi + 1];
+      const nextLv = nextPick ? saLevelOf(nextPick.id) : 0;
+      if (nextLv === 2) {
+        attacks[0].dmg = 900;
+        attacks[0].label = move.name + "（最終段キャンセル）";
+        const prof = jugProfile(move, 0, 0);
+        if (prof && prof.hits) attacks[0].jugHits = prof.hits.slice(0, 3);
+        row.lvLabel = "SAキャンセルのため最終段（700）は当たらず、900で計算";
+      }
+    }
+    // 中サンライズ（500+700）は、SA2発動中に挟んで空中拾いになる場合、1段目（500）が当たらず
+    // 最終段（700）だけが当たる（本人実測 2026-12-16）。地上接続やSA2を挟まない空中拾い
+    // （実測ルート群では両段当たる）では全段で計算する。最終段がコンボカウント切れで
+    // 当たらない可能性は、ジャグル警告で知らせるにとどめる。
+    if (move.id === "rise_m" && attacks.length === 1 && pendingSA2 && jc !== null) {
+      attacks[0].dmg = 700;
+      attacks[0].label = move.name + "（空中拾い・最終段のみ）";
+      const prof = jugProfile(move, 0, 0);
+      if (prof && prof.hits) attacks[0].jugHits = prof.hits.slice(1);
+      row.lvLabel = "空中拾いのため1段目（500）は当たらず、700で計算";
+    }
+
     for (let ai = 0; ai < attacks.length; ai++) applyAtk(move, attacks[ai], ai, lvInfo ? lvInfo.lv - 1 : 0, pick, row);
     if (isSA2 && sa2wait > 0) {
       row.attacks.push({ label: move.name + "（発動）", rate: null, dmg: 0 });
@@ -597,7 +627,7 @@ function computeCombo(db, init, picks) {
     } else if (pendingSA2) {
       pendingSA2.inserted++;
       if (pendingSA2.inserted >= pendingSA2.wait) {
-        applyAtk(pendingSA2.move, { label: pendingSA2.move.name + "（光弾ヒット）", dmg: pendingSA2.move.dmg, combo: 10, starter: 0, immediate: 0 }, 0, 0, pendingSA2.pick, row);
+        applyAtk(pendingSA2.move, { label: pendingSA2.move.name + "（光弾ヒット）", dmg: pendingSA2.move.dmg, combo: 10, starter: 0, immediate: 20 }, 0, 0, pendingSA2.pick, row);
         row.sa2Landed = true;
         pendingSA2 = null;
       }
@@ -620,7 +650,7 @@ function computeCombo(db, init, picks) {
   }
   if (pendingSA2 && rows.length) {
     const lastRow = rows[rows.length - 1];
-    applyAtk(pendingSA2.move, { label: pendingSA2.move.name + "（光弾ヒット）", dmg: pendingSA2.move.dmg, combo: 10, starter: 0, immediate: 0 }, 0, 0, pendingSA2.pick, lastRow);
+    applyAtk(pendingSA2.move, { label: pendingSA2.move.name + "（光弾ヒット）", dmg: pendingSA2.move.dmg, combo: 10, starter: 0, immediate: 20 }, 0, 0, pendingSA2.pick, lastRow);
     lastRow.sa2Landed = true;
     lastRow.jwarn.push("SA2の光弾: 挟む技が " + pendingSA2.wait + " 個に足りないため、コンボの最後に当たる計算になっています");
     pendingSA2 = null;
