@@ -146,9 +146,10 @@
     <li>キャンセルの可否も判定し、地上でキャンセルできない必殺技やSAも候補に表示されなくなる。</li>
     <li>エアリートスは立ち中Pの次の行でのみ候補に表示される（立ち中Pからのタゲコン派生として扱う）。</li>
     <li>弱サンフレア・弱ソーラーフレア（溜め）はストック回復として候補に表示される。選ぶとストックが1個増え（上限4個）、後続の強／ODサンフレア・ソーラーフレアやSAのLvに反映される。攻撃判定はないため、コンボの補正やカウントは進まない。実戦ではSA2の光弾が飛んでいる間やコンボの締めの後など、長い猶予がある場面でしか溜められない点に注意すること。</li>
-    <li>中サンライズの後に続く技はなく、ODサンライズの後はSA2・SA3へのキャンセルのみ候補に残る。ODサンライズからSA2へキャンセルする場合は、最終段（700）がキャンセルされて当たらないため、最終段を除いた900（200+200+500）で計算する（SA3へのキャンセルは未確認のため全段で計算する）。</li>
-    <li>SA2サンオーダーの発動中に挟んだ中サンライズが空中拾いになる場合は、1段目（500）が当たらず最終段（700）だけが当たるものとして計算する。空中拾いの高さやコンボカウント次第では最終段も当たらない可能性があるが、その場合は警告表示にとどめ、断定はしない。2段とも当たる場合もあるため、中サンライズの行で当たる段（自動／両段／1段目のみ／最終段のみ）を選べる。自動の場合は、SA2発動中の空中拾いだけ最終段のみで計算し、それ以外は両段で計算する。</li>
+    <li>中サンライズの後に続く技はなく、ODサンライズの後はSA2・SA3へのキャンセルのみ候補に残る。ODサンライズからSA2・SA3へキャンセルする場合は、最終段（700）の当たる前にキャンセルがかかるため最終段は当たらず、最終段を除いた900（200+200+500）で計算する。</li>
+    <li>SA2サンオーダーの発動中に挟んだ中サンライズが空中拾いになる場合は、1段目（500）が当たらず最終段（700）だけが当たるものとして計算する。空中拾いの高さやコンボカウント次第では最終段も当たらない可能性があるが、その場合は警告表示にとどめ、断定はしない。2段とも当たる場合もあるため、中サンライズの行で当たる段（自動／両段／1段目のみ／最終段のみ）を選べる。自動の場合は、SA2発動中の空中拾いは最終段のみで計算するが、地上接続のODサンライズからSA2へキャンセルして挟む中アシストコンボ形では両段で計算し、それ以外も両段で計算する。</li>
     <li>SA2サンオーダーには即時補正20%があり、光弾が当たった時点から後続の技にも累積する（最低保証40%はそのまま）。</li>
+    <li>空中追撃のグロータッチはラッシュ前提で計算する。ノーマルグロータッチは相手がダウン復帰して繋がらないため、空中で選んだ場合は生ラッシュ（ドライブ-1本、ドライブラッシュ乗算補正×0.85）を自動で付ける。地上接続のグロータッチには付けない。すでにドライブラッシュ補正が有効な場合は二重に付けない。</li>
     <li>SA2サンオーダーは、発動後に光弾が当たるまでに挟む技の数（0〜3個）を選べる。光弾が当たった後はコンボカウント0から追撃できるものとして計算する。</li>
     <li>ジャンプ攻撃は、始動として選ぶ場合と強サンライズ・ODサンフレアの直後でのみ候補に表示される。</li>
     <li>前バニッシュ（前方）の後に続く技はない（攻撃が当たった場合、その後の追撃はできない）。</li>
@@ -438,7 +439,9 @@ function computeCombo(db, init, picks) {
   let total = 0;
   const rows = [];
   const flow = [];
-  let pendingSA2 = null; // SA2発動済みで光弾がまだ当たっていない状態 {move, wait, inserted, pick}
+  let pendingSA2 = null; // SA2発動済みで光弾がまだ当たっていない状態 {move, wait, inserted, pick, assistRiseBoth}
+  let prevPickId = null;   // 直前の行の技ID（中アシストコンボ形の自動判定用）
+  let prevRowJcBefore = null; // 直前の行の開始時点のジャグルカウント（null=地上接続）
 
     // 1攻撃分の処理（ダメージ・補正・ジャグル）。SA2の光弾ヒットもここを通す
     const applyAtk = (move, atk, ai, lvIdx, pick, row) => {
@@ -530,9 +533,18 @@ function computeCombo(db, init, picks) {
     if (!move) { row.after = { drive, sa, stock }; rows.push(row); continue; }
 
     // --- ラッシュ（この技の前に使用） ---
-    if (pick.rush && pick.rush !== "none") {
-      const cost = pick.rush === "cdr" ? 3 : 1;
-      if (pick.rush === "raw" && drive < 0.5) {
+    // 空中追撃のグロータッチはラッシュ前提（本人裁定 2026-12-16）: ノーマルでは相手が
+    // ダウン復帰して繋がらないため、「グロータッチ」と書かれたルートは基本的に
+    // ラッシュグロータッチを指す。空中（jc !== null）でラッシュ指定がなく、ドライブ
+    // ラッシュ補正もまだ有効でない場合は、生ラッシュ（ドライブ-1、×0.85）を自動で付ける。
+    let effRush = pick.rush;
+    if (move.id === "tc_glow" && jc !== null && (!effRush || effRush === "none") && !drActive) {
+      effRush = "raw";
+      row.lvLabel = "ラッシュグロータッチ前提（ドライブ-1、×0.85）";
+    }
+    if (effRush && effRush !== "none") {
+      const cost = effRush === "cdr" ? 3 : 1;
+      if (effRush === "raw" && drive < 0.5) {
         row.warn.push("ドライブゲージ不足（生ラッシュは0.5本未満では使用できません）");
       } else if (drive <= 0) {
         row.warn.push("ドライブゲージ不足（ラッシュ）");
@@ -540,7 +552,7 @@ function computeCombo(db, init, picks) {
         if (drive < cost) row.burnout = true; // ゲージが少しでも残っていれば、不足してもバーンアウトして使用できる（実機仕様）
         drive -= cost;
         if (drive < 0) drive = 0;
-        if (pi >= 1) drActive = true; // コンボ中のラッシュはその技から ×0.85（初段の生ラッシュ始動は不適用）
+        if (pi >= 1 || startMode !== "none") drActive = true; // コンボ中のラッシュはその技から ×0.85（初段の生ラッシュ始動は不適用。始動条件ありの初段はコンボ中扱い）
       }
     }
     // --- 技のコスト ---
@@ -593,13 +605,13 @@ function computeCombo(db, init, picks) {
     }
 
     // --- 部分ヒット ---
-    // ODサンライズ（200+200+500+700）は、SA2へのキャンセルが最終段（700）の当たる前にかかるため、
-    // 次の手がSA2の場合は最終段を除いた900で計算する（本人実測 2026-12-16 で確認。
-    // SA3へのキャンセルでも同じかは未確認のため、SA3の場合は全段のままにする）。
+    // ODサンライズ（200+200+500+700）は、SA2・SA3へのキャンセルが最終段（700）の当たる前に
+    // かかるため、次の手がSA2・SA3（CA含む）の場合は最終段を除いた900で計算する
+    // （本人実測・裁定 2026-12-16 で確認。最終段は必ず当たらない）。
     if (move.id === "rise_od" && attacks.length === 1) {
       const nextPick = picks[pi + 1];
       const nextLv = nextPick ? saLevelOf(nextPick.id) : 0;
-      if (nextLv === 2) {
+      if (nextLv === 2 || nextLv === 3) {
         attacks[0].dmg = 900;
         attacks[0].label = move.name + "（最終段キャンセル）";
         const prof = jugProfile(move, 0, 0);
@@ -608,11 +620,14 @@ function computeCombo(db, init, picks) {
       }
     }
     // 中サンライズ（500+700）は、SA2発動中に挟んで空中拾いになる場合、1段目（500）が当たらず
-    // 最終段（700）だけが当たる（本人実測 2026-12-16）。地上接続やSA2を挟まない空中拾い
-    // （実測ルート群では両段当たる）では全段で計算する。最終段がコンボカウント切れで
-    // 当たらない可能性は、ジャグル警告で知らせるにとどめる。
+    // 最終段（700）だけが当たることがある（本人実測 2026-12-16）。ただし地上接続の
+    // ODサンライズからSA2へキャンセルして挟む中アシストコンボ形（しゃがみ中P＞ODサンライズ＞
+    // SA2＞中サンライズ）では両段当たる（神ゲー攻略の表示値2980/3300/3700と一致）。
+    // 地上接続やSA2を挟まない空中拾い（実測ルート群では両段当たる）でも全段で計算する。
+    // 最終段がコンボカウント切れで当たらない可能性は、ジャグル警告で知らせるにとどめる。
     // 段数は高さ・タイミングで変わるため、行ごとに選べる（pick.riseSeg）。
-    // 自動（既定）: SA2発動中の空中拾いだけ最終段のみ、それ以外は両段。
+    // 自動（既定）: SA2発動中の空中拾いは最終段のみ。ただし中アシストコンボ形
+    // （直前のODサンライズが地上接続で、挟む最初の技が中サンライズ）は両段。それ以外は両段。
     if (move.id === "rise_m" && attacks.length === 1) {
       const seg = pick.riseSeg || "auto";
       const prof = jugProfile(move, 0, 0);
@@ -621,7 +636,7 @@ function computeCombo(db, init, picks) {
         attacks[0].label = move.name + "（1段目のみ）";
         if (prof && prof.hits) attacks[0].jugHits = prof.hits.slice(0, 1);
         row.lvLabel = "1段目（500）のみで計算";
-      } else if (seg === "second" || (seg === "auto" && pendingSA2 && jc !== null)) {
+      } else if (seg === "second" || (seg === "auto" && pendingSA2 && jc !== null && !(pendingSA2.assistRiseBoth && pendingSA2.inserted === 0))) {
         attacks[0].dmg = 700;
         attacks[0].label = move.name + "（最終段のみ）";
         if (prof && prof.hits) attacks[0].jugHits = prof.hits.slice(1);
@@ -633,7 +648,7 @@ function computeCombo(db, init, picks) {
     if (isSA2 && sa2wait > 0) {
       row.attacks.push({ label: move.name + "（発動）", rate: null, dmg: 0 });
       row.lvLabel = "光弾は " + sa2wait + " 個の技を挟んだ後に当たります";
-      pendingSA2 = { move, wait: sa2wait, inserted: 0, pick };
+      pendingSA2 = { move, wait: sa2wait, inserted: 0, pick, assistRiseBoth: prevPickId === "rise_od" && prevRowJcBefore === null };
     } else if (pendingSA2) {
       pendingSA2.inserted++;
       if (pendingSA2.inserted >= pendingSA2.wait) {
@@ -656,6 +671,8 @@ function computeCombo(db, init, picks) {
       }
     }
     row.after = { drive, sa, stock };
+    prevPickId = pick.id;
+    prevRowJcBefore = row.jcBefore;
     rows.push(row);
   }
   if (pendingSA2 && rows.length) {
