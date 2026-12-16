@@ -147,7 +147,7 @@
     <li>エアリートスは立ち中Pの次の行でのみ候補に表示される（立ち中Pからのタゲコン派生として扱う）。</li>
     <li>弱サンフレア・弱ソーラーフレア（溜め）はストック回復として候補に表示される。選ぶとストックが1個増え（上限4個）、後続の強／ODサンフレア・ソーラーフレアやSAのLvに反映される。攻撃判定はないため、コンボの補正やカウントは進まない。実戦ではSA2の光弾が飛んでいる間やコンボの締めの後など、長い猶予がある場面でしか溜められない点に注意すること。</li>
     <li>中サンライズの後に続く技はなく、ODサンライズの後はSA2・SA3へのキャンセルのみ候補に残る。ODサンライズからSA2へキャンセルする場合は、最終段（700）がキャンセルされて当たらないため、最終段を除いた900（200+200+500）で計算する（SA3へのキャンセルは未確認のため全段で計算する）。</li>
-    <li>SA2サンオーダーの発動中に挟んだ中サンライズが空中拾いになる場合は、1段目（500）が当たらず最終段（700）だけが当たるものとして計算する。空中拾いの高さやコンボカウント次第では最終段も当たらない可能性があるが、その場合は警告表示にとどめ、断定はしない。</li>
+    <li>SA2サンオーダーの発動中に挟んだ中サンライズが空中拾いになる場合は、1段目（500）が当たらず最終段（700）だけが当たるものとして計算する。空中拾いの高さやコンボカウント次第では最終段も当たらない可能性があるが、その場合は警告表示にとどめ、断定はしない。2段とも当たる場合もあるため、中サンライズの行で当たる段（自動／両段／1段目のみ／最終段のみ）を選べる。自動の場合は、SA2発動中の空中拾いだけ最終段のみで計算し、それ以外は両段で計算する。</li>
     <li>SA2サンオーダーには即時補正20%があり、光弾が当たった時点から後続の技にも累積する（最低保証40%はそのまま）。</li>
     <li>SA2サンオーダーは、発動後に光弾が当たるまでに挟む技の数（0〜3個）を選べる。光弾が当たった後はコンボカウント0から追撃できるものとして計算する。</li>
     <li>ジャンプ攻撃は、始動として選ぶ場合と強サンライズ・ODサンフレアの直後でのみ候補に表示される。</li>
@@ -611,12 +611,22 @@ function computeCombo(db, init, picks) {
     // 最終段（700）だけが当たる（本人実測 2026-12-16）。地上接続やSA2を挟まない空中拾い
     // （実測ルート群では両段当たる）では全段で計算する。最終段がコンボカウント切れで
     // 当たらない可能性は、ジャグル警告で知らせるにとどめる。
-    if (move.id === "rise_m" && attacks.length === 1 && pendingSA2 && jc !== null) {
-      attacks[0].dmg = 700;
-      attacks[0].label = move.name + "（空中拾い・最終段のみ）";
+    // 段数は高さ・タイミングで変わるため、行ごとに選べる（pick.riseSeg）。
+    // 自動（既定）: SA2発動中の空中拾いだけ最終段のみ、それ以外は両段。
+    if (move.id === "rise_m" && attacks.length === 1) {
+      const seg = pick.riseSeg || "auto";
       const prof = jugProfile(move, 0, 0);
-      if (prof && prof.hits) attacks[0].jugHits = prof.hits.slice(1);
-      row.lvLabel = "空中拾いのため1段目（500）は当たらず、700で計算";
+      if (seg === "first") {
+        attacks[0].dmg = 500;
+        attacks[0].label = move.name + "（1段目のみ）";
+        if (prof && prof.hits) attacks[0].jugHits = prof.hits.slice(0, 1);
+        row.lvLabel = "1段目（500）のみで計算";
+      } else if (seg === "second" || (seg === "auto" && pendingSA2 && jc !== null)) {
+        attacks[0].dmg = 700;
+        attacks[0].label = move.name + "（最終段のみ）";
+        if (prof && prof.hits) attacks[0].jugHits = prof.hits.slice(1);
+        row.lvLabel = seg === "second" ? "最終段（700）のみで計算" : "空中拾いのため1段目（500）は当たらず、700で計算（段数は行で変更可）";
+      }
     }
 
     for (let ai = 0; ai < attacks.length; ai++) applyAtk(move, attacks[ai], ai, lvInfo ? lvInfo.lv - 1 : 0, pick, row);
@@ -692,6 +702,8 @@ function buildRecipe(result, picks, counterMode) {
     let name = RECIPE_NAME[move.id] || move.name;
     if (move.stockAuto) name += "Lv" + resolveLv(move, row.before.stock).lv;
     if (move.id.indexOf("sa2") === 0 && picks[i] && (picks[i].sa2wait || 0) > 0) name += "発動";
+    if (move.id === "rise_m" && row.attacks.length && row.attacks[0].label.indexOf("最終段のみ") >= 0) name += "（最終段のみ）";
+    if (move.id === "rise_m" && row.attacks.length && row.attacks[0].label.indexOf("1段目のみ") >= 0) name += "（1段目のみ）";
     const rush = (picks[i] && picks[i].rush) || "none";
     if (rush === "cdr" && lastMoveToken >= 0) tokens[lastMoveToken] += "ラッシュ";
     if (rush === "raw") name = "ラッシュ" + name;
@@ -924,6 +936,15 @@ function render() {
         cb.addEventListener("change", () => { picks[i].saCancel = cb.checked; render(); });
         lab.appendChild(cb); lab.appendChild(document.createTextNode(" 必殺技からキャンセル（補正+10）"));
         div.appendChild(lab);
+      }
+      // 中サンライズ: 当たる段の選択（高さ・タイミングで変わるため手動でも選べる）
+      if (move.id === "rise_m") {
+        const ss = document.createElement("select");
+        const so = [["auto","当たる段：自動"],["both","両段（500+700）"],["first","1段目のみ（500）"],["second","最終段のみ（700）"]];
+        for (const [v, t] of so) { const o = document.createElement("option"); o.value = v; o.textContent = t; ss.appendChild(o); }
+        ss.value = pick.riseSeg || "auto";
+        ss.addEventListener("change", () => { picks[i].riseSeg = ss.value; render(); });
+        div.appendChild(ss);
       }
       // 結果
       const res = document.createElement("span"); res.className = "res";
