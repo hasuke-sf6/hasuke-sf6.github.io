@@ -154,6 +154,7 @@
 - ジャンプ攻撃は、始動として選ぶ場合と強サンライズ・ODサンフレアの直後でのみ候補に表示される。
 - 前バニッシュ（前方）の後に続く技はない（攻撃が当たった場合、その後の追撃はできない）。
 - ソーラーフレアはジャンプ攻撃と同じ扱いで、空中ではODサンフレア・強サンライズ・SA2の直後でのみ候補に表示される。
+- ドライブゲージは、技がヒットした時の回復値（公式フレーム表「Dゲージ増加」/10000本）だけを加算する。時間経過の自動回復は含めない。OD技・SA・DIの回復値は0で、OD技の後に当てた通常技・必殺技（例: しゃがみ強P+0.2本、ルミナスアッパー+0.2+0.25本）は回復する（本人実機確認 2026-12-16）。ドライブラッシュ（生・キャンセル）を使ったコンボではヒット回復が止まる。弱サンフレア・弱ソーラーフレアはストック上限時にドライブ+0.3本（公式フレーム表）。
 - 合計ダメージの下に、共有用のレシピ文字列（技名を「>」でつなぎ、末尾に合計ダメージを付けたもの）が表示される。「レシピをコピー」ボタンで、そのままXなどに貼れる。
   -->
   <h2>注意点</h2>
@@ -162,6 +163,7 @@
     <li>ODサンライズからSA2・SA3へキャンセルすると、最終段は当たらない前提で計算しています。</li>
     <li>中サンライズは、当たる段をその行で選べます。空中で拾う時は、最終段だけ当たることが多いです。</li>
     <li>SA2をモダン入力で出すと、光弾が当たった後の技にもモダン補正がかかります（補正の下限では8%になります）。入力方法はSA2の行で切り替えられます。</li>
+    <li>技がヒットするとドライブゲージが少し回復します。OD技とSAは回復せず、ドライブラッシュを使ったコンボでは回復しません。</li>
     <li>空中追撃のグロータッチは、ラッシュ前提で計算しています。</li>
     <li>弱サンフレアの溜めは、長い猶予がある場面でしかできません。候補に出ていても、実戦で溜められるかは別です。</li>
     <li>ヒット時有利の表示は目安です。キャンセルで繋いだ時は、実際の猶予とは違います。</li>
@@ -175,63 +177,64 @@
 // === ENGINE START ===
 "use strict";
 // 技データ: starter=始動補正(ポイント), combo=コンボ補正(フレーム表表記値・基本10込み), immediate=即時補正
+// driveGain=ヒット時のドライブゲージ増加量（本。公式フレーム表「Dゲージ増加」/10000。OD技・SA・DIは0）
 // dmgLv/starterLv/comboLv はストック数で自動決定するLv制の技（配列は Lv1,Lv2,Lv3）
 // segments はターゲットコンボ（各段が別カウント）
 const MOVES = [
   // 通常技
-  { id:"5lp", name:"ライトタッチ（立ち弱P）", cmd:"5LP", cat:"normal", dmg:300, starter:20 },
-  { id:"5lk", name:"プチリフト（立ち弱K）", cmd:"5LK", cat:"normal", dmg:300, starter:20 },
-  { id:"5mp", name:"スタートーチ（立ち中P）", cmd:"5MP", cat:"normal", dmg:600 },
-  { id:"5mk", name:"スタークリップ（立ち中K）", cmd:"5MK", cat:"normal", dmg:700 },
-  { id:"5hp", name:"ステラーウェーブ（立ち強P）", cmd:"5HP", cat:"normal", dmg:900, starter:20 },
-  { id:"5hk", name:"シューティングスター（立ち強K・2ヒット）", cmd:"5HK", cat:"normal", dmg:800 },
-  { id:"2lp", name:"リトルスター（しゃがみ弱P）", cmd:"2LP", cat:"normal", dmg:300, starter:20 },
-  { id:"2lk", name:"リトルワイプ（しゃがみ弱K）", cmd:"2LK", cat:"normal", dmg:200, starter:20 },
-  { id:"2mp", name:"アンダートーチ（しゃがみ中P）", cmd:"2MP", cat:"normal", dmg:600 },
-  { id:"2mk", name:"ミルキーウェイ（しゃがみ中K）", cmd:"2MK", cat:"normal", dmg:500, starter:20 },
-  { id:"2hp", name:"ステラーリング（しゃがみ強P）", cmd:"2HP", cat:"normal", dmg:800 },
-  { id:"2hk", name:"オービットキック（しゃがみ強K）", cmd:"2HK", cat:"normal", dmg:900 },
-  { id:"jlp", name:"ライトパット（ジャンプ弱P）", cmd:"j.LP", cat:"normal", dmg:300 },
-  { id:"jlk", name:"プチトリック（ジャンプ弱K）", cmd:"j.LK", cat:"normal", dmg:300 },
-  { id:"jmp", name:"スタービーコン（ジャンプ中P）", cmd:"j.MP", cat:"normal", dmg:600 },
-  { id:"jmk", name:"タイニーメテオ（ジャンプ中K）", cmd:"j.MK", cat:"normal", dmg:500 },
-  { id:"jhp", name:"タコクライン（ジャンプ強P）", cmd:"j.HP", cat:"normal", dmg:800 },
-  { id:"jhk", name:"サテライトアーク（ジャンプ強K）", cmd:"j.HK", cat:"normal", dmg:800 },
+  { id:"5lp", name:"ライトタッチ（立ち弱P）", cmd:"5LP", cat:"normal", dmg:300, starter:20, driveGain:.025 },
+  { id:"5lk", name:"プチリフト（立ち弱K）", cmd:"5LK", cat:"normal", dmg:300, starter:20, driveGain:.025 },
+  { id:"5mp", name:"スタートーチ（立ち中P）", cmd:"5MP", cat:"normal", dmg:600, driveGain:.15 },
+  { id:"5mk", name:"スタークリップ（立ち中K）", cmd:"5MK", cat:"normal", dmg:700, driveGain:.2 },
+  { id:"5hp", name:"ステラーウェーブ（立ち強P）", cmd:"5HP", cat:"normal", dmg:900, starter:20, driveGain:.3 },
+  { id:"5hk", name:"シューティングスター（立ち強K・2ヒット）", cmd:"5HK", cat:"normal", dmg:800, driveGain:.35 },
+  { id:"2lp", name:"リトルスター（しゃがみ弱P）", cmd:"2LP", cat:"normal", dmg:300, starter:20, driveGain:.025 },
+  { id:"2lk", name:"リトルワイプ（しゃがみ弱K）", cmd:"2LK", cat:"normal", dmg:200, starter:20, driveGain:.025 },
+  { id:"2mp", name:"アンダートーチ（しゃがみ中P）", cmd:"2MP", cat:"normal", dmg:600, driveGain:.15 },
+  { id:"2mk", name:"ミルキーウェイ（しゃがみ中K）", cmd:"2MK", cat:"normal", dmg:500, starter:20, driveGain:.1 },
+  { id:"2hp", name:"ステラーリング（しゃがみ強P）", cmd:"2HP", cat:"normal", dmg:800, driveGain:.2 },
+  { id:"2hk", name:"オービットキック（しゃがみ強K）", cmd:"2HK", cat:"normal", dmg:900, driveGain:.3 },
+  { id:"jlp", name:"ライトパット（ジャンプ弱P）", cmd:"j.LP", cat:"normal", dmg:300, driveGain:.05 },
+  { id:"jlk", name:"プチトリック（ジャンプ弱K）", cmd:"j.LK", cat:"normal", dmg:300, driveGain:.05 },
+  { id:"jmp", name:"スタービーコン（ジャンプ中P）", cmd:"j.MP", cat:"normal", dmg:600, driveGain:.1 },
+  { id:"jmk", name:"タイニーメテオ（ジャンプ中K）", cmd:"j.MK", cat:"normal", dmg:500, driveGain:.1 },
+  { id:"jhp", name:"タコクライン（ジャンプ強P）", cmd:"j.HP", cat:"normal", dmg:800, driveGain:.2 },
+  { id:"jhk", name:"サテライトアーク（ジャンプ強K）", cmd:"j.HK", cat:"normal", dmg:800, driveGain:.2 },
   // 特殊技
-  { id:"6mp", name:"サンブライト", cmd:"6MP", cat:"command", dmg:600 },
-  { id:"6hp", name:"ヘイローステップ", cmd:"6HP", cat:"command", dmg:900 },
+  { id:"6mp", name:"サンブライト", cmd:"6MP", cat:"command", dmg:600, driveGain:.15 },
+  { id:"6hp", name:"ヘイローステップ", cmd:"6HP", cat:"command", dmg:900, driveGain:.2 },
   // ターゲットコンボ（各段別カウント）
-  { id:"tc_airy", name:"エアリートス（5MP＞MK）", cmd:"5MP>MK", cat:"target", dmg:700, combo:20 },
+  { id:"tc_airy", name:"エアリートス（5MP＞MK）", cmd:"5MP>MK", cat:"target", dmg:700, combo:20, driveGain:.15 },
   { id:"tc_glow", name:"グロータッチ（4MK＞HP）", cmd:"4MK>HP", cat:"target",
-    segments:[ {label:"4MK", dmg:700, combo:10}, {label:"HP", dmg:800, combo:10} ] },
+    segments:[ {label:"4MK", dmg:700, combo:10, driveGain:.2}, {label:"HP", dmg:800, combo:10, driveGain:.2} ] },
   { id:"tc_lumi", name:"ルミナスアッパー（4HP＞HP）", cmd:"4HP>HP", cat:"target",
-    segments:[ {label:"4HP", dmg:800, combo:10}, {label:"HP", dmg:800, combo:10} ] },
+    segments:[ {label:"4HP", dmg:800, combo:10, driveGain:.2}, {label:"HP", dmg:800, combo:10, driveGain:.25} ] },
   { id:"tc_leap", name:"サテライトリープ（空中 j.HK＞HK）", cmd:"j.HK>HK", cat:"target",
-    segments:[ {label:"HK", dmg:600, combo:10} ] },
+    segments:[ {label:"HK", dmg:600, combo:10, driveGain:.2} ] },
   // 投げ
-  { id:"throw_f", name:"ストレンジナックル（前投げ）", cmd:"LP+LK", cat:"throw", dmg:1200, immediate:20, isThrow:true },
-  { id:"throw_b", name:"グラビティードロップ（後ろ投げ）", cmd:"4+LP+LK", cat:"throw", dmg:1200, immediate:20, isThrow:true },
+  { id:"throw_f", name:"ストレンジナックル（前投げ）", cmd:"LP+LK", cat:"throw", dmg:1200, immediate:20, isThrow:true, driveGain:.2 },
+  { id:"throw_b", name:"グラビティードロップ（後ろ投げ）", cmd:"4+LP+LK", cat:"throw", dmg:1200, immediate:20, isThrow:true, driveGain:.2 },
   // 必殺技
-  { id:"shoot_l", name:"弱サンシュート", cmd:"236LP", cat:"special", dmg:700, starter:20, combo:20 },
-  { id:"shoot_m", name:"中サンシュート", cmd:"236MP", cat:"special", dmg:700, starter:20, combo:20 },
-  { id:"shoot_h", name:"強サンシュート", cmd:"236HP", cat:"special", dmg:700, starter:20, combo:20 },
+  { id:"shoot_l", name:"弱サンシュート", cmd:"236LP", cat:"special", dmg:700, starter:20, combo:20, driveGain:.1 },
+  { id:"shoot_m", name:"中サンシュート", cmd:"236MP", cat:"special", dmg:700, starter:20, combo:20, driveGain:.1 },
+  { id:"shoot_h", name:"強サンシュート", cmd:"236HP", cat:"special", dmg:700, starter:20, combo:20, driveGain:.1 },
   { id:"shoot_od", name:"ODサンシュート", cmd:"236PP", cat:"special", dmg:1000, starter:20, combo:20, drive:2 },
   { id:"flare_l", name:"弱サンフレア（溜め・ストック+1）", cmd:"214LP", cat:"special", dmg:0, noHit:true, stockGain:1 },
-  { id:"flare_m", name:"中サンフレア Lv1", cmd:"214MP", cat:"special", dmg:900, starter:30, combo:20 },
-  { id:"flare_h", name:"強サンフレア（ストックで自動Lv）", cmd:"214HP", cat:"special", dmgLv:[900,1100,1350], starter:30, combo:20, stockAuto:true },
+  { id:"flare_m", name:"中サンフレア Lv1", cmd:"214MP", cat:"special", dmg:900, starter:30, combo:20, driveGain:.2 },
+  { id:"flare_h", name:"強サンフレア（ストックで自動Lv）", cmd:"214HP", cat:"special", dmgLv:[900,1100,1350], starter:30, combo:20, driveGainLv:[.2,.2,.3], stockAuto:true },
   { id:"flare_od", name:"ODサンフレア（ストックで自動Lv）", cmd:"214PP", cat:"special", dmgLv:[1100,1350,1800], starter:30, combo:20, drive:2, stockAuto:true },
   { id:"sflare_l", name:"弱ソーラーフレア（空中・溜め・ストック+1）", cmd:"空中214LP", cat:"special", dmg:0, noHit:true, stockGain:1 },
-  { id:"sflare_m", name:"中ソーラーフレア Lv1（空中）", cmd:"空中214MP", cat:"special", dmg:900, starter:20 },
-  { id:"sflare_h", name:"強ソーラーフレア（空中・ストックで自動Lv）", cmd:"空中214HP", cat:"special", dmgLv:[900,1100,1350], starterLv:[20,20,30], stockAuto:true },
+  { id:"sflare_m", name:"中ソーラーフレア Lv1（空中）", cmd:"空中214MP", cat:"special", dmg:900, starter:20, driveGain:.2 },
+  { id:"sflare_h", name:"強ソーラーフレア（空中・ストックで自動Lv）", cmd:"空中214HP", cat:"special", dmgLv:[900,1100,1350], starterLv:[20,20,30], driveGainLv:[.2,.2,.3], stockAuto:true },
   { id:"sflare_od", name:"ODソーラーフレア（空中・ストックで自動Lv）", cmd:"空中214PP", cat:"special", dmgLv:[1100,1350,1800], starterLv:[20,20,30], comboLv:[10,10,15], drive:2, stockAuto:true },
-  { id:"rise_l", name:"弱サンライズ", cmd:"236LK", cat:"special", dmg:1000, starter:20 },
-  { id:"rise_m", name:"中サンライズ", cmd:"236MK", cat:"special", dmg:1200, combo:20 },
-  { id:"rise_h", name:"強サンライズ", cmd:"236HK", cat:"special", dmg:1300, starter:20, combo:20 },
+  { id:"rise_l", name:"弱サンライズ", cmd:"236LK", cat:"special", dmg:1000, starter:20, driveGain:.2 },
+  { id:"rise_m", name:"中サンライズ", cmd:"236MK", cat:"special", dmg:1200, combo:20, driveGain:.3 },
+  { id:"rise_h", name:"強サンライズ", cmd:"236HK", cat:"special", dmg:1300, starter:20, combo:20, driveGain:.225 },
   { id:"rise_od", name:"ODサンライズ", cmd:"236KK", cat:"special", dmg:1600, combo:20, drive:2 },
-  { id:"veil", name:"サンヴェール（当身成功時）", cmd:"22K", cat:"special", dmg:1000 },
+  { id:"veil", name:"サンヴェール（当身成功時）", cmd:"22K", cat:"special", dmg:1000, driveGain:.3 },
   { id:"veil_od", name:"ODサンヴェール（当身成功時）", cmd:"22KK", cat:"special", dmg:1200, drive:2 },
-  { id:"vanish_u", name:"サンバニッシュ（上方）", cmd:"2KKK", cat:"special", dmg:1100, starter:20, combo:20 },
-  { id:"vanish_f", name:"サンバニッシュ（前方）", cmd:"6KKK", cat:"special", dmg:1000 },
+  { id:"vanish_u", name:"サンバニッシュ（上方）", cmd:"2KKK", cat:"special", dmg:1100, starter:20, combo:20, driveGain:.2 },
+  { id:"vanish_f", name:"サンバニッシュ（前方）", cmd:"6KKK", cat:"special", dmg:1000, driveGain:.2 },
   // SA
   { id:"sa1_1", name:"SA1 サンシャイン Lv1", cmd:"236236K", cat:"sa", dmg:1900, sa:1, saLv:1 },
   { id:"sa1_2", name:"SA1 サンシャイン Lv2", cmd:"236236K(ホールド)", cat:"sa", dmg:2300, sa:1, saLv:1, stock:1 },
@@ -257,6 +260,7 @@ function resolveLv(move, stock) {
     starter: move.starterLv ? move.starterLv[idx] : (move.starter || 0),
     combo: move.comboLv ? move.comboLv[idx] : (move.combo !== undefined ? move.combo : 10),
     stockCost: idx,
+    driveGain: move.driveGainLv ? move.driveGainLv[idx] : (move.driveGain || 0),
   };
 }
 
@@ -438,6 +442,7 @@ function computeCombo(db, init, picks) {
   let P = 0;                 // 累積加算ペナルティ
   let drActive = false;      // DR補正 ×0.85 が有効か
   let sa2ModernProp = false; // SA2をモダン（SP入力）で出した場合、光弾ヒット後の全技に×0.8が伝播する
+  let driveGainLocked = false; // ドライブラッシュ（生・キャンセル）を使ったコンボでは、ヒット時のドライブ回復が止まる
   let atkIndex = 0;          // 当たった攻撃の通し番号（TCは各段カウント、溜め技は数えない）
   let firstStarter = 0;      // 初段の始動補正
   let prevHitCat = null;     // 直前に当たった技のカテゴリ（SA3キャンセル判定用）
@@ -479,6 +484,9 @@ function computeCombo(db, init, picks) {
         if (move.isThrow) { if (counter0 === "pc") dmg = Math.floor(dmg * 1.7 + 1e-9); }
         else if (!move.saLv) { dmg = Math.floor(dmg * 1.2 + 1e-9); }
       }
+      // ヒット時のドライブ回復（技ごとの設定値。時間経過の自動回復は含めない）。
+      // OD技・SA・DIは回復値0。ドライブラッシュを使ったコンボでは回復しない（本人実測・仕様確認 2026-12-16）。
+      if (!driveGainLocked && atk.driveGain) drive = Math.min(6, Math.round((drive + atk.driveGain) * 1000) / 1000);
       row.attacks.push({ label: atk.label, rate, dmg });
       flow.push(rate + "%");
       row.dmg += dmg; total += dmg;
@@ -572,8 +580,9 @@ function computeCombo(db, init, picks) {
         row.warn.push("ドライブゲージ不足（ラッシュ）");
       } else {
         if (drive < cost) row.burnout = true; // ゲージが少しでも残っていれば、不足してもバーンアウトして使用できる（実機仕様）
-        drive -= cost;
+        drive = Math.round((drive - cost) * 1000) / 1000;
         if (drive < 0) drive = 0;
+        driveGainLocked = true; // ラッシュを使ったコンボでは以降ヒット回復なし
         if (pi >= 1 || startMode !== "none") drActive = true; // コンボ中のラッシュはその技から ×0.85（初段の生ラッシュ始動は不適用。始動条件ありの初段はコンボ中扱い）
       }
     }
@@ -589,14 +598,19 @@ function computeCombo(db, init, picks) {
     }
     if (move.drive) {
       if (drive > 0 && drive < move.drive) row.burnout = true; // ゲージが残っていれば、不足してもバーンアウトして発動できる（実機仕様）
-      drive -= move.drive;
+      drive = Math.round((drive - move.drive) * 1000) / 1000;
       if (drive < 0) { if (!row.burnout) row.warn.push("ドライブゲージ不足"); drive = 0; }
     }
     if (move.sa) { sa -= move.sa; if (sa < 0) row.warn.push("SAゲージ不足"); }
     if (move.stockGain) {
       const stockBeforeGain = stock;
       stock = Math.min(4, stock + move.stockGain); // ストック上限は4個
-      row.lvLabel = stock > stockBeforeGain ? "ストック+" + (stock - stockBeforeGain) + "（上限4個）" : "ストックは上限4個のため増えません";
+      if (stock > stockBeforeGain) {
+        row.lvLabel = "ストック+" + (stock - stockBeforeGain) + "（上限4個）";
+      } else {
+        drive = Math.min(6, Math.round((drive + 0.3) * 1000) / 1000); // ストック上限時はDゲージ3000回復（公式フレーム表）
+        row.lvLabel = "ストックは上限4個のため、ドライブ+0.3本";
+      }
     }
 
     // --- SA2（サンオーダー）: 発動と光弾ヒットを分ける。光弾は挟んだ技の直後に当たる ---
@@ -616,14 +630,14 @@ function computeCombo(db, init, picks) {
       attacks = [];
     } else if (move.segments) {
       attacks = move.segments.map(s => ({ label: move.name + " " + s.label, dmg: s.dmg, combo: s.combo,
-                                          starter: move.starter || 0, immediate: 0 }));
+                                          starter: move.starter || 0, immediate: 0, driveGain: s.driveGain || 0 }));
     } else if (move.noHit) {
       attacks = [];
     } else if (lvInfo) {
-      attacks = [{ label: move.name, dmg: lvInfo.dmg, combo: lvInfo.combo, starter: lvInfo.starter, immediate: 0 }];
+      attacks = [{ label: move.name, dmg: lvInfo.dmg, combo: lvInfo.combo, starter: lvInfo.starter, immediate: 0, driveGain: lvInfo.driveGain }];
     } else {
       attacks = [{ label: move.name, dmg: move.dmg, combo: (move.combo !== undefined ? move.combo : 10),
-                   starter: move.starter || 0, immediate: move.immediate || 0 }];
+                   starter: move.starter || 0, immediate: move.immediate || 0, driveGain: move.driveGain || 0 }];
     }
 
     if (isSA2 && sa2wait === 0 && attacks.length === 1) attacks[0].sa2Hit = true; // すぐ当たるSA2も伝播の起点
