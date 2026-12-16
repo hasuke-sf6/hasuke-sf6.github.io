@@ -145,7 +145,7 @@
 - キャンセルの可否も判定し、地上でキャンセルできない必殺技やSAも候補に表示されなくなる。
 - エアリートスは立ち中Pの次の行でのみ候補に表示される（立ち中Pからのタゲコン派生として扱う）。
 - 弱サンフレア・弱ソーラーフレア（溜め）はストック回復として候補に表示される。選ぶとストックが1個増え（上限4個）、後続の強／ODサンフレア・ソーラーフレアやSAのLvに反映される。攻撃判定はないため、コンボの補正やカウントは進まない。実戦ではSA2の光弾が飛んでいる間やコンボの締めの後など、長い猶予がある場面でしか溜められない点に注意すること。
-- 中サンライズの後に続く技はなく、ODサンライズの後はSA2・SA3へのキャンセルのみ候補に残る。ODサンライズからSA2・SA3へキャンセルする場合は、最終段（700）の当たる前にキャンセルがかかるため最終段は当たらず、最終段を除いた900（200+200+500）で計算する。
+- 中サンライズの後に続く技はなく（SA2の光弾が残っている／その行で当たった場合だけ例外。本人実機確認 2026-12-16「中サンライズ以降も、SA2がない限り何も入らない」）、ODサンライズの後はSA2・SA3へのキャンセルのみ候補に残る（本人実機確認 2026-12-16「ODサンライズも、SA2/SA3キャンセル以外は何も入らない」）。弱フレア溜め（ストック回復）は締めの後にも選べる。ODサンライズからSA2・SA3へキャンセルする場合は、最終段（700）の当たる前にキャンセルがかかるため最終段は当たらず、最終段を除いた900（200+200+500）で計算する。
 - SA2サンオーダーの発動中に挟んだ中サンライズが空中拾いになる場合は、1段目（500）が当たらず最終段（700）だけが当たるものとして計算する。空中拾いの高さやコンボカウント次第では最終段も当たらない可能性があるが、その場合は警告表示にとどめ、断定はしない。2段とも当たる場合もあるため、中サンライズの行で当たる段（自動／両段／1段目のみ／最終段のみ）を選べる。自動の場合は、SA2発動中の空中拾いは最終段のみで計算するが、地上接続のODサンライズからSA2へキャンセルして挟む中アシストコンボ形では両段で計算し、それ以外も両段で計算する。
 - SA2サンオーダーには即時補正20%があり、光弾が当たった時点から後続の技にも累積する（最低保証40%はそのまま）。
 - SA2サンオーダーをモダン（SP入力）で出すと、光弾が当たった後の技全部にモダン補正×0.8が伝播する（SA2自体は最低保証40%を下回らない）。コマンド入力の技にも伝播するが、もともとSP入力の技に二重には乗らない。光弾が当たるまでに挟んだ技には伝播しない。SA2の行でSP入力／コマンド入力を選べる。
@@ -153,6 +153,7 @@
 - SA2サンオーダーは、発動後に光弾が当たるまでに挟む技の数（0〜3個）を選べる。発動中に挟む技は相手が空中でも当たるものとして計算し、コンボカウントの警告は出さない。光弾が当たった後はコンボカウント0から追撃できるものとして計算する。
 - ジャンプ攻撃は、始動として選ぶ場合と強サンライズ・ODサンフレアの直後でのみ候補に表示される。
 - 前バニッシュ（前方）の後に続く技はない（攻撃が当たった場合、その後の追撃はできない）。
+- 上バニッシュ（上方）の後は浮きが低く、基本はSA1・ラッシュ立ち中P・弱／中／ODサンライズまで（本人実機確認 2026-12-16。2026-11-22裁定とも一致）。前方バニッシュは候補に出さない。グロータッチは実在ルートのエンコーディング（#16 上バニッシュ＞ラッシュグロータッチ）があるため候補から外さず、選んだ行に警告を出す（端の長いコンボでは繋がらなかった。条件で変わる可能性あり）。他の追撃（強フレア・立ち強K等）も実在ルートにあるため一律除外はしない。
 - ソーラーフレアはジャンプ攻撃と同じ扱いで、空中ではODサンフレア・強サンライズ・SA2の直後と、弱サンフレア溜め（ストック回復）の後でのみ候補に表示される（弱溜め後にジャンプして出す形。本人指示 2026-12-16）。
 - ドライブゲージは、技がヒットした時の回復値（公式フレーム表「Dゲージ増加」/10000本）だけを加算する。時間経過の自動回復は含めない。OD技・SA・DIの回復値は0で、OD技の後に当てた通常技・必殺技（例: しゃがみ強P+0.2本、ルミナスアッパー+0.2+0.25本）は回復する（本人実機確認 2026-12-16）。コンボ中にドライブラッシュ（生・キャンセル）を組み込むとヒット回復が止まるが、生ラッシュ始動のコンボには制限が掛からない（shu氏解説、にんど氏まとめ、SLASH氏実測まとめで一致。文献確認 2026-12-16）。弱サンフレア・弱ソーラーフレアはストック上限時にドライブ+0.3本（公式フレーム表）。
 - 合計ダメージの下に、共有用のレシピ文字列（技名を「>」でつなぎ、末尾に合計ダメージを付けたもの）が表示される。「レシピをコピー」ボタンで、そのままXなどに貼れる。
@@ -165,6 +166,8 @@
     <li>SA2をモダン入力で出すと、光弾が当たった後の技にもモダン補正がかかります（補正の下限では8%になります）。入力方法はSA2の行で切り替えられます。</li>
     <li>技がヒットするとドライブゲージが少し回復します。OD技とSAは回復せず、コンボ中にドライブラッシュを使うと回復しません。</li>
     <li>空中追撃のグロータッチは、ラッシュ前提で計算しています。</li>
+    <li>サンバニッシュ上方からは、SA1・ラッシュ立ち中P・弱／中／ODサンライズが基本です。</li>
+    <li>中サンライズとODサンライズの後は、基本つながりません。ODサンライズからはSA2・SA3へのキャンセルだけです。</li>
     <li>弱サンフレアの溜めは、長い猶予がある場面でしかできません。候補に出ていても、実戦で溜められるかは別です。</li>
     <li>ヒット時有利の表示は目安です。キャンセルで繋いだ時は、実際の猶予とは違います。</li>
   </ul>
@@ -423,11 +426,22 @@ function cdrWouldConnect(move, ctx) {
 // 中サンライズは相手を叩き落とすので、その後は続かない。ODサンライズも同様だが、SA2/SA3への
 // キャンセルだけは可能（cancel 欄: SA2 SA3、3段目のみ）。強サンライズは浮かせるので対象外。
 // 弱サンライズは相手が高く浮いている場合のみ続くため、ジャグル判定に任せて対象外にする。
+// 中サンライズの後は、SA2の光弾が残っている（挟んだ技として光弾待ち）／その行で光弾が当たった場合を
+// 除き、何も入らない（本人実機確認 2026-12-16）。中アシコン完走形（ODライズ＞SA2発動＞中ライズ＞
+// 光弾ヒット＞追撃）を候補から外さないための例外で、ctx.prevSa2Pending / ctx.prevSa2Landed で判定する。
+// ODサンライズの後もSA2・SA3キャンセル以外は何も入らない（本人実機確認 2026-12-16）。
+// 上バニッシュの後は浮きが低く、基本はSA1・ラッシュ立ち中P・弱／中／ODサンライズまで
+// （本人実機確認 2026-12-16。端候補の前方バニッシュ挿入5755・グロータッチ挿入5805はいずれも不成立）。
+// ただし実在ルートのエンコーディングには上バニッシュ＞ラッシュグロータッチ（#16）・強フレア（#32）・
+// 立ち強K（#70）もあり、端／中央やコンボの長さで変わる可能性があるため、一律除外は前方バニッシュだけに
+// とどめる（前方バニッシュへの接続は実在ルートにも無く、発生36Fで浮きに間に合わない）。
+// グロータッチは候補に残し、選んだ行に警告を出す（computeCombo 側）。
 function enderCandidateBlocked(move, ctx) {
   if (!move || !ctx || !ctx.prevId) return false;
   if (move.noHit) return false; // 溜め技（ストック回復）は締めの後にも選べる（実在ルート #102 前バニッシュ＞弱フレア、#139 中ライズ＞弱フレア）
-  if (ctx.prevId === "rise_m") return true;
+  if (ctx.prevId === "rise_m") return !(ctx.prevSa2Pending || ctx.prevSa2Landed);
   if (ctx.prevId === "vanish_f") return true;
+  if (ctx.prevId === "vanish_u" && move.id === "vanish_f") return true;
   if (ctx.prevId === "rise_od") {
     const lv = saLevelOf(move.id);
     return !(move.cat === "sa" && (lv === 2 || lv === 3));
@@ -460,6 +474,8 @@ function computeCombo(db, init, picks) {
   const flow = [];
   let pendingSA2 = null; // SA2発動済みで光弾がまだ当たっていない状態 {move, wait, inserted, pick, assistRiseBoth}
   let prevPickId = null;   // 直前の行の技ID（中アシストコンボ形の自動判定用）
+  let prevRowSa2PendingBefore = false; // 直前の行の開始時点でSA2光弾待ちだったか（中ライズ後の例外判定用）
+  let prevRowSa2Landed = false;        // 直前の行でSA2光弾が当たったか（同上）
   let prevRowJcBefore = null; // 直前の行の開始時点のジャグルカウント（null=地上接続）
 
     // 1攻撃分の処理（ダメージ・補正・ジャグル）。SA2の光弾ヒットもここを通す
@@ -561,6 +577,21 @@ function computeCombo(db, init, picks) {
                   attacks: [], dmg: 0, warn: [], jwarn: [], burnout: false, jcBefore: jc, sa2PendingBefore: !!pendingSA2, linkAdv: null, sa2Landed: false,
                   before: { drive, sa, stock }, after: null, lvLabel: "" };
     if (!move) { row.after = { drive, sa, stock }; rows.push(row); continue; }
+    // 上バニッシュ後の前方バニッシュ／グロータッチは、本人実機確認（2026-12-16、端の長いコンボ）では
+    // 繋がらなかった。上バニッシュからは基本SA1・ラッシュ立ち中P・弱／中／ODサンライズまで。
+    // グロータッチは実在ルートのエンコーディング（#16）があるため候補からは外さず、警告にとどめる。
+    if (prevPickId === "vanish_u" && (move.id === "vanish_f" || move.id === "tc_glow")) {
+      row.warn.push("上バニッシュ後の" + (move.id === "vanish_f" ? "前方バニッシュ" : "グロータッチ") + "は、実機確認では繋がりませんでした（上バニッシュからは基本SA1・ラッシュ立ち中P・弱／中／ODサンライズまで）");
+    }
+    // 中サンライズの後は、SA2の光弾がない限り何も入らない（本人実機確認 2026-12-16）。
+    // ODサンライズの後も、SA2・SA3キャンセル以外は何も入らない（同日確認）。
+    // 弱フレア溜め（ストック回復）は攻撃ではないため対象外。
+    if (prevPickId === "rise_m" && !move.noHit && !prevRowSa2PendingBefore && !prevRowSa2Landed) {
+      row.warn.push("中サンライズの後は、SA2の光弾がない限り繋がりません（実機確認）");
+    }
+    if (prevPickId === "rise_od" && !move.noHit && !(move.cat === "sa" && (saLevelOf(move.id) === 2 || saLevelOf(move.id) === 3))) {
+      row.warn.push("ODサンライズの後は、SA2・SA3キャンセル以外は繋がりません（実機確認）");
+    }
 
     // --- ラッシュ（この技の前に使用） ---
     // 空中追撃のグロータッチはラッシュ前提（本人裁定 2026-12-16）: ノーマルでは相手が
@@ -710,6 +741,8 @@ function computeCombo(db, init, picks) {
     row.after = { drive, sa, stock };
     prevPickId = pick.id;
     prevRowJcBefore = row.jcBefore;
+    prevRowSa2PendingBefore = row.sa2PendingBefore;
+    prevRowSa2Landed = row.sa2Landed;
     rows.push(row);
   }
   if (pendingSA2 && rows.length) {
@@ -912,8 +945,10 @@ function render() {
       ? { jc: result.endJc, stock: result.end.stock, rush: slotRush, currentId: null, sa2Pending: false }
       : { jc: rowRes.jcBefore, stock: rowRes.before.stock, rush: pick.rush || "none", currentId: pick.id, sa2Pending: !!rowRes.sa2PendingBefore };
     const lnkCtx = isSlot
-      ? { adv: result.endLinkAdv, prevId: picks.length ? picks[picks.length - 1].id : null, rush: slotRush, currentId: null, pc5hk: counterMode === "pc" && picks.length === 1 && picks[0].id === "5hk" }
-      : { adv: i > 0 ? result.rows[i - 1].linkAdv : null, prevId: i > 0 ? picks[i - 1].id : null, rush: pick.rush || "none", currentId: pick.id, pc5hk: counterMode === "pc" && i === 1 && picks.length > 0 && picks[0].id === "5hk" };
+      ? { adv: result.endLinkAdv, prevId: picks.length ? picks[picks.length - 1].id : null, rush: slotRush, currentId: null, pc5hk: counterMode === "pc" && picks.length === 1 && picks[0].id === "5hk",
+          prevSa2Pending: picks.length ? !!result.rows[picks.length - 1].sa2PendingBefore : false, prevSa2Landed: picks.length ? !!result.rows[picks.length - 1].sa2Landed : false }
+      : { adv: i > 0 ? result.rows[i - 1].linkAdv : null, prevId: i > 0 ? picks[i - 1].id : null, rush: pick.rush || "none", currentId: pick.id, pc5hk: counterMode === "pc" && i === 1 && picks.length > 0 && picks[0].id === "5hk",
+          prevSa2Pending: i > 0 ? !!result.rows[i - 1].sa2PendingBefore : false, prevSa2Landed: i > 0 ? !!result.rows[i - 1].sa2Landed : false };
     moveOptions(sel, avail, jugCtx, lnkCtx);
     if (pick) sel.value = pick.id;
     sel.addEventListener("change", () => {
