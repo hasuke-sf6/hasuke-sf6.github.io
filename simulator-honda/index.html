@@ -70,7 +70,7 @@
 <body>
 <main>
   <h1>コンボダメージシミュレーター（エドモンド本田）</h1>
-  <p class="sub">エドモンド本田のコンボダメージを計算するシミュレーターです。技をつなぐと、補正率とダメージ、ゲージ残量が変わります。1段目では、スタンやドライブインパクトの後の追撃も選べます。</p>
+  <p class="sub">エドモンド本田のコンボダメージを計算するシミュレーターです。技をつなぐと、補正率とダメージ、ゲージ残量が変わります。1段目では、カウンターやスタン、ドライブインパクト後の追撃も選べます。</p>
 
   <h2>初期条件</h2>
   <div class="panel">
@@ -107,12 +107,12 @@
 
   <h2>コンボ</h2>
   <div>
-    <span style="font-size:0.88rem;color:#8a8578;">プリセット（基本コンボ）:</span><br>
+    <span style="font-size:0.88rem;color:#8a8578;">プリセット（基本コンボ）：</span><br>
     <button class="preset-btn" data-preset="weak">小技基本（1100）</button>
     <button class="preset-btn" data-preset="tep">立ち中P→鉄砲（1980）</button>
     <button class="preset-btn" data-preset="cdr">ラッシュ大砲系（3093）</button>
     <button class="preset-btn" data-preset="sa3">立ち中P→弱張り手→SA3（4300）</button>
-    <button class="preset-btn" data-preset="light">下小K始動SA3（3000）</button> <button class="preset-btn" data-preset="odc">OD張り手コスパ（2790）</button> <button class="preset-btn" data-preset="daigaku">肩屋OD張り手大学（3090）</button>
+    <button class="preset-btn" data-preset="light">しゃがみ弱K始動SA3（3000）</button> <button class="preset-btn" data-preset="odc">OD張り手コスパ（2790）</button> <button class="preset-btn" data-preset="daigaku">肩屋OD張り手大学（3090）</button>
     <button class="preset-btn" id="btn-reset">リセット</button>
   </div>
   <div id="rows"></div>
@@ -150,16 +150,16 @@
   -->
   <h2>注意点</h2>
   <ul class="notes">
-    <li>繋がらない技は、次の一手の候補に出てきません。部分ヒットになりそうなルートには警告が出ますが、タイミングや間合いまでは見ていません。実機とずれることもあるので、最後はトレーニングモードで確かめてください。</li>
+    <li>繋がらない技は、基本的に次の一手の候補に出てきません。部分ヒットになりそうなルートには警告が出ますが、タイミングや間合いまでは見ていません。実機とずれることもあるので、最後はトレーニングモードで確かめてください。</li>
     <li>多段ヒット技は合計ダメージで計算しています。実機とは数ポイントずれることがあります。</li>
-    <li>肩屋入り状態の百裂張り手は、「肩屋入り版」の方を選んでください。肩屋入りを選んでも、状態は自動で引き継がれません。</li>
-    <li>頭突きは、近距離で全段当たった場合のダメージです。遠いところで当たると下がります。</li>
-    <li>モダンのワンボタン頭突きは中頭突き固定です。SP入力の補正は、各行で切り替えられます。</li>
-    <li>技がヒットするとドライブゲージが少し回復します。OD技とSAは回復せず、コンボ中にドライブラッシュを使うと回復しません。</li>
-    <li>ヒット時有利の表示は目安です。キャンセルで繋いだ時は、実際の猶予とは違います。</li>
+    <li>肩屋入り中の張り手は、技名の頭に「肩屋入り」が付いた方を選んでください。先に「肩屋入り」を選んでも、自動では切り替わりません。肩屋入り中だけ繋がる、立ち中Kなどからの張り手キャンセルは未対応です。</li>
+    <li>頭突きは近距離で全段当てた場合のダメージです。遠くで当たると下がります。</li>
+    <li>モダンのワンボタン頭突きは中頭突き固定で、SP入力の補正（×0.8）がかかります。入力方法は各行で切り替えられます。百貫落としはワンボタンで出せないので、コマンド入力の方を選んでください。</li>
+    <li>技がヒットするとドライブゲージが少し回復します（時間経過の回復は含みません）。OD技・SA・DI自体は回復しません。コンボの途中でドライブラッシュを挟むと、それ以降は回復しなくなります（生ラッシュ始動は回復します）。</li>
+    <li>ヒット時有利の表示は目安です。キャンセルで繋いだ場合の猶予とは違います。</li>
   </ul>
 
-  
+  <p><a href="../index.html">← トップへ戻る</a></p>
   <footer>Street Fighter is a trademark of CAPCOM. This is a fan-made, unofficial notes site.</footer>
 </main>
 
@@ -490,15 +490,15 @@ function computeCombo(db, init, picks) {
             });
             if (isJumpAttack(move)) { connected = hits.length; whiffs.length = 0; lastConnJs = hits.length ? hits[hits.length - 1][0] : null; } // ジャンプ攻撃は対象外: 全段当たるものとして JC だけ進める
             if (connected === 0) {
-              row.jwarn.push("コンボカウント: " + atk.label + " が当たらない（全段のJLが JC " + jc + " 未満）— 実機ではこのルートは成立しない");
+              row.jwarn.push(atk.label + "は当たりません（コンボカウント不足）。実機ではこのルートは繋がりません");
               row.juggleInvalid = true; juggleInvalid = true;
             } else {
               if (whiffs.length) {
                 if (whiffs.indexOf(hits.length - 1) >= 0 && prof.launch) {
-                  row.jwarn.push("コンボカウント: " + atk.label + " の最終段が当たらない（JL < JC " + jc + "）— 浮かせが成立せず、実機ではこのルートは成立しない");
+                  row.jwarn.push(atk.label + "の最終段が当たりません（コンボカウント不足）。実機ではこのルートは繋がりません");
                   row.juggleInvalid = true; juggleInvalid = true;
                 } else {
-                  row.jwarn.push("コンボカウント: " + atk.label + " の " + whiffs.map(i => (i + 1) + "段目").join("・") + " が当たらない（JL < JC " + jc + "）— 部分ヒットになり、実ダメージは表示より下がる");
+                  row.jwarn.push(atk.label + "の" + whiffs.map(i => (i + 1) + "段目").join("・") + "が当たりません。部分ヒットになるので、実ダメージは表示より下がります");
                 }
               }
               if (prof.vanish || prof.sa2) jc = 0;
@@ -859,7 +859,7 @@ function render() {
       // 始動条件（1段目の行で選ぶ。値は counterMode が保持するので、行の追加・削除では消えない。当たり方と追撃始動は排他）
       const cl = document.createElement("span"); cl.className = "res"; cl.textContent = "始動条件："; div.appendChild(cl);
       const cs = document.createElement("select"); cs.className = "counter";
-      const co = [["none","通常ヒット"],["ch","カウンターヒット（初段×1.2）"],["pc","パニッシュカウンター（初段×1.2／投げ×1.7）"],["stun","スタン（気絶）後の追撃（補正80%から）"],["di","DIクリーンヒット後の追撃（補正80%から）"],["splat","DI壁ドン後の追撃（補正80%から・コンボカウント0）"],["wall","DIガード壁ドン後の追撃（全体×0.8）"]];
+      const co = [["none","通常ヒット"],["ch","カウンターヒット（初段×1.2）"],["pc","パニッシュカウンター（初段×1.2）"],["stun","スタン（気絶）後の追撃（補正80%から）"],["di","DIクリーンヒット後の追撃（補正80%から）"],["splat","DI壁ドン後の追撃（補正80%から・コンボカウント0）"],["wall","DIガード壁ドン後の追撃（全体×0.8）"]];
       for (const [v, t] of co) { const o = document.createElement("option"); o.value = v; o.textContent = t; cs.appendChild(o); }
       cs.value = counterMode;
       cs.addEventListener("change", () => { counterMode = cs.value; render(); });
@@ -913,14 +913,14 @@ function render() {
         const st = document.createElement("div"); st.className = "state"; st.textContent = rowRes.lvLabel; div.appendChild(st);
       }
       const st = document.createElement("div"); st.className = "state";
-      st.innerHTML = "この技の後: ドライブ " + rowRes.after.drive.toFixed(1) + " 本 / SA " + rowRes.after.sa + " 本"
+      st.innerHTML = "この技の後：ドライブ " + rowRes.after.drive.toFixed(1) + " 本 / SA " + rowRes.after.sa + " 本"
         + (rowRes.linkAdv != null ? " ／ ヒット時有利 " + advHtml(rowRes.linkAdv) : "");
       div.appendChild(st);
       if (rowRes.burnout) {
         const bd = document.createElement("div"); bd.className = "note-bo"; bd.textContent = "ドライブゲージを使い切ってバーンアウトします"; div.appendChild(bd);
       }
       for (const w of rowRes.warn) {
-        const wd = document.createElement("div"); wd.className = "warn"; wd.textContent = "⚠ " + w + "（この技は選べないはずの状態）"; div.appendChild(wd);
+        const wd = document.createElement("div"); wd.className = "warn"; wd.textContent = "⚠ " + w; div.appendChild(wd);
       }
       for (const w of (rowRes.jwarn || [])) {
         const wd = document.createElement("div"); wd.className = "warn"; wd.textContent = "⚠ " + w; div.appendChild(wd);
@@ -930,7 +930,7 @@ function render() {
   }
   $("total").textContent = result.total.toLocaleString();
   $("end-gauges").textContent = "残り ドライブ " + result.end.drive.toFixed(1) + " 本／SA " + result.end.sa + " 本" + (result.rows.some(r => r.burnout) ? "（バーンアウト）" : "");
-  $("flow").textContent = result.flow.length ? "補正率の流れ: " + result.flow.join(" → ") : "";
+  $("flow").textContent = result.flow.length ? "補正率の流れ：" + result.flow.join(" → ") : "";
   currentRecipe = buildRecipe(result, picks, counterMode);
   $("recipe").textContent = currentRecipe;
   $("recipe-label").style.display = currentRecipe ? "" : "none";
