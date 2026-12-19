@@ -151,6 +151,7 @@
   <h2>注意点</h2>
   <ul class="notes">
     <li>繋がらない技は、基本的に次の一手の候補に出てきません。部分ヒットになりそうなルートには警告が出ますが、タイミングや間合いまでは見ていません。実機とずれることもあるので、最後はトレーニングモードで確かめてください。</li>
+    <li>1段目からの繋ぎは、持続当てで入るケースを考慮して候補を広く出しています。</li>
     <li>多段ヒット技は合計ダメージで計算しています。実機とは数ポイントずれることがあります。</li>
     <li>肩屋入り中の張り手は、技名の頭に「肩屋入り」が付いた方を選んでください。先に「肩屋入り」を選んでも、自動では切り替わりません。肩屋入り中だけ繋がる、立ち中Kなどからの張り手キャンセルは未対応です。</li>
     <li>頭突きは近距離で全段当てた場合のダメージです。遠くで当たると下がります。</li>
@@ -333,6 +334,7 @@ const PC_CRUMPLE = { "5hp": true };
 const LIGHT_IDS = { "5lp": true, "2lp": true, "5lk": true, "2lk": true };
 function linkCandidateBlocked(move, ctx) {
   if (!move || !ctx || ctx.adv == null) return false;
+  if (ctx.firstLink) return false; // 初段（1段目）からの繋ぎは持続当てで入るケースがあるためリンク判定をしない（2026-12-17調整後、本人裁定 2026-12-19）
   if (ctx.rush === "raw" || ctx.rush === "cdr") return false;
   if (move.cat !== "normal" && move.cat !== "command" && move.cat !== "target") return false;
   const L = LINK[move.id];
@@ -822,8 +824,8 @@ function render() {
       ? { jc: result.endJc, stock: result.end.stock, rush: slotRush, currentId: null }
       : { jc: rowRes.jcBefore, stock: rowRes.before.stock, rush: pick.rush || "none", currentId: pick.id };
     const lnkCtx = isSlot
-      ? { adv: result.endLinkAdv, prevId: picks.length ? picks[picks.length - 1].id : null, rush: slotRush, currentId: null, pc5hk: counterMode === "pc" && picks.length === 1 && picks[0].id === "5hp" }
-      : { adv: i > 0 ? result.rows[i - 1].linkAdv : null, prevId: i > 0 ? picks[i - 1].id : null, rush: pick.rush || "none", currentId: pick.id, pc5hk: counterMode === "pc" && i === 1 && picks.length > 0 && picks[0].id === "5hp" };
+      ? { adv: result.endLinkAdv, prevId: picks.length ? picks[picks.length - 1].id : null, rush: slotRush, currentId: null, firstLink: picks.length === 1, pc5hk: counterMode === "pc" && picks.length === 1 && picks[0].id === "5hp" }
+      : { adv: i > 0 ? result.rows[i - 1].linkAdv : null, prevId: i > 0 ? picks[i - 1].id : null, rush: pick.rush || "none", currentId: pick.id, firstLink: i === 1, pc5hk: counterMode === "pc" && i === 1 && picks.length > 0 && picks[0].id === "5hp" };
     moveOptions(sel, avail, jugCtx, lnkCtx);
     if (pick) sel.value = pick.id;
     sel.addEventListener("change", () => {

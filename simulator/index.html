@@ -138,6 +138,7 @@
   <!-- 内部仕様メモ（保守用。表示はしない。2026-12-16に注意点だけ表示へ整理）
 - コンボカウントも判定し、空中で最初のヒットが当たらなくなる技は次の一手の候補に表示されなくなる。
 - 地上の通常技同士の繋ぎ（リンク）もフレーム表で判定し、繋がらない通常技は候補に表示されなくなる。
+- ただし初段（1段目）からの繋ぎはリンク判定をしない。2026-12-17調整で持続当てにより本来は入らない接続が入るケースが増えたため（本人裁定 2026-12-19）。
 - ドライブラッシュキャンセルで繋がる通常技も候補に表示される。その技を選ぶと、その行にキャンセルラッシュ（ドライブ-3本）が自動で付く。前の技がドライブラッシュキャンセルできない場合は候補に出ない。空き行で先にラッシュを選ぶこともできる。
 - キャンセルラッシュは、ドライブゲージが少しでも（0.1本でも）残っていれば使用でき、その場合はバーンアウトする。生ラッシュは0.5本未満では使用できない。
 - 弱攻撃から弱攻撃へは連打キャンセルで繋がるため、フレーム表のヒット時有利が足りない場合でも候補に表示される。
@@ -163,6 +164,7 @@
   <h2>注意点</h2>
   <ul class="notes">
     <li>繋がらない技は、次の一手の候補に出てきません。部分ヒットになりそうなルートには警告が出ますが、タイミングや間合いまでは見ていません。実機とずれることもあるので、最後はトレーニングモードで確かめてください。</li>
+    <li>1段目からの繋ぎは、持続当てで入るケースを考慮して候補を広く出しています。</li>
     <li>ODサンライズからSA2・SA3へキャンセルすると、最終段は当たらない前提で計算しています。</li>
     <li>中サンライズは、当たる段をその行で選べます。空中で拾う時は、最終段だけ当たることが多いです。</li>
     <li>SA2をモダン入力で出すと、光弾が当たった後の技にもモダン補正がかかります（補正の下限では8%になります）。入力方法はSA2の行で切り替えられます。</li>
@@ -349,6 +351,7 @@ const PC_CRUMPLE = { "5hp": true };
 const LIGHT_IDS = { "5lp": true, "2lp": true, "5lk": true, "2lk": true };
 function linkCandidateBlocked(move, ctx) {
   if (!move || !ctx || ctx.adv == null) return false;
+  if (ctx.firstLink) return false; // 初段（1段目）からの繋ぎは持続当てで入るケースがあるためリンク判定をしない（2026-12-17調整後、本人裁定 2026-12-19）
   if (ctx.rush === "raw" || ctx.rush === "cdr") return false;
   if (move.cat !== "normal" && move.cat !== "command" && move.cat !== "target") return false;
   const L = LINK[move.id];
@@ -981,9 +984,9 @@ function render() {
       ? { jc: result.endJc, stock: result.end.stock, rush: slotRush, currentId: null, sa2Pending: false }
       : { jc: rowRes.jcBefore, stock: rowRes.before.stock, rush: pick.rush || "none", currentId: pick.id, sa2Pending: !!rowRes.sa2PendingBefore };
     const lnkCtx = isSlot
-      ? { adv: result.endLinkAdv, prevId: picks.length ? picks[picks.length - 1].id : null, rush: slotRush, currentId: null, pc5hk: counterMode === "pc" && picks.length === 1 && picks[0].id === "5hk",
+      ? { adv: result.endLinkAdv, prevId: picks.length ? picks[picks.length - 1].id : null, rush: slotRush, currentId: null, firstLink: picks.length === 1, pc5hk: counterMode === "pc" && picks.length === 1 && picks[0].id === "5hk",
           prevSa2Pending: picks.length ? !!result.rows[picks.length - 1].sa2PendingBefore : false, prevSa2Landed: picks.length ? !!result.rows[picks.length - 1].sa2Landed : false }
-      : { adv: i > 0 ? result.rows[i - 1].linkAdv : null, prevId: i > 0 ? picks[i - 1].id : null, rush: pick.rush || "none", currentId: pick.id, pc5hk: counterMode === "pc" && i === 1 && picks.length > 0 && picks[0].id === "5hk",
+      : { adv: i > 0 ? result.rows[i - 1].linkAdv : null, prevId: i > 0 ? picks[i - 1].id : null, rush: pick.rush || "none", currentId: pick.id, firstLink: i === 1, pc5hk: counterMode === "pc" && i === 1 && picks.length > 0 && picks[0].id === "5hk",
           prevSa2Pending: i > 0 ? !!result.rows[i - 1].sa2PendingBefore : false, prevSa2Landed: i > 0 ? !!result.rows[i - 1].sa2Landed : false };
     moveOptions(sel, avail, jugCtx, lnkCtx);
     if (pick) sel.value = pick.id;
