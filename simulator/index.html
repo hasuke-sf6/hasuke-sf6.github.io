@@ -174,7 +174,7 @@
     <li>空中追撃のグロータッチは、ラッシュ前提で計算しています。</li>
     <li>サンバニッシュ上方からは、SA1・ラッシュ立ち中P・弱／中／ODサンライズが基本です。</li>
     <li>中サンライズとODサンライズの後は、基本つながりません。ODサンライズからはSA2・SA3へのキャンセルだけです。</li>
-    <li>弱サンフレアの溜めは、長い猶予がある場面でしかできません。候補に出ていても、実戦で溜められるかは別です。</li>
+    <li>弱サンフレアの溜めは、長い猶予がある場面でしかできません。候補に出ていても、実戦で溜められるかは別です。候補では×1〜×4を1行で選べます。</li>
     <li>ヒット時有利の表示は目安です。キャンセルで繋いだ時は、実際の猶予とは違います。</li>
   </ul>
 
@@ -672,14 +672,17 @@ function computeCombo(db, init, picks) {
     }
     if (move.sa) { sa -= move.sa; if (sa < 0) row.warn.push("SAゲージ不足"); }
     if (move.stockGain) {
-      const stockBeforeGain = stock;
-      stock = Math.min(4, stock + move.stockGain); // ストック上限は4個
-      if (stock > stockBeforeGain) {
-        row.lvLabel = "ストック+" + (stock - stockBeforeGain) + "（上限4個）";
-      } else {
-        drive = Math.min(6, Math.round((drive + 0.3) * 1000) / 1000); // ストック上限時はDゲージ3000回復（公式フレーム表）
-        row.lvLabel = "ストックは上限4個のため、ドライブ+0.3本";
+      // 弱サンフレアの ×n は、1回ずつの適用（上限4個・上限時はドライブ+0.3本）を n 回繰り返したのと同じ扱い
+      const times = move.id === "flare_l" ? (pick.count || 1) : 1;
+      let gainedStock = 0, gainedDrive = 0;
+      for (let t = 0; t < times; t++) {
+        if (stock < 4) { stock = Math.min(4, stock + move.stockGain); gainedStock += move.stockGain; }
+        else { drive = Math.min(6, Math.round((drive + 0.3) * 1000) / 1000); gainedDrive += 0.3; } // ストック上限時はDゲージ3000回復（公式フレーム表）
       }
+      gainedDrive = Math.round(gainedDrive * 10) / 10;
+      if (gainedStock > 0 && gainedDrive > 0) row.lvLabel = "ストック+" + gainedStock + "（上限4個）、ドライブ+" + gainedDrive + "本";
+      else if (gainedStock > 0) row.lvLabel = "ストック+" + gainedStock + "（上限4個）";
+      else if (gainedDrive > 0) row.lvLabel = "ストックは上限4個のため、ドライブ+" + gainedDrive + "本";
     }
 
     // --- SA2（サンオーダー）: 発動と光弾ヒットを分ける。光弾は挟んだ技の直後に当たる ---
@@ -826,6 +829,7 @@ function buildRecipe(result, picks, counterMode) {
     if (!move) continue;
     let name = RECIPE_NAME[move.id] || move.name;
     if (move.stockAuto) name += "Lv" + resolveLv(move, row.before.stock).lv;
+    if (move.id === "flare_l" && picks[i] && (picks[i].count || 1) >= 2) name += "×" + picks[i].count;
     if (move.id.indexOf("sa2") === 0 && picks[i] && (picks[i].sa2wait || 0) > 0) name += "発動";
     if (move.id === "rise_m" && row.attacks.length && row.attacks[0].label.indexOf("最終段のみ") >= 0) name += "（最終段のみ）";
     if (move.id === "rise_m" && row.attacks.length && row.attacks[0].label.indexOf("1段目のみ") >= 0) name += "（1段目のみ）";
@@ -932,7 +936,18 @@ function moveOptions(select, avail, jug, lnk) {
       if (jug && lnk && m.id !== jug.currentId && m.id !== lnk.currentId && cancelCandidateBlocked(m, { grounded: jug.jc === null, prevId: lnk.prevId, rush: lnk.rush, pc5hk: lnk.pc5hk })) continue;
       // 終了: 中ライズの後は続かない。ODライズの後はSA2/SA3キャンセルのみ（選択中の技は外さない）
       if (lnk && m.id !== lnk.currentId && enderCandidateBlocked(m, lnk)) continue;
-      g.appendChild(o);
+      if (m.id === "flare_l") {
+        // 弱サンフレアは ×1〜×4 を1行で選べる（2026-12-20 本人指示。弱ソーラーフレアは空中の都合で1回だけなので対象外）
+        const room = avail ? Math.max(1, 4 - Math.floor(avail.stock)) : 4;
+        for (let n = 1; n <= room; n++) {
+          const fo = document.createElement("option");
+          fo.value = n === 1 ? "flare_l" : "flare_l#" + n;
+          fo.textContent = "弱サンフレア（溜め・ストック+" + n + "）" + (n > 1 ? " ×" + n : "") + "（" + m.cmd + "）";
+          g.appendChild(fo);
+        }
+      } else {
+        g.appendChild(o);
+      }
     }
     if (g.children.length) select.appendChild(g);
   }
@@ -991,22 +1006,26 @@ function render() {
       : { adv: i > 0 ? result.rows[i - 1].linkAdv : null, prevId: i > 0 ? picks[i - 1].id : null, rush: pick.rush || "none", currentId: pick.id, firstLink: i === 1, pc5hk: counterMode === "pc" && i === 1 && picks.length > 0 && picks[0].id === "5hk",
           prevSa2Pending: i > 0 ? !!result.rows[i - 1].sa2PendingBefore : false, prevSa2Landed: i > 0 ? !!result.rows[i - 1].sa2Landed : false };
     moveOptions(sel, avail, jugCtx, lnkCtx);
-    if (pick) sel.value = pick.id;
+    if (pick) sel.value = pick.id + ((pick.count || 1) > 1 ? "#" + pick.count : "");
     sel.addEventListener("change", () => {
+      const hashAt = sel.value.indexOf("#");
+      const selId = hashAt < 0 ? sel.value : sel.value.slice(0, hashAt);
+      const selCount = hashAt < 0 ? 1 : (parseInt(sel.value.slice(hashAt + 1), 10) || 1);
       if (isSlot) {
         if (sel.value) {
           // ラッシュなしでは繋がらずキャンセルラッシュなら繋がる技を選んだら、その行にキャンセルラッシュを自動で付ける
           let rush = slotRush || "none";
-          if (rush === "none" && (leapRawRushConnect(MOVE_BY_ID[sel.value], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }) || sflareOdRawRushConnect(MOVE_BY_ID[sel.value], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }))) rush = "raw";
-          else if (rush === "none" && cdrWouldConnect(MOVE_BY_ID[sel.value], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending })) rush = "cdr";
-          picks.push({ id: sel.value, rush, sp: init.modern });
+          if (rush === "none" && (leapRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }) || sflareOdRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }))) rush = "raw";
+          else if (rush === "none" && cdrWouldConnect(MOVE_BY_ID[selId], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending })) rush = "cdr";
+          picks.push({ id: selId, rush, sp: init.modern, count: selCount });
           slotRush = "none";
         }
       } else if (sel.value) {
-        picks[i].id = sel.value;
+        picks[i].id = selId;
+        picks[i].count = selCount;
         // 既存の行でも同じ自動付与（その行のラッシュが未指定で、キャンセルラッシュなら繋がる技に変えた場合）
-        if ((picks[i].rush || "none") === "none" && (leapRawRushConnect(MOVE_BY_ID[sel.value], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }) || sflareOdRawRushConnect(MOVE_BY_ID[sel.value], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }))) picks[i].rush = "raw";
-        else if ((picks[i].rush || "none") === "none" && cdrWouldConnect(MOVE_BY_ID[sel.value], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending })) picks[i].rush = "cdr";
+        if ((picks[i].rush || "none") === "none" && (leapRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }) || sflareOdRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }))) picks[i].rush = "raw";
+        else if ((picks[i].rush || "none") === "none" && cdrWouldConnect(MOVE_BY_ID[selId], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending })) picks[i].rush = "cdr";
       } else {
         picks.splice(i, 1);
       }
