@@ -640,17 +640,12 @@ SAはカウンター扱いになっても、ダメージなどの上乗せはあ
 <p class="video">参考動画：</p><ul class="video-list"><li><a href="https://youtube.com/shorts/usda0XRP_Rc" target="_blank" rel="noopener">スタン後前歩きの参考動画</a></li></ul>
 </details>
 </article></section>
+<div class="tabs" role="group" aria-label="カテゴリ（下部）"><button type="button" data-cat="defense" aria-pressed="false">守り・起き攻め</button><button type="button" data-cat="neutral" aria-pressed="false">立ち回り</button><button type="button" data-cat="frame" aria-pressed="false">フレーム・補正</button><button type="button" data-cat="drive" aria-pressed="false">ドライブ周り</button><button type="button" data-cat="match" aria-pressed="false">試合運び</button></div>
 <p>この辺が分かると、上位の人の対戦で「今なにが起きたか」が見えてきます。</p>
 <div class="nextbox">
 <p>言葉が分かったら、コラムへ</p>
 <p>投げ抜けやシミー、差し返しの仕組みなど、試合の中でどう考えるかをまとめています。</p>
 <p><a href="columns.html">コラムを読む</a>／<a href="../rank/index.html">「上手くなるためには」トップへ</a></p>
-</div>
-<div class="toc">
-<p style="margin:0 0 0.4em"><strong>カテゴリから探す</strong></p>
-<ul>
-<li><a href="#top" data-catlink="defense">守り・起き攻め（12）</a></li><li><a href="#top" data-catlink="neutral">立ち回り（10）</a></li><li><a href="#top" data-catlink="frame">フレーム・補正（11）</a></li><li><a href="#top" data-catlink="drive">ドライブ周り（6）</a></li><li><a href="#top" data-catlink="match">試合運び（4）</a></li>
-</ul>
 </div>
 <section class="refs">
 <h2>参考にしたもの</h2>
@@ -686,15 +681,8 @@ Street Fighter is a trademark of CAPCOM. This is a fan-made, unofficial notes si
  document.querySelectorAll(".tabs button").forEach(function(b){
   b.addEventListener("click",function(){ setCat(b.dataset.cat); });
  });
- document.querySelectorAll("[data-catlink]").forEach(function(a){
-  a.addEventListener("click",function(e){
-   e.preventDefault();
-   setCat(a.dataset.catlink);
-   document.querySelector(".tabs").scrollIntoView({behavior:"smooth"});
-  });
- });
  q.addEventListener("input",apply);
- apply();
+ setCat("defense");
 })();
 </script>
 </body>
