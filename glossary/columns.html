@@ -47,6 +47,7 @@ li { margin: 0.3em 0; }
 .alias { font-size: 0.85rem; color: #8a8578; font-weight: normal; }
 .short { margin: 0.3em 0; }
 details { margin-top: 0.4em; }
+details[open] { background: #fbf8f1; border: 1px solid #d9d2c0; border-left: 5px solid #2b4a8b; border-radius: 6px; padding: 10px 14px 4px; }
 summary { color: #1a5fb4; cursor: pointer; font-size: 0.95rem; }
 .video { margin-bottom: 0; }
 .video-list { margin-top: 0; }
@@ -259,6 +260,25 @@ summary { color: #1a5fb4; cursor: pointer; font-size: 0.95rem; }
 <p>補正を全部覚える必要はありません。「伸ばすほど減る」「技ごとに重さが違う」「SAには下限がある」。まずこの3つが分かれば、コンボ選びで大きく外すことはなくなります。</p>
 
 </article>
+<div id="colnav-bottom" hidden>
+<div class="tabs" role="group" aria-label="コラム（下部）"><button type="button" data-col="list" aria-pressed="true">一覧</button><button type="button" data-col="col-0" aria-pressed="false">投げ抜けの話</button><button type="button" data-col="col-1" aria-pressed="false">シミーの種類</button><button type="button" data-col="col-2" aria-pressed="false">ファジーの種類</button><button type="button" data-col="col-3" aria-pressed="false">端の攻防</button><button type="button" data-col="col-4" aria-pressed="false">リーサル判断</button><button type="button" data-col="col-5" aria-pressed="false">差し返し返し</button><button type="button" data-col="col-6" aria-pressed="false">負けた理由は1つ</button><button type="button" data-col="col-7" aria-pressed="false">リードしたら待つ</button><button type="button" data-col="col-8" aria-pressed="false">トレモ10分</button><button type="button" data-col="col-9" aria-pressed="false">無敵警戒</button><button type="button" data-col="col-10" aria-pressed="false">振り合い</button><button type="button" data-col="col-11" aria-pressed="false">テンパった時</button><button type="button" data-col="col-12" aria-pressed="false">弾の撃ち方</button><button type="button" data-col="col-13" aria-pressed="false">補正の話</button></div>
+<div class="toc" id="toc-bottom"><p><strong>一覧</strong></p><ul>
+<li><a href="#col-0">なぜ投げ抜けがダメなのか</a></li>
+<li><a href="#col-1">シミーは3種類。どれを使うか</a></li>
+<li><a href="#col-2">ファジーは6種類。何に切り替えるか</a></li>
+<li><a href="#col-3">端に追い詰められた時の攻防</a></li>
+<li><a href="#col-4">倒し切れるか、先に逆算する</a></li>
+<li><a href="#col-5">動いた確認・差し返し・オート差し返しの仕組み</a></li>
+<li><a href="#col-6">負けた理由は1つでいい</a></li>
+<li><a href="#col-7">体力リードしたら、攻めなくていい</a></li>
+<li><a href="#col-8">トレモは10分でいい</a></li>
+<li><a href="#col-9">無敵技を警戒しすぎない</a></li>
+<li><a href="#col-10">技の振り合いで勝てない時</a></li>
+<li><a href="#col-11">テンパった時の守り方</a></li>
+<li><a href="#col-12">弾の撃ち方</a></li>
+<li><a href="#col-13">補正は、重なるほど減る</a></li>
+</ul></div>
+</div>
 <div class="nextbox">
 <p>もっと上手くなるには</p>
 <p>ランク帯ごとに、次にやることをまとめています。分からない言葉が出てきたら、用語集に戻ってください。</p>
@@ -283,6 +303,7 @@ Street Fighter is a trademark of CAPCOM. This is a fan-made, unofficial notes si
   var target=document.getElementById(id);
   if(!target||!target.classList.contains("column"))id="list";
   document.getElementById("toc").hidden=(id!=="list");
+  var bn=document.getElementById("colnav-bottom"); if(bn)bn.hidden=(id==="list");
   document.querySelectorAll(".column").forEach(function(el){el.hidden=(el.id!==id);});
   document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.col===id?"true":"false");});
   return id;

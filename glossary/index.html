@@ -47,6 +47,7 @@ li { margin: 0.3em 0; }
 .alias { font-size: 0.85rem; color: #8a8578; font-weight: normal; }
 .short { margin: 0.3em 0; }
 details { margin-top: 0.4em; }
+details[open] { background: #fbf8f1; border: 1px solid #d9d2c0; border-left: 5px solid #2b4a8b; border-radius: 6px; padding: 10px 14px 4px; }
 summary { color: #1a5fb4; cursor: pointer; font-size: 0.95rem; }
 .video { margin-bottom: 0; }
 .video-list { margin-top: 0; }
@@ -64,11 +65,12 @@ summary { color: #1a5fb4; cursor: pointer; font-size: 0.95rem; }
 <body>
 <main>
 <p class="crumb"><a href="../index.html">ストリートファイター6攻略ノートトップへ</a></p>
-<nav class="switch" aria-label="用語集とコラムの切り替え"><a href="index.html" class="current" aria-current="page">用語集</a><a href="columns.html">コラム</a></nav>
+
 <h1>スト6用語集</h1>
 <p>プラチナくらいから先で、名前は聞くけど中身があやふやな言葉だけ集めました。多くはずんだもんふぁいたーさんの動画を参考にしています。</p>
 <p>このページの内容は2026年12月17日調整時点のものです。</p>
 <p>気になる言葉は「詳しく見る」を開いてください。言葉の一部でも探せます。</p>
+<nav class="switch" aria-label="用語集とコラムの切り替え"><a href="index.html" class="current" aria-current="page">用語集</a><a href="columns.html">コラム</a></nav>
 <label>言葉を探す<br><input class="search" id="q" type="search" placeholder="例：シミー、差し返し、補正" autocomplete="off"></label>
 <div class="tabs" role="group" aria-label="カテゴリ"><button type="button" data-cat="all" aria-pressed="true">すべて（43）</button><button type="button" data-cat="defense" aria-pressed="false">守り・起き攻め（12）</button><button type="button" data-cat="neutral" aria-pressed="false">立ち回り（10）</button><button type="button" data-cat="frame" aria-pressed="false">フレーム・補正（11）</button><button type="button" data-cat="drive" aria-pressed="false">ドライブ周り（6）</button><button type="button" data-cat="match" aria-pressed="false">試合運び（4）</button></div>
 <section class="cat" data-cat="defense"><h2>守り・起き攻め</h2><p class="cat-desc">打撃と投げの二択の話です。</p>
