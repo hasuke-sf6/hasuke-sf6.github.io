@@ -159,7 +159,8 @@
 - 前バニッシュ（前方）の後に続く技はない（攻撃が当たった場合、その後の追撃はできない）。
 - 上バニッシュ（上方）の後は浮きが低く、基本はSA1・ラッシュ立ち中P・弱／中／ODサンライズまで（本人実機確認 2026-12-16。2026-11-22裁定とも一致）。前方バニッシュは候補に出さない。グロータッチは実在ルートのエンコーディング（#16 上バニッシュ＞ラッシュグロータッチ）があるため候補から外さず、選んだ行に警告を出す（端の長いコンボでは繋がらなかった。条件で変わる可能性あり）。他の追撃（強フレア・立ち強K等）も実在ルートにあるため一律除外はしない。
 - ソーラーフレアはジャンプ攻撃と同じ扱いで、空中ではODサンフレア・強サンライズ・SA2の直後と、弱サンフレア溜め（ストック回復）の後でのみ候補に表示される（弱溜め後にジャンプして出す形。本人指示 2026-12-16）。
-- ODソーラーフレア（空中214PP、ストックで自動Lv1〜3）の後もグロータッチ・ヘイローステップなど色々入る（本人裁定 2026-12-18）。ジャグル判定で素では当たらない地上通常技・特殊技・グロータッチ／ルミナスアッパーは、着地後の生ラッシュ（ドライブ-1本、×0.85、ラッシュ通常技のJL+3）で当たるものとして候補に残し、選ぶと生ラッシュを自動で付ける（接続条件の警告は2026-12-18の本人指示で表示しない）。素でも当たる接続（Lv3後のルミナスアッパー・ヘイローステップ等、実測一致ルートあり）にはラッシュを自動で付けず、従来どおり計算する。空中グロータッチだけは従来裁定どおりラッシュ前提。
+- ODソーラーフレア（空中214PP、ストックで自動Lv1〜3）の後もグロータッチ・ヘイローステップなど色々入る（本人裁定 2026-12-18）。
+- ルミナスアッパー（4HP＞HP）の後もラッシュ攻撃が入る（kuon氏の投稿で判明、本人確認 2026-12-21）。ジャグル判定で素では当たらない地上通常技・特殊技は、生ラッシュ（ドライブ-1本、×0.85、ラッシュ通常技のJL+3）で当たるものとして候補に残し、選ぶと生ラッシュを自動で付ける。しゃがみ強Kだけは素でも当たるため従来どおり（自動付与の対象外）。技ごとの接続は間合い・高さで変わり得るため行に警告を出す。ジャグル判定で素では当たらない地上通常技・特殊技・グロータッチ／ルミナスアッパーは、着地後の生ラッシュ（ドライブ-1本、×0.85、ラッシュ通常技のJL+3）で当たるものとして候補に残し、選ぶと生ラッシュを自動で付ける（接続条件の警告は2026-12-18の本人指示で表示しない）。素でも当たる接続（Lv3後のルミナスアッパー・ヘイローステップ等、実測一致ルートあり）にはラッシュを自動で付けず、従来どおり計算する。空中グロータッチだけは従来裁定どおりラッシュ前提。
 - ドライブゲージは、技がヒットした時の回復値（公式フレーム表「Dゲージ増加」/10000本）だけを加算する。時間経過の自動回復は含めない。OD技・SA・DIの回復値は0で、OD技の後に当てた通常技・必殺技（例: しゃがみ強P+0.2本、ルミナスアッパー+0.2+0.25本）は回復する（本人実機確認 2026-12-16）。コンボ中にドライブラッシュ（生・キャンセル）を組み込むとヒット回復が止まるが、生ラッシュ始動のコンボには制限が掛からない（shu氏解説、にんど氏まとめ、SLASH氏実測まとめで一致。文献確認 2026-12-16）。弱サンフレア・弱ソーラーフレアはストック上限時にドライブ+0.3本（公式フレーム表）。
 - 合計ダメージの下に、共有用のレシピ文字列（技名を「>」でつなぎ、末尾に合計ダメージを付けたもの）が表示される。「レシピをコピー」ボタンで、そのままXなどに貼れる。
   -->
@@ -457,6 +458,19 @@ function sflareOdRawRushConnect(move, ctx) {
       && !jugCandidateBlocked(move, ctx.jc, ctx.stock, "raw", ctx.sa2Pending);
 }
 
+// ルミナスアッパー直後のラッシュ攻撃（kuon氏の投稿で判明、本人確認 2026-12-21）。
+// ルミナスアッパー（4HP＞HP）は相手を浮かせるため、地上通常技・特殊技は素では当たらず、
+// 着地際の生ラッシュ（ドライブ-1本、×0.85、ラッシュ通常技のJL+3）で当たるものとして候補に残し、
+// 選ぶと生ラッシュを自動で付ける。しゃがみ強Kだけは素でも当たるため、従来どおり対象外
+// （ジャグル判定で素でも当たる技には自動付与しない、ODソーラーフレアと同じ基準）。
+function lumiRawRushConnect(move, ctx) {
+  if (!move || !ctx || ctx.prevId !== "tc_lumi") return false;
+  if (isJumpAttack(move) || move.id === "tc_airy" || move.id === "tc_leap") return false;
+  if (move.cat !== "normal" && move.cat !== "command" && move.cat !== "target") return false;
+  return jugCandidateBlocked(move, ctx.jc, ctx.stock, "none", ctx.sa2Pending)
+      && !jugCandidateBlocked(move, ctx.jc, ctx.stock, "raw", ctx.sa2Pending);
+}
+
 // === 終了候補フィルタ（その技でコンボが終わるため、次の一手そのものを出さない） ===
 // 中サンライズは相手を叩き落とすので、その後は続かない。ODサンライズも同様だが、SA2/SA3への
 // キャンセルだけは可能（cancel 欄: SA2 SA3、3段目のみ）。強サンライズは浮かせるので対象外。
@@ -629,6 +643,9 @@ function computeCombo(db, init, picks) {
     }
     if (prevPickId === "tc_leap" && pick.rush === "raw" && (move.cat === "normal" || move.cat === "command" || move.cat === "target")) {
       row.warn.push("サテライトリープ後のラッシュ攻撃は、技や間合い・当てる高さで繋がるか変わる可能性があります（実機で確認してください）");
+    }
+    if (prevPickId === "tc_lumi" && pick.rush === "raw" && (move.cat === "normal" || move.cat === "command" || move.cat === "target")) {
+      row.warn.push("ルミナスアッパー後のラッシュ攻撃は、技や間合い・当てる高さで繋がるか変わる可能性があります（実機で確認してください）");
     }
 
     // --- ラッシュ（この技の前に使用） ---
@@ -928,10 +945,10 @@ function moveOptions(select, avail, jug, lnk) {
       }
       // ジャグル: 空中で最初のヒットが当たらない技は候補に表示しない（選択中の技は外さない。不成立になった場合は行の警告で示す）
       // ただしキャンセルラッシュなら当たる通常技は残す（選ぶとその行にキャンセルラッシュが自動で付く）
-      if (jug && m.id !== jug.currentId && jugCandidateBlocked(m, jug.jc, jug.stock, jug.rush, jug.sa2Pending) && !cdrWouldConnect(m, { adv: lnk ? lnk.adv : null, prevId: lnk ? lnk.prevId : null, jc: jug.jc, stock: jug.stock, sa2Pending: jug.sa2Pending }) && !leapRawRushConnect(m, { prevId: lnk ? lnk.prevId : null, jc: jug.jc, stock: jug.stock, sa2Pending: jug.sa2Pending }) && !sflareOdRawRushConnect(m, { prevId: lnk ? lnk.prevId : null, jc: jug.jc, stock: jug.stock, sa2Pending: jug.sa2Pending })) continue;
+      if (jug && m.id !== jug.currentId && jugCandidateBlocked(m, jug.jc, jug.stock, jug.rush, jug.sa2Pending) && !cdrWouldConnect(m, { adv: lnk ? lnk.adv : null, prevId: lnk ? lnk.prevId : null, jc: jug.jc, stock: jug.stock, sa2Pending: jug.sa2Pending }) && !leapRawRushConnect(m, { prevId: lnk ? lnk.prevId : null, jc: jug.jc, stock: jug.stock, sa2Pending: jug.sa2Pending }) && !sflareOdRawRushConnect(m, { prevId: lnk ? lnk.prevId : null, jc: jug.jc, stock: jug.stock, sa2Pending: jug.sa2Pending }) && !lumiRawRushConnect(m, { prevId: lnk ? lnk.prevId : null, jc: jug.jc, stock: jug.stock, sa2Pending: jug.sa2Pending })) continue;
       // リンク: 前の技のヒット時有利で繋がらない通常技は候補に表示しない（選択中の技は外さない）
       // ただしキャンセルラッシュで繋がる通常技は残す（選ぶとその行にキャンセルラッシュが自動で付く）
-      if (lnk && m.id !== lnk.currentId && linkCandidateBlocked(m, lnk) && !cdrWouldConnect(m, { adv: lnk.adv, prevId: lnk.prevId, jc: jug ? jug.jc : null, stock: jug ? jug.stock : 0, sa2Pending: jug ? jug.sa2Pending : false }) && !leapRawRushConnect(m, { prevId: lnk.prevId, jc: jug ? jug.jc : null, stock: jug ? jug.stock : 0, sa2Pending: jug ? jug.sa2Pending : false }) && !sflareOdRawRushConnect(m, { prevId: lnk.prevId, jc: jug ? jug.jc : null, stock: jug ? jug.stock : 0, sa2Pending: jug ? jug.sa2Pending : false })) continue;
+      if (lnk && m.id !== lnk.currentId && linkCandidateBlocked(m, lnk) && !cdrWouldConnect(m, { adv: lnk.adv, prevId: lnk.prevId, jc: jug ? jug.jc : null, stock: jug ? jug.stock : 0, sa2Pending: jug ? jug.sa2Pending : false }) && !leapRawRushConnect(m, { prevId: lnk.prevId, jc: jug ? jug.jc : null, stock: jug ? jug.stock : 0, sa2Pending: jug ? jug.sa2Pending : false }) && !sflareOdRawRushConnect(m, { prevId: lnk.prevId, jc: jug ? jug.jc : null, stock: jug ? jug.stock : 0, sa2Pending: jug ? jug.sa2Pending : false }) && !lumiRawRushConnect(m, { prevId: lnk.prevId, jc: jug ? jug.jc : null, stock: jug ? jug.stock : 0, sa2Pending: jug ? jug.sa2Pending : false })) continue;
       // キャンセル: 地上でキャンセルできない接続の技は候補に表示しない（選択中の技は外さない）
       if (jug && lnk && m.id !== jug.currentId && m.id !== lnk.currentId && cancelCandidateBlocked(m, { grounded: jug.jc === null, prevId: lnk.prevId, rush: lnk.rush, pc5hk: lnk.pc5hk })) continue;
       // 終了: 中ライズの後は続かない。ODライズの後はSA2/SA3キャンセルのみ（選択中の技は外さない）
@@ -1015,7 +1032,7 @@ function render() {
         if (sel.value) {
           // ラッシュなしでは繋がらずキャンセルラッシュなら繋がる技を選んだら、その行にキャンセルラッシュを自動で付ける
           let rush = slotRush || "none";
-          if (rush === "none" && (leapRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }) || sflareOdRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }))) rush = "raw";
+          if (rush === "none" && (leapRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }) || sflareOdRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }) || lumiRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }))) rush = "raw";
           else if (rush === "none" && cdrWouldConnect(MOVE_BY_ID[selId], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending })) rush = "cdr";
           picks.push({ id: selId, rush, sp: init.modern, count: selCount });
           slotRush = "none";
@@ -1024,7 +1041,7 @@ function render() {
         picks[i].id = selId;
         picks[i].count = selCount;
         // 既存の行でも同じ自動付与（その行のラッシュが未指定で、キャンセルラッシュなら繋がる技に変えた場合）
-        if ((picks[i].rush || "none") === "none" && (leapRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }) || sflareOdRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }))) picks[i].rush = "raw";
+        if ((picks[i].rush || "none") === "none" && (leapRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }) || sflareOdRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }) || lumiRawRushConnect(MOVE_BY_ID[selId], { prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending }))) picks[i].rush = "raw";
         else if ((picks[i].rush || "none") === "none" && cdrWouldConnect(MOVE_BY_ID[selId], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock, sa2Pending: jugCtx.sa2Pending })) picks[i].rush = "cdr";
       } else {
         picks.splice(i, 1);
