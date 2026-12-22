@@ -45,7 +45,6 @@
   .cell { height: 16px; flex: 1; background: #dde3ee; border-radius: 3px; }
   .cell.on-drive { background: #57c785; }
   .cell.on-sa { background: #5b8def; }
-  .cell.on-stock { background: #f5c542; }
   .gauge-num { width: 74px; font-size: 0.85rem; text-align: right; flex-shrink: 0; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fbfaf7; border: 1px solid #ddd6c6; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
   .row .idx { font-weight: bold; color: #6b675c; width: 1.6em; text-align: right; }
@@ -81,8 +80,7 @@
     <div style="margin-bottom:12px;">
       <div class="gauge-row"><div class="gauge-name">ドライブ</div><div class="gauge" id="ig-drive"></div><div class="gauge-num" id="in-drive"></div></div>
       <div class="gauge-row"><div class="gauge-name">SA</div><div class="gauge" id="ig-sa"></div><div class="gauge-num" id="in-sa"></div></div>
-      <div class="gauge-row" style="display:none"><div class="gauge-name">ストック</div><div class="gauge" id="ig-stock"></div><div class="gauge-num" id="in-stock"></div></div>
-    </div>
+          </div>
     <div class="init-grid">
       <div>
         <label for="init-drive">ドライブゲージ</label>
@@ -91,10 +89,6 @@
       <div>
         <label for="init-sa">SAゲージ</label>
         <select id="init-sa"></select>
-      </div>
-      <div style="display:none">
-        <label for="init-stock">サンシンボル（ストック）</label>
-        <select id="init-stock"></select>
       </div>
       <div>
         <label for="init-control">操作タイプ</label>
@@ -136,8 +130,7 @@
   <div class="panel">
     <div class="gauge-row"><div class="gauge-name">ドライブ</div><div class="gauge" id="g-drive"></div><div class="gauge-num" id="n-drive"></div></div>
     <div class="gauge-row"><div class="gauge-name">SA</div><div class="gauge" id="g-sa"></div><div class="gauge-num" id="n-sa"></div></div>
-    <div class="gauge-row" style="display:none"><div class="gauge-name">ストック</div><div class="gauge" id="g-stock"></div><div class="gauge-num" id="n-stock"></div></div>
-  </div>
+      </div>
 
   <!-- 内部仕様メモ（保守用。表示はしない。2026-12-16に注意点だけ表示へ整理）
 - 多段ヒット技（百裂張り手、頭突き、鉄砲、大砲など）は公式フレーム表の合計ダメージで計算する。実機は段ごとに端数処理するため、数ポイントのずれが出る場合がある（許容範囲として扱う）。
@@ -415,9 +408,7 @@ function cdrWouldConnect(move, ctx) {
 }
 
 // === 終了候補フィルタ（その技でコンボが終わるため、次の一手そのものを出さない） ===
-// 中サンライズは相手を叩き落とすので、その後は続かない。ODサンライズも同様だが、SA2/SA3への
-// キャンセルだけは可能（cancel 欄: SA2 SA3、3段目のみ）。強サンライズは浮かせるので対象外。
-// 弱サンライズは相手が高く浮いている場合のみ続くため、ジャグル判定に任せて対象外にする。
+// 鉄砲（tep2／tep_od2）出し切りの後は続かない。
 function enderCandidateBlocked(move, ctx) {
   if (!move || !ctx || !ctx.prevId) return false;
   if (ctx.prevId === "tep2" || ctx.prevId === "tep_od2") return true; // 鉄砲出し切り後は続かない
@@ -697,10 +688,10 @@ function buildRecipe(result, picks, counterMode) {
 const $ = id => document.getElementById(id);
 const CAT_LABEL = { normal:"通常技", command:"特殊技", target:"ターゲットコンボ", throw:"投げ", special:"必殺技", sa:"スーパーアーツ", system:"システム" };
 const CAT_ORDER = ["normal","command","target","throw","special","sa","system"];
-// ピッカーに表示しない技: 投げとサンヴェール（当て身）はコンボの継ぎとして成立しないため候補に出さない。
+// ピッカーに表示しない技: 投げと大銀杏投げ（コマンド投げ）はコンボの継ぎとして成立しないため候補に出さない。
 // エンジンの技データ・計算からは外さない。選択中の行では従来の保護どおり残す。
 const PICKER_EXCLUDED = { throw_f: true, throw_b: true, oicho_l: true, oicho_m: true, oicho_h: true, oicho_od: true };
-// ジャンプ攻撃: 候補に出すのは始動として選ぶ場合と、強サンライズ・ODサンフレアの直後だけ
+// ジャンプ攻撃: 候補に出すのは始動として選ぶ場合と、大砲・OD大砲の直後だけ
 const JUMP_ATTACKS = { jlp: true, jlk: true, jmp: true, jmk: true, jhp: true, jhk: true, j2mk: true, "8hp": true };
 let picks = []; // {id, rush, sp}
 let slotRush = "none"; // 末尾の空き行で先に選んだラッシュ（技を選ぶとその行のラッシュになる）
@@ -725,15 +716,12 @@ function initOptions() {
   const s = $("init-sa");
   for (let v = 0; v <= 3; v++) { const o = document.createElement("option"); o.value = v; o.textContent = v + " 本"; s.appendChild(o); }
   s.value = "3";
-  const st = $("init-stock");
-  for (let v = 0; v <= 4; v++) { const o = document.createElement("option"); o.value = v; o.textContent = v + " 個"; st.appendChild(o); }
-  st.value = "1";
 }
 function getInit() {
   return {
     drive: parseFloat($("init-drive").value),
     sa: parseInt($("init-sa").value, 10),
-    stock: parseInt($("init-stock").value, 10),
+    stock: 0,
     counter: (counterMode === "ch" || counterMode === "pc") ? counterMode : "none",
     start: (counterMode === "stun" || counterMode === "di" || counterMode === "splat") ? counterMode : "none",
     pp: $("init-pp").checked,
@@ -746,15 +734,13 @@ function moveOptions(select, avail, jug, lnk) {
     const g = document.createElement("optgroup"); g.label = CAT_LABEL[cat];
     for (const m of MOVES) {
       if (m.cat !== cat) continue;
-      // 投げ・サンヴェール・溜め技（弱フレア/弱ソーラー）は候補に出さない（選択中の技は外さない）
+      // 投げ・大銀杏投げは候補に出さない（選択中の技は外さない）
       if (PICKER_EXCLUDED[m.id] && m.id !== (jug && jug.currentId) && m.id !== (lnk && lnk.currentId)) continue;
-      // エアリートスは立ち中Pからのタゲコン派生（2段目）としてのみ候補に出す（選択中の技は外さない）
+      // 張り手タゲコンは立ち弱Pからの派生としてのみ候補に出す（選択中の技は外さない）
       if (m.id === "tc_slap" && m.id !== (jug && jug.currentId) && m.id !== (lnk && lnk.currentId) && (!lnk || lnk.prevId !== "5lp")) continue;
       if (m.id === "tc_toko" && m.id !== (jug && jug.currentId) && m.id !== (lnk && lnk.currentId) && (!lnk || lnk.prevId !== "5mp")) continue;
-      // ジャンプ攻撃: 繋がるのは始動として選ぶ場合と、強サンライズ・ODサンフレアの直後だけ（選択中の技は外さない）
+      // ジャンプ攻撃: 繋がるのは始動として選ぶ場合と、大砲・OD大砲の直後だけ（選択中の技は外さない）
       if (JUMP_ATTACKS[m.id] && lnk && lnk.prevId && lnk.prevId !== "taiho" && lnk.prevId !== "taiho_od" && m.id !== (jug && jug.currentId) && m.id !== lnk.currentId) continue;
-      // ソーラーフレア: ジャンプ攻撃と同じで、空中ではODサンフレア・強サンライズの直後だけ（地上キャンセル・始動は対象外。選択中の技は外さない）
-      if (m.id.startsWith("sflare") && lnk && lnk.prevId && jug && jug.jc !== null && lnk.prevId !== "flare_od" && lnk.prevId !== "rise_h" && lnk.prevId !== "6hp" && m.id !== (jug && jug.currentId) && m.id !== lnk.currentId) continue;
       const o = document.createElement("option");
       o.value = m.id;
       o.textContent = m.name + "（" + m.cmd + "）";
@@ -797,16 +783,14 @@ function drawGaugeSet(ids, vals) {
   };
   mk($(ids[0]), 6, "on-drive", Math.max(0, vals.drive));
   mk($(ids[1]), 3, "on-sa", Math.max(0, vals.sa));
-  mk($(ids[2]), 4, "on-stock", Math.max(0, vals.stock));
-  $(ids[3]).textContent = vals.drive.toFixed(1) + " 本";
-  $(ids[4]).textContent = vals.sa + " 本";
-  $(ids[5]).textContent = vals.stock + " 個";
+  $(ids[2]).textContent = vals.drive.toFixed(1) + " 本";
+  $(ids[3]).textContent = vals.sa + " 本";
 }
 function renderGauges(end) {
-  drawGaugeSet(["g-drive", "g-sa", "g-stock", "n-drive", "n-sa", "n-stock"], end);
+  drawGaugeSet(["g-drive", "g-sa", "n-drive", "n-sa"], end);
 }
 function renderInitGauges(init) {
-  drawGaugeSet(["ig-drive", "ig-sa", "ig-stock", "in-drive", "in-sa", "in-stock"], init);
+  drawGaugeSet(["ig-drive", "ig-sa", "in-drive", "in-sa"], init);
 }
 let currentRecipe = "";
 function render() {
@@ -965,7 +949,6 @@ document.querySelectorAll(".preset-btn[data-preset]").forEach(b => {
     // プリセットは初期条件も標準に戻す（カウンターやモダンを変えたままだと、合計がボタンの表記とズレるため）
     $("init-drive").value = "6";
     $("init-sa").value = "3";
-    $("init-stock").value = "1";
     counterMode = "none";
     slotRush = "none";
     $("init-control").value = "classic";
@@ -975,7 +958,7 @@ document.querySelectorAll(".preset-btn[data-preset]").forEach(b => {
   });
 });
 $("btn-reset").addEventListener("click", () => { picks = []; slotRush = "none"; render(); });
-for (const id of ["init-drive","init-sa","init-stock","init-control","init-pp"]) {
+for (const id of ["init-drive","init-sa","init-control","init-pp"]) {
   $(id).addEventListener("change", render);
 }
 initOptions();
