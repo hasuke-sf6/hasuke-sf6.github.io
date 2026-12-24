@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!-- SF6占いキャラ診断 入力ページ v5（未公開の試作）
+     生年月日とメインキャラを入力して送信すると結果ページへ遷移する。
+     このページの JS が生年月日からタイプ番号と本命星を計算し、結果ページへは
+     その2つとメインキャラだけを URL パラメータで渡す。
+     生年月日そのものは URL・結果ページ・記録のどこにも残らない。 -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生年月日で見る スト6おすすめキャラ診断（試作・入力）</title>
+<style>
+  body { background: #faf6ee; color: #333; font-family: "Hiragino Kaku Gothic ProN",
+         "Yu Gothic", Meiryo, sans-serif; margin: 0; line-height: 1.8; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5em; border-bottom: 3px double #b8a888; padding-bottom: 8px; }
+  h2 { font-size: 1.3em; margin-top: 1.2em; }
+  h3 { font-size: 1.1em; border-left: 6px solid #b8a888; padding-left: 8px; margin-top: 1.6em; }
+  .lead { background: #fff; border: 1px solid #ddd2bd; padding: 12px 16px; }
+  .form { background: #fff; border: 1px solid #ddd2bd; padding: 16px; margin-top: 16px; }
+  button { font-size: 1em; padding: 6px 20px; margin-left: 8px; cursor: pointer;
+           background: #8a6d3b; color: #fff; border: none; border-radius: 3px; }
+  button.sub-btn { background: #fff; color: #555; border: 1px solid #b8a888; }
+  #result { display: none; background: #fff; border: 1px solid #ddd2bd;
+            padding: 8px 20px 20px; margin-top: 20px; }
+  table.spec { border-collapse: collapse; margin: 12px 0; }
+  table.spec th, table.spec td { border: 1px solid #ddd2bd; padding: 4px 12px; text-align: left; }
+  table.spec th { background: #f3ecdc; white-space: nowrap; }
+  .animal-line { color: #666; font-size: 0.95em; }
+  .char-card { border: 1px solid #ddd2bd; background: #fdfbf6; padding: 10px 16px; margin: 12px 0; }
+  .rank { font-weight: bold; color: #8a6d3b; }
+  .char-name { font-size: 1.25em; font-weight: bold; }
+  .kw { color: #555; font-size: 0.92em; margin: 4px 0; }
+  .mbti { color: #555; font-size: 0.92em; }
+  .corr { color: #8a6d3b; font-size: 0.95em; }
+  .note { color: #666; font-size: 0.9em; }
+  .cl-intro { border: 1px solid #b8a888; background: #f3ecdc; padding: 4px 16px 12px; margin: 16px 0; }
+  .cl-card { border: 1px solid #b8a888; background: #fdfbf6; padding: 4px 16px 12px; margin: 16px 0; }
+  .q-text { font-size: 1.05em; font-weight: bold; }
+  .ans-btns button { margin: 4px 8px 4px 0; }
+  .cl-ops { margin-top: 12px; }
+  .diff-line { background: #f3ecdc; padding: 8px 12px; }
+  .main-card, .record-card { border: 1px solid #ddd2bd; padding: 4px 16px 12px; margin: 16px 0; }
+  select { font-size: 1em; padding: 6px; }
+  pre.payload { background: #f3ecdc; padding: 12px; white-space: pre-wrap;
+                word-break: break-all; font-size: 0.85em; }
+  .notes { margin-top: 32px; font-size: 0.92em; color: #444; }
+  .notes h3 { border-left-color: #ccc; }
+  details.detail { margin: 10px 0 2px; border-top: 1px dashed #ddd2bd; padding-top: 8px; }
+  details.detail summary { cursor: pointer; color: #8a6d3b; font-size: 0.95em; }
+  details.detail p { margin: 8px 0; font-size: 0.95em; }
+  details.fortune-detail { border: 1px solid #ddd2bd; background: #fdfbf6;
+    padding: 6px 16px 10px; margin: 16px 0; }
+  details.fortune-detail h4 { margin: 14px 0 4px; font-size: 1em; color: #8a6d3b; }
+  .char-img { float: right; width: 128px; max-width: 42%; height: auto;
+    margin: 0 0 8px 12px; border: 1px solid #ddd2bd; background: #fff; }
+  .char-card, .main-card { overflow: hidden; }
+  .footer-note { margin-top: 24px; padding-top: 10px; border-top: 1px solid #ddd2bd;
+    font-size: 0.85em; color: #666; }
+
+  input[type="date"] { font-size: 1em; padding: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>生年月日で見る スト6おすすめキャラ診断（試作版）</h1>
+<div class="lead">
+<p>生年月日を入れるだけで、四柱推命の日柱と九星気学の本命星から、ストリートファイター6で
+合いそうなキャラを上位3体まで提案する診断です。あなたのタイプは、色と動物の
+組み合わせ（全60タイプ）で表します。非公式のファンコンテンツです。</p>
+<p>メインキャラも合わせて選ぶと、診断結果とどれくらい一致したかを結果ページで
+比べられます。メインキャラが候補に入っている場合は、好みを聞く質問で順位を
+調整する流れになることもあります。</p>
+</div>
+<form class="form" id="diag-form">
+<p>
+<label for="birth">生年月日：</label>
+<input type="date" id="birth" min="1930-01-01" max="2030-12-31" required>
+</p>
+<p>
+<label for="main">今メインで使っているキャラ：</label>
+<select id="main">
+      <option value="none" selected>まだメインはいない</option>
+      <option value="リュウ">リュウ</option>
+      <option value="ルーク">ルーク</option>
+      <option value="ジェイミー">ジェイミー</option>
+      <option value="春麗">春麗</option>
+      <option value="ガイル">ガイル</option>
+      <option value="キンバリー">キンバリー</option>
+      <option value="ジュリ">ジュリ</option>
+      <option value="ケン">ケン</option>
+      <option value="ブランカ">ブランカ</option>
+      <option value="ダルシム">ダルシム</option>
+      <option value="E.本田">E.本田</option>
+      <option value="ディージェイ">ディージェイ</option>
+      <option value="マノン">マノン</option>
+      <option value="マリーザ">マリーザ</option>
+      <option value="JP">JP</option>
+      <option value="ザンギエフ">ザンギエフ</option>
+      <option value="リリー">リリー</option>
+      <option value="キャミィ">キャミィ</option>
+      <option value="ラシード">ラシード</option>
+      <option value="A.K.I.">A.K.I.</option>
+      <option value="エド">エド</option>
+      <option value="豪鬼">豪鬼</option>
+      <option value="ベガ">ベガ</option>
+      <option value="テリー">テリー</option>
+      <option value="舞">舞</option>
+      <option value="エレナ">エレナ</option>
+      <option value="イングリッド">イングリッド</option>
+      <option value="サガット">サガット</option>
+      <option value="C.ヴァイパー">C.ヴァイパー</option>
+      <option value="アレックス">アレックス</option>
+      <option value="ヤスミン">ヤスミン</option>
+      <option value="アルジュン">アルジュン</option>
+</select>
+</p>
+<p><button type="submit">診断する</button></p>
+<p class="note">生年月日は保存しません。入力された生年月日は、このページの中で
+タイプ番号を計算するためだけに使い、結果ページへはタイプ番号・本命星・メインキャラ
+だけを引き継ぎます。</p>
+<p class="note">記録するのは、診断の改善のための統計として、タイプや本命星などの
+分類と、質問への回答、結果の組み合わせのみです（結果ページで自動的に記録されます）。
+URLに含まれる情報については、結果ページの「結果を共有する」の説明をご覧ください。</p>
+</form>
+<div class="notes">
+<h3>計算の仕組み</h3>
+<p>日柱は、基準日（2000年1月1日＝戊午）からの日数を60で割って六十干支を出しています。
+日干から五行と色、十二運から動物が決まります。本命星は、立春を2月4日とする簡易方式で
+生まれ年から計算しています（実際の立春の日時とはずれる年があります）。</p>
+<p>おすすめキャラは、タイプの好む戦い方の方向性（攻守・読みと反応・手触りの3軸）と、
+キャラの道具立て（タグ）の近さから計算しています。キャラの性格は採点に使っていません。</p>
+<h3>注意書き</h3>
+<p>この診断は四柱推命をもとにした非公式のファンコンテンツです。
+色の定義は十干・五行ベースの独自解釈で、公式の解説文とは別に書いています。
+結果はキャラを試すきっかけとして楽しんでください。</p>
+</div>
+<p class="footer-note">このページは非公式のファンコンテンツです。キャラクター画像はCAPCOM公式サイトより引用しています。</p>
+</div>
+<script>/* ---------- カレンダー計算（§2） ---------- */
+function dayPillarNumber(y, m, d) {
+  const base = Date.UTC(2000, 0, 1);
+  const t = Date.UTC(y, m - 1, d);
+  const diff = Math.round((t - base) / 86400000);
+  return ((54 + diff) % 60 + 60) % 60 + 1;
+}
+function digitRoot(year) {
+  let s = year;
+  while (s >= 10) {
+    let t = 0;
+    String(s).split("").forEach(function (ch) { t += Number(ch); });
+    s = t;
+  }
+  return s;
+}
+function starNumberForYear(year) {
+  let star = 11 - digitRoot(year);
+  if (star >= 10) star -= 9;
+  return star;
+}
+function appliedYear(y, m, d) {
+  return (m > 2 || (m === 2 && d >= 4)) ? y : y - 1;
+}
+function honmeiStarNumber(y, m, d) {
+  return starNumberForYear(appliedYear(y, m, d));
+}
+/* 2月3〜5日生まれの救済：もう一方の本命星（§2.4）。対象外は null */
+function altStarNumber(y, m, d) {
+  if (m !== 2 || d < 3 || d > 5) return null;
+  const ay = appliedYear(y, m, d);
+  const other = (ay === y) ? y - 1 : y;
+  const s = starNumberForYear(other);
+  return s === honmeiStarNumber(y, m, d) ? null : s;
+}
+
+
+
+/* ===== 入力ページ：遷移 URL の組み立て =====
+   生年月日からタイプ番号と本命星だけを計算し、結果ページへは
+   「タイプ番号・本命星・メインキャラ」だけを渡す。
+   生年月日そのものは URL に含めない。2月3〜5日生まれには、
+   もう一方の本命星（救済用）も alt として渡す。 */
+function buildResultUrl(y, m, d, mainValue) {
+  const number = dayPillarNumber(y, m, d);
+  const star = honmeiStarNumber(y, m, d);
+  const alt = altStarNumber(y, m, d);
+  const p = new URLSearchParams();
+  p.set("n", String(number));
+  p.set("star", String(star));
+  if (alt) p.set("alt", String(alt));
+  p.set("main", mainValue || "none");
+  return "diagnose-result-v5.html?" + p.toString();
+}
+document.getElementById("diag-form").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  const v = document.getElementById("birth").value;
+  if (!v) { alert("生年月日を入力してください。"); return; }
+  const parts = v.split("-").map(Number);
+  if (!(parts[0] >= 1930 && parts[0] <= 2030)) {
+    alert("生年月日は1930年から2030年の範囲で入力してください。");
+    return;
+  }
+  const mainValue = document.getElementById("main").value;
+  location.href = buildResultUrl(parts[0], parts[1], parts[2], mainValue);
+});
+
+</script>
+</body>
+</html>
