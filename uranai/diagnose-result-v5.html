@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SF6占いキャラ診断 結果ページ v5（未公開の試作）
+<!-- SF6占いキャラ診断 結果ページ v5
      入力ページ（diagnose-input-v5.html）から URL パラメータで
      タイプ番号・本命星・メインキャラだけを受け取って結果を表示する。
      生年月日はこのページに渡されていない。
@@ -7,10 +7,17 @@
      記録は行わない。 -->
 <html lang="ja">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SW34Z97RXY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){window.dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SW34Z97RXY');
+</script>
 <meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>生年月日で見る スト6おすすめキャラ診断（試作・結果）</title>
+<title>生年月日で見る スト6おすすめキャラ診断（結果）</title>
 <style>
   /* サイト共通デザイン（hasuke-sf6.github.io）に統一したスタイル。
      クリーム地 #f7f5ef に白の本文パネル、見出し・アクセントは #2b4a8b、
@@ -82,7 +89,7 @@
 </head>
 <body>
 <main class="wrap">
-<h1>生年月日で見る スト6おすすめキャラ診断（試作版）</h1>
+<h1>生年月日で見る スト6おすすめキャラ診断</h1>
 <div class="lead">
 <p>四柱推命と九星気学をもとに、ストリートファイター6で合いそうなキャラを
 上位3体まで提案する診断です。あなたのタイプは、色と動物の組み合わせ（全60タイプ）で
@@ -2002,7 +2009,7 @@ function renderRecordStatus(kind, payload) {
     html += "<p class=\"note\">記録は、もう1問の回答が終わった時点で、最終の内容で" +
       "行います。このままページを閉じた場合は、その時点の内容で記録します。</p>";
   } else if (kind === "sim") {
-    html += "<p class=\"note\">送信先（Apps Script）が未設定のため、試作では送信を" +
+    html += "<p class=\"note\">送信先（Apps Script）が未設定のため、送信を" +
       "シミュレーションしました。実際に送信される内容は次のとおりです。</p>" +
       "<pre class=\"payload\"></pre>";
   } else if (kind === "done") {

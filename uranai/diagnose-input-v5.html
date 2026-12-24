@@ -1,15 +1,22 @@
 <!DOCTYPE html>
-<!-- SF6占いキャラ診断 入力ページ v5（未公開の試作）
+<!-- SF6占いキャラ診断 入力ページ v5
      生年月日とメインキャラを入力して送信すると結果ページへ遷移する。
      このページの JS が生年月日からタイプ番号と本命星を計算し、結果ページへは
      その2つとメインキャラだけを URL パラメータで渡す。
      生年月日そのものは URL・結果ページ・記録のどこにも残らない。 -->
 <html lang="ja">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SW34Z97RXY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){window.dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SW34Z97RXY');
+</script>
 <meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>生年月日で見る スト6おすすめキャラ診断（試作・入力）</title>
+<title>生年月日で見る スト6おすすめキャラ診断（入力）</title>
 <style>
   /* サイト共通デザイン（hasuke-sf6.github.io）に統一したスタイル。
      クリーム地 #f7f5ef に白の本文パネル、見出し・アクセントは #2b4a8b、
@@ -84,7 +91,7 @@
 </head>
 <body>
 <main class="wrap">
-<h1>生年月日で見る スト6おすすめキャラ診断（試作版）</h1>
+<h1>生年月日で見る スト6おすすめキャラ診断</h1>
 <div class="lead">
 <p>生年月日を入れるだけで、ストリートファイター6で合いそうなキャラを上位3位まで
 提案する診断です（3位が同率の場合は、4体表示されることがあります）。四柱推命と
@@ -146,6 +153,7 @@
 URLにも含まれません。</p>
 <p class="note">記録するのは、診断の改善のための統計として、タイプや本命星などの
 分類と、質問への回答、結果の組み合わせのみです（結果ページで自動的に記録されます）。
+記録は、診断の改善のためだけに使う統計として、Googleスプレッドシートに保存されます。
 URLに含まれる情報については、結果ページの「結果を共有する」の説明をご覧ください。</p>
 </form>
 <div class="notes">
