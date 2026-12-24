@@ -1244,12 +1244,9 @@ function createEvaluator(E) {
         const affTags = DATA.starAffinity[st.starName];
         const overlap = DATA.charTags[firstChar].filter(x => affTags.indexOf(x) >= 0);
         if (overlap.length) {
-          text += "本命星（" + st.starName + "）の親和タグ「" + overlap.join("」「") +
-            "」がこのキャラの道具立てと重なる分が、総合スコアに小さく加算されています" +
-            "（最大でも +0.05 の範囲）。";
-        } else {
-          text += "（九星の接点：" + st.starName + "の親和タグは" + affTags.join("・") +
-            "で、" + firstChar + " のタグとは重ならないため、この結果への九星加算はありません）";
+          text += "本命星（" + st.starName + "）の後押しは「" + overlap.join("」「") +
+            "」という戦い方にあり、このキャラの戦い方と重なっているため、" +
+            "その重なりの分だけ、総合の近さに小さなプラスが入っています。";
         }
       }
       parts.push({ title: "本命星「" + st.starName + "」", text });
