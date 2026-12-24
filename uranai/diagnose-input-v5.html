@@ -10,59 +10,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>生年月日で見る スト6おすすめキャラ診断（試作・入力）</title>
 <style>
-  body { background: #faf6ee; color: #333; font-family: "Hiragino Kaku Gothic ProN",
-         "Yu Gothic", Meiryo, sans-serif; margin: 0; line-height: 1.8; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 1.5em; border-bottom: 3px double #b8a888; padding-bottom: 8px; }
-  h2 { font-size: 1.3em; margin-top: 1.2em; }
-  h3 { font-size: 1.1em; border-left: 6px solid #b8a888; padding-left: 8px; margin-top: 1.6em; }
-  .lead { background: #fff; border: 1px solid #ddd2bd; padding: 12px 16px; }
-  .form { background: #fff; border: 1px solid #ddd2bd; padding: 16px; margin-top: 16px; }
-  button { font-size: 1em; padding: 6px 20px; margin-left: 8px; cursor: pointer;
-           background: #8a6d3b; color: #fff; border: none; border-radius: 3px; }
-  button.sub-btn { background: #fff; color: #555; border: 1px solid #b8a888; }
-  #result { display: none; background: #fff; border: 1px solid #ddd2bd;
-            padding: 8px 20px 20px; margin-top: 20px; }
+  /* サイト共通デザイン（hasuke-sf6.github.io）に統一したスタイル。
+     クリーム地 #f7f5ef に白の本文パネル、見出し・アクセントは #2b4a8b、
+     リンク #1a5fb4、補助色 #8a8578。既存ページ（用語集・ランク帯ガイド等）と同一。 */
+  body { background: #f7f5ef; color: #26282e; font-family: "Hiragino Kaku Gothic ProN",
+         "Yu Gothic", "Noto Sans JP", sans-serif; margin: 0; line-height: 1.8;
+         -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 20px 64px;
+          background: #fff; box-sizing: border-box; }
+  @media (min-width: 860px) { .wrap { border-left: 1px solid #e3ded2;
+          border-right: 1px solid #e3ded2; } }
+  h1 { font-size: 1.6rem; line-height: 1.5; margin: 0 0 0.8em; }
+  h2 { background: #2b4a8b; color: #fff; padding: 7px 12px; border-radius: 4px;
+       margin-top: 1.8em; font-size: 1.15rem; }
+  h3 { border-left: 4px solid #2b4a8b; padding-left: 10px; margin-top: 1.5em;
+       font-size: 1.05rem; }
+  a { color: #1a5fb4; overflow-wrap: anywhere; }
+  .lead { background: #fbf8f1; border: 1px solid #d9d2c0;
+          border-left: 5px solid #2b4a8b; border-radius: 6px; padding: 12px 16px; }
+  .form { background: #fff; border: 1px solid #d9d2c0; border-radius: 6px;
+          padding: 16px; margin-top: 16px; }
+  button { font: inherit; font-size: 1em; padding: 8px 20px; margin-left: 8px;
+           cursor: pointer; background: #2b4a8b; color: #fff; font-weight: bold;
+           border: 1px solid #2b4a8b; border-radius: 4px; }
+  button.sub-btn { background: #fff; color: #26282e; border: 1px solid #b9b2a0;
+           font-weight: normal; }
+  #result { display: none; background: #fff; border: 1px solid #d9d2c0;
+            border-radius: 6px; padding: 8px 20px 20px; margin-top: 20px; }
   table.spec { border-collapse: collapse; margin: 12px 0; }
-  table.spec th, table.spec td { border: 1px solid #ddd2bd; padding: 4px 12px; text-align: left; }
-  table.spec th { background: #f3ecdc; white-space: nowrap; }
-  .animal-line { color: #666; font-size: 0.95em; }
-  .char-card { border: 1px solid #ddd2bd; background: #fdfbf6; padding: 10px 16px; margin: 12px 0; }
-  .rank { font-weight: bold; color: #8a6d3b; }
+  table.spec th, table.spec td { border: 1px solid #d9d2c0; padding: 4px 12px; text-align: left; }
+  table.spec th { background: #fbf8f1; white-space: nowrap; }
+  .animal-line { color: #8a8578; font-size: 0.95em; }
+  .char-card { border: 1px solid #d9d2c0; background: #fff; border-radius: 6px;
+               padding: 12px 16px; margin: 12px 0; }
+  .rank { font-weight: bold; color: #2b4a8b; }
   .char-name { font-size: 1.25em; font-weight: bold; }
-  .kw { color: #555; font-size: 0.92em; margin: 4px 0; }
-  .mbti { color: #555; font-size: 0.92em; }
-  .corr { color: #8a6d3b; font-size: 0.95em; }
-  .note { color: #666; font-size: 0.9em; }
-  .cl-intro { border: 1px solid #b8a888; background: #f3ecdc; padding: 4px 16px 12px; margin: 16px 0; }
-  .cl-card { border: 1px solid #b8a888; background: #fdfbf6; padding: 4px 16px 12px; margin: 16px 0; }
+  .kw { color: #4a4d55; font-size: 0.92em; margin: 4px 0; }
+  .mbti { color: #4a4d55; font-size: 0.92em; }
+  .corr { color: #2b4a8b; font-size: 0.95em; }
+  .note { color: #8a8578; font-size: 0.9em; }
+  .cl-intro { border: 1px solid #d9d2c0; border-left: 5px solid #2b4a8b;
+              background: #fbf8f1; border-radius: 6px; padding: 12px 16px; margin: 16px 0; }
+  .cl-card { border: 1px solid #d9d2c0; background: #fff; border-radius: 6px;
+             padding: 12px 16px; margin: 16px 0; }
   .q-text { font-size: 1.05em; font-weight: bold; }
   .ans-btns button { margin: 4px 8px 4px 0; }
   .cl-ops { margin-top: 12px; }
-  .diff-line { background: #f3ecdc; padding: 8px 12px; }
-  .main-card, .record-card { border: 1px solid #ddd2bd; padding: 4px 16px 12px; margin: 16px 0; }
-  select { font-size: 1em; padding: 6px; }
-  pre.payload { background: #f3ecdc; padding: 12px; white-space: pre-wrap;
+  .diff-line { background: #fbf8f1; border-radius: 4px; padding: 8px 12px; }
+  .main-card, .record-card { border: 1px solid #d9d2c0; border-radius: 6px;
+             background: #fff; padding: 12px 16px; margin: 16px 0; }
+  select { font-size: 1em; padding: 6px; border: 1px solid #b9b2a0;
+           border-radius: 4px; background: #fff; }
+  pre.payload { background: #fbf8f1; border: 1px solid #d9d2c0; border-radius: 4px;
+                padding: 12px; white-space: pre-wrap;
                 word-break: break-all; font-size: 0.85em; }
-  .notes { margin-top: 32px; font-size: 0.92em; color: #444; }
-  .notes h3 { border-left-color: #ccc; }
-  details.detail { margin: 10px 0 2px; border-top: 1px dashed #ddd2bd; padding-top: 8px; }
-  details.detail summary { cursor: pointer; color: #8a6d3b; font-size: 0.95em; }
+  .notes { margin-top: 32px; font-size: 0.92em; color: #3c3f47; }
+  details.detail { margin: 10px 0 2px; border-top: 1px dashed #d9d2c0; padding-top: 8px; }
+  details.detail summary { cursor: pointer; color: #1a5fb4; font-size: 0.95em; }
   details.detail p { margin: 8px 0; font-size: 0.95em; }
-  details.fortune-detail { border: 1px solid #ddd2bd; background: #fdfbf6;
-    padding: 6px 16px 10px; margin: 16px 0; }
-  details.fortune-detail h4 { margin: 14px 0 4px; font-size: 1em; color: #8a6d3b; }
+  details.fortune-detail { border: 1px solid #d9d2c0; background: #fbf8f1;
+    border-radius: 6px; padding: 10px 16px; margin: 16px 0; }
+  details.fortune-detail h4 { margin: 14px 0 4px; font-size: 1em; color: #2b4a8b; }
   .char-img { float: right; width: 128px; max-width: 42%; height: auto;
-    margin: 0 0 8px 12px; border: 1px solid #ddd2bd; background: #fff; }
+    margin: 0 0 8px 12px; border: 1px solid #e3ded2; border-radius: 4px; background: #fff; }
   .char-card, .main-card { overflow: hidden; }
-  .footer-note { margin-top: 24px; padding-top: 10px; border-top: 1px solid #ddd2bd;
-    font-size: 0.85em; color: #666; }
+  .footer-note { margin-top: 24px; padding-top: 10px; border-top: 1px solid #e6e2d8;
+    font-size: 0.85em; color: #8a8578; }
 
-  input[type="date"] { font-size: 1em; padding: 6px; }
+  input[type="date"] { font-size: 1em; padding: 6px; border: 1px solid #b9b2a0;
+    border-radius: 4px; background: #fff; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
 <h1>生年月日で見る スト6おすすめキャラ診断（試作版）</h1>
 <div class="lead">
 <p>生年月日を入れるだけで、ストリートファイター6で合いそうなキャラを上位3位まで
@@ -147,7 +167,7 @@ URLに含まれる情報については、結果ページの「結果を共有�
 結果はキャラを試すきっかけとして楽しんでください。</p>
 </div>
 <p class="footer-note">このページは非公式のファンコンテンツです。キャラクター画像はCAPCOM公式サイトに掲載されているものを使用しています（©CAPCOM）。</p>
-</div>
+</main>
 <script>/* ---------- カレンダー計算（§2） ---------- */
 function dayPillarNumber(y, m, d) {
   const base = Date.UTC(2000, 0, 1);
