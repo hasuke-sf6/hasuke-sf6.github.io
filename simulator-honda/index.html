@@ -406,6 +406,17 @@ function cdrWouldConnect(move, ctx) {
   const jugHelped = jugBlocked && !jugCandidateBlocked(move, ctx.jc, ctx.stock, "cdr");
   return linkBlocked || jugHelped;
 }
+// その候補が「ラッシュなしでは繋がらないが、生ラッシュなら繋がる」通常技・特殊技・TC かを返す。
+// 対象は空中（ジャグル中）の拾いだけ: ラッシュ通常技は JL+3 になるため、浮かせた相手を拾える場合がある
+// （例: 大砲・OD大砲の後のラッシュ立ち強P。大砲はキャンセルラッシュできないので生ラッシュが本命）。
+// 地上のリンク接続は回復とダッシュの所要時間がフレーム表だけでは決まらないため対象にしない。
+function rawWouldConnect(move, ctx) {
+  if (!move || !ctx) return false;
+  if (isJumpAttack(move)) return false;
+  if (move.cat !== "normal" && move.cat !== "command" && move.cat !== "target") return false;
+  const jugBlocked = jugCandidateBlocked(move, ctx.jc, ctx.stock, "none");
+  return jugBlocked && !jugCandidateBlocked(move, ctx.jc, ctx.stock, "raw");
+}
 
 // === 終了候補フィルタ（その技でコンボが終わるため、次の一手そのものを出さない） ===
 // 鉄砲（tep2／tep_od2）出し切りの後は続かない。
@@ -751,8 +762,8 @@ function moveOptions(select, avail, jug, lnk) {
         if (m.stock && m.stock > avail.stock) o.disabled = true;
       }
       // ジャグル: 空中で最初のヒットが当たらない技は候補に表示しない（選択中の技は外さない。不成立になった場合は行の警告で示す）
-      // ただしキャンセルラッシュなら当たる通常技は残す（選ぶとその行にキャンセルラッシュが自動で付く）
-      if (jug && m.id !== jug.currentId && jugCandidateBlocked(m, jug.jc, jug.stock, jug.rush) && !cdrWouldConnect(m, { adv: lnk ? lnk.adv : null, prevId: lnk ? lnk.prevId : null, jc: jug.jc, stock: jug.stock })) continue;
+      // ただしキャンセルラッシュ／生ラッシュなら当たる通常技は残す（選ぶとその行にラッシュが自動で付く）
+      if (jug && m.id !== jug.currentId && jugCandidateBlocked(m, jug.jc, jug.stock, jug.rush) && !cdrWouldConnect(m, { adv: lnk ? lnk.adv : null, prevId: lnk ? lnk.prevId : null, jc: jug.jc, stock: jug.stock }) && !rawWouldConnect(m, { jc: jug.jc, stock: jug.stock })) continue;
       // リンク: 前の技のヒット時有利で繋がらない通常技は候補に表示しない（選択中の技は外さない）
       // ただしキャンセルラッシュで繋がる通常技は残す（選ぶとその行にキャンセルラッシュが自動で付く）
       if (lnk && m.id !== lnk.currentId && linkCandidateBlocked(m, lnk) && !cdrWouldConnect(m, { adv: lnk.adv, prevId: lnk.prevId, jc: jug ? jug.jc : null, stock: jug ? jug.stock : 0 })) continue;
@@ -819,16 +830,18 @@ function render() {
     sel.addEventListener("change", () => {
       if (isSlot) {
         if (sel.value) {
-          // ラッシュなしでは繋がらずキャンセルラッシュなら繋がる技を選んだら、その行にキャンセルラッシュを自動で付ける
+          // ラッシュなしでは繋がらずラッシュなら繋がる技を選んだら、その行にラッシュを自動で付ける（キャンセルラッシュ優先、生ラッシュは空中の拾い）
           let rush = slotRush || "none";
           if (rush === "none" && cdrWouldConnect(MOVE_BY_ID[sel.value], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock })) rush = "cdr";
+          else if (rush === "none" && rawWouldConnect(MOVE_BY_ID[sel.value], { jc: jugCtx.jc, stock: jugCtx.stock })) rush = "raw";
           picks.push({ id: sel.value, rush, sp: init.modern });
           slotRush = "none";
         }
       } else if (sel.value) {
         picks[i].id = sel.value;
-        // 既存の行でも同じ自動付与（その行のラッシュが未指定で、キャンセルラッシュなら繋がる技に変えた場合）
+        // 既存の行でも同じ自動付与（その行のラッシュが未指定で、ラッシュなら繋がる技に変えた場合）
         if ((picks[i].rush || "none") === "none" && cdrWouldConnect(MOVE_BY_ID[sel.value], { adv: lnkCtx.adv, prevId: lnkCtx.prevId, jc: jugCtx.jc, stock: jugCtx.stock })) picks[i].rush = "cdr";
+        else if ((picks[i].rush || "none") === "none" && rawWouldConnect(MOVE_BY_ID[sel.value], { jc: jugCtx.jc, stock: jugCtx.stock })) picks[i].rush = "raw";
       } else {
         picks.splice(i, 1);
       }
