@@ -141,7 +141,7 @@
 - SA3/CAの即時補正10%は「必殺技からキャンセルした場合のみ」という公式注記に従い、キャンセル時の追加補正として処理する（行のチェックボックスで切り替え可能）。
 - 頭突きのダメージは近距離で全段当たった場合の値。持続の5F目以降は個別ダメージ（弱・中1000/1100、強1300）に下がるが、このシミュレーターではモデル化しない。百貫落としのめくり部分のみが当たった場合（800）も同様。
 - モダンのワンボタン頭突きは中頭突き固定（別途の威力低下はない）。SP入力の×0.8は各行で切り替えられる。
-- 鉄砲・大砲は相撲ステップの派生として扱う。ステップ自体は攻撃ではないので補正は進まない。
+- 鉄砲・大砲は相撲ステップ込みで1つの技として扱う（ステップ単体の項目は置かない。2026-12-28に吸収）。OD版のドライブコスト2本は鉄砲・大砲側で引く。
 - 合計ダメージの下に、共有用のレシピ文字列（技名を「&gt;」でつなぎ、末尾に合計ダメージを付けたもの）が表示される。「レシピをコピー」ボタンで、そのままXなどに貼れる。
 - ドライブゲージは、技がヒットした時の回復値（公式フレーム表「Dゲージ増加」/10000本）だけを加算する。時間経過の自動回復は含めない。OD技・SA・DIの回復値は0で、OD技の後に当てた通常技・必殺技は回復する。コンボ中にドライブラッシュ（生・キャンセル）を組み込むとヒット回復が止まるが、生ラッシュ始動のコンボには制限が掛からない（shu氏解説、にんど氏まとめ、SLASH氏実測まとめで一致。文献確認 2026-12-16）。多段ヒット技は公式表の合計値を1回だけ加算する。
   -->
@@ -220,14 +220,12 @@ const MOVES = [
   { id:"smash_m", name:"中スーパー百貫落とし", cmd:"[2]8MK", cat:"special", dmg:1400, starter:25, driveGain:.2 },
   { id:"smash_h", name:"強スーパー百貫落とし", cmd:"[2]8HK", cat:"special", dmg:1400, starter:25, driveGain:.2 },
   { id:"smash_od", name:"ODスーパー百貫落とし", cmd:"[2]8KK", cat:"special", dmg:1400, starter:25, drive:2 },
-  { id:"dash", name:"相撲ステップ", cmd:"236K", cat:"special", dmg:0, noHit:true },
-  { id:"dash_od", name:"OD相撲ステップ", cmd:"236KK", cat:"special", dmg:0, noHit:true, drive:2 },
   { id:"tep1", name:"鉄砲（1段目）", cmd:"236K>P", cat:"special", dmg:800, driveGain:.4 },
   { id:"tep2", name:"鉄砲（2段目）", cmd:"236K>P>P", cat:"special", dmg:600, driveGain:.2 },
-  { id:"tep_od1", name:"OD鉄砲（1段目）", cmd:"236KK>P", cat:"special", dmg:800 },
+  { id:"tep_od1", name:"OD鉄砲（1段目）", cmd:"236KK>P", cat:"special", dmg:800, drive:2 },
   { id:"tep_od2", name:"OD鉄砲（2段目）", cmd:"236KK>P>P", cat:"special", dmg:800 },
   { id:"taiho", name:"大砲", cmd:"236K>2P", cat:"special", dmg:800, driveGain:.2 },
-  { id:"taiho_od", name:"OD大砲", cmd:"236KK>2P", cat:"special", dmg:1000 },
+  { id:"taiho_od", name:"OD大砲", cmd:"236KK>2P", cat:"special", dmg:1000, drive:2 },
   { id:"neko", name:"猫だまし", cmd:"22P", cat:"special", dmg:600, driveGain:.2 },
   { id:"spirit", name:"肩屋入り", cmd:"22K", cat:"special", dmg:0, noHit:true },
   // SA
@@ -654,7 +652,6 @@ const RECIPE_NAME = {
   "hhs_l_e":"肩屋入り弱張り手", "hhs_m_e":"肩屋入り中張り手", "hhs_h_e":"肩屋入り強張り手", "hhs_od_e":"肩屋入りOD張り手",
   "hb_l":"弱頭突き", "hb_m":"中頭突き", "hb_h":"強頭突き", "hb_od":"OD頭突き",
   "smash_l":"弱百貫", "smash_m":"中百貫", "smash_h":"強百貫", "smash_od":"OD百貫",
-  "dash":"相撲ステップ", "dash_od":"OD相撲ステップ",
   "tep1":"鉄砲", "tep2":"鉄砲2段目", "tep_od1":"OD鉄砲", "tep_od2":"OD鉄砲2段目",
   "taiho":"大砲", "taiho_od":"OD大砲", "neko":"猫だまし", "spirit":"肩屋入り",
   "sa1":"SA1発揮爆砕", "sa2":"SA2スーパー鬼無双", "sa3":"SA3千秋楽", "ca":"CA千秋楽",
@@ -710,8 +707,8 @@ let counterMode = "none"; // 始動条件: 'none'|'ch'|'pc'|'stun'|'di'|'splat'|
 
 const PRESETS = {
   weak:  [ {id:"2lp"}, {id:"2lp"}, {id:"hhs_l"} ],
-  tep:   [ {id:"5mp"}, {id:"dash"}, {id:"tep1"}, {id:"tep2"} ],
-  cdr:   [ {id:"5mp"}, {id:"5mp", rush:"cdr"}, {id:"5hp"}, {id:"dash"}, {id:"taiho"}, {id:"smash_h"} ],
+  tep:   [ {id:"5mp"}, {id:"tep1"}, {id:"tep2"} ],
+  cdr:   [ {id:"5mp"}, {id:"5mp", rush:"cdr"}, {id:"5hp"}, {id:"taiho"}, {id:"smash_h"} ],
   sa3:   [ {id:"5mp"}, {id:"hhs_l"}, {id:"sa3"} ],
   light: [ {id:"2lk"}, {id:"2lp"}, {id:"hhs_l"}, {id:"sa3"} ],
   odc:   [ {id:"5mp"}, {id:"hhs_od"}, {id:"2lp"}, {id:"2lp"}, {id:"smash_m"} ],
