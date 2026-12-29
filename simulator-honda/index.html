@@ -421,6 +421,9 @@ function rawWouldConnect(move, ctx) {
 function enderCandidateBlocked(move, ctx) {
   if (!move || !ctx || !ctx.prevId) return false;
   if (ctx.prevId === "tep2" || ctx.prevId === "tep_od2") return true; // 鉄砲出し切り後は続かない
+  if (ctx.prevId === "smash_l" || ctx.prevId === "smash_m" || ctx.prevId === "smash_h" || ctx.prevId === "smash_od") return true; // 百貫落とし後は続かない（2026-12-29 蓮見さん裁定）
+  if (ctx.prevId === "2hk") return true; // しゃがみ強K後は続かない（同上）
+  if (ctx.prevId === "sa1" || ctx.prevId === "sa2" || ctx.prevId === "sa3" || ctx.prevId === "ca") return true; // SA後は続かない（同上）
   return false;
 }
 
