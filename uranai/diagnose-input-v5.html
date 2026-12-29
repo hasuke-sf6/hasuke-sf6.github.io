@@ -179,44 +179,8 @@ URLに含まれる情報については、結果ページの「結果を共有�
 </div>
 <p class="footer-note">このページは非公式のファンコンテンツです。キャラクター画像はCAPCOM公式サイトに掲載されているものを使用しています（©CAPCOM）。<br><a href="https://hasuke-sf6.github.io/">サイトのトップページへ戻る</a></p>
 </main>
-<script>/* ---------- カレンダー計算（§2） ---------- */
-function dayPillarNumber(y, m, d) {
-  const base = Date.UTC(2000, 0, 1);
-  const t = Date.UTC(y, m - 1, d);
-  const diff = Math.round((t - base) / 86400000);
-  return ((54 + diff) % 60 + 60) % 60 + 1;
-}
-function digitRoot(year) {
-  let s = year;
-  while (s >= 10) {
-    let t = 0;
-    String(s).split("").forEach(function (ch) { t += Number(ch); });
-    s = t;
-  }
-  return s;
-}
-function starNumberForYear(year) {
-  let star = 11 - digitRoot(year);
-  if (star >= 10) star -= 9;
-  return star;
-}
-function appliedYear(y, m, d) {
-  return (m > 2 || (m === 2 && d >= 4)) ? y : y - 1;
-}
-function honmeiStarNumber(y, m, d) {
-  return starNumberForYear(appliedYear(y, m, d));
-}
-/* 2月3〜5日生まれの救済：もう一方の本命星（§2.4）。対象外は null */
-function altStarNumber(y, m, d) {
-  if (m !== 2 || d < 3 || d > 5) return null;
-  const ay = appliedYear(y, m, d);
-  const other = (ay === y) ? y - 1 : y;
-  const s = starNumberForYear(other);
-  return s === honmeiStarNumber(y, m, d) ? null : s;
-}
-
-
-
+<script src="uranai-engine-v5.js"></script>
+<script>
 /* ===== 入力ページ：遷移 URL の組み立て =====
    生年月日からタイプ番号と本命星だけを計算し、結果ページへは
    「タイプ番号・本命星・メインキャラ」だけを渡す。
