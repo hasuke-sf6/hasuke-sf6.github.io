@@ -14,7 +14,7 @@
 
 const URANAI_LAMBDA = 0.25;
 const NEUTRAL_LABEL = "どちらでもない";
-const MATERIAL_VERSION = "v5-3";
+const MATERIAL_VERSION = "v5-4";
 
 /* ---------- 小物 ---------- */
 function pyRound6(x) {
