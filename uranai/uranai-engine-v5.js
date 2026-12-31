@@ -14,7 +14,7 @@
 
 const URANAI_LAMBDA = 0.25;
 const NEUTRAL_LABEL = "どちらでもない";
-const MATERIAL_VERSION = "v5-4";
+const MATERIAL_VERSION = "v5-5";
 
 /* ---------- 小物 ---------- */
 function pyRound6(x) {
@@ -454,7 +454,14 @@ function createEngine(DATA) {
                lukeSwap: false, djSwap: false,
                capFired: false, expPool, usedAnswers };
     }
-    const fr = finalRanking(expPool, st.S, bonus, st.honmei);
+    /* 静的TOP3保護（2026-12-31裁定・A案、診断レポート§5.4候補1）：
+       散らしの再順位付けで静的TOP3メンバーが押し出されないよう、
+       静的TOP3にはボーナスと同格の保護点（u'）を順位付け専用の
+       ボーナスとして加算する。戻り値の bonus（回答ボーナスその
+       もの）には含めない */
+    const rankBonus = Object.assign({}, bonus);
+    for (const c of st.top3) rankBonus[c] = (rankBonus[c] || 0) + st.uPrime;
+    const fr = finalRanking(expPool, st.S, rankBonus, st.honmei);
     let display = fr.ranked.slice(0, 3);
     let swapApplied = false;
     const fastAns = answers.fast || [];
