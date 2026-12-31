@@ -1413,7 +1413,7 @@ function createEvaluator(E) {
     return parts;
   }
 
-  const AXIS_NAMES = ["攻守", "読み・反応", "手触り"];
+  const AXIS_NAMES = ["攻守", "読み・反応", "玄人・素直"];
   const AXIS_WORDS = [["攻め寄り", "守り寄り"], ["読み寄り", "反応寄り"], ["玄人寄り", "素直寄り"]];
   function charDetailB(st, char, ctxB) {
     const ca = DATA.charAxis[char];
